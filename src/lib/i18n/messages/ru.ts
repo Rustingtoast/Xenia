@@ -87,7 +87,7 @@ export const ru: Dictionary = {
 	'export.saveLocation': 'Место сохранения',
 	'export.choose': 'Выбрать…',
 	'export.chooseLater': 'Выбор папки появится вместе с функцией экспорта.',
-	'export.notAvailable': 'Экспорт пока недоступен. Скоро.',
+	'export.notAvailable': 'Экспорт в PDF пока недоступен. Скоро.',
 	'export.submit': 'Экспортировать {format}',
 
 	'settings.title': 'Настройки',

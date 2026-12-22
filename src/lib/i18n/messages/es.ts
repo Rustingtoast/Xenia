@@ -81,7 +81,7 @@ export const es: Dictionary = {
 	'export.saveLocation': 'Ubicación de guardado',
 	'export.choose': 'Elegir…',
 	'export.chooseLater': 'La elección de carpeta llegará con la función de exportación.',
-	'export.notAvailable': 'La exportación aún no está disponible. Próximamente.',
+	'export.notAvailable': 'La exportación a PDF aún no está disponible. Próximamente.',
 	'export.submit': 'Exportar {format}',
 
 	'settings.title': 'Ajustes',

@@ -77,7 +77,7 @@ export const ja: Dictionary = {
 	'export.saveLocation': '保存場所',
 	'export.choose': '選択…',
 	'export.chooseLater': 'フォルダーの選択はエクスポート機能と同時に提供されます。',
-	'export.notAvailable': 'エクスポートはまだ利用できません。近日公開予定です。',
+	'export.notAvailable': 'PDF エクスポートはまだ利用できません。近日公開予定です。',
 	'export.submit': '{format} をエクスポート',
 
 	'settings.title': '設定',

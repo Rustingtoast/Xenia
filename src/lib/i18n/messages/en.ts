@@ -89,7 +89,7 @@ export const en = {
 	'export.saveLocation': 'Save location',
 	'export.choose': 'Choose…',
 	'export.chooseLater': 'Choosing a folder comes with the export feature.',
-	'export.notAvailable': 'Export is not available yet. Coming soon.',
+	'export.notAvailable': 'PDF export is not available yet. Coming soon.',
 	'export.submit': 'Export {format}',
 
 	// Settings dialog

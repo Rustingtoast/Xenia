@@ -77,7 +77,7 @@ export const zh: Dictionary = {
 	'export.saveLocation': '保存位置',
 	'export.choose': '选择…',
 	'export.chooseLater': '选择文件夹的功能将随导出功能一起推出。',
-	'export.notAvailable': '导出功能尚不可用，即将推出。',
+	'export.notAvailable': 'PDF 导出尚不可用，即将推出。',
 	'export.submit': '导出 {format}',
 
 	'settings.title': '设置',

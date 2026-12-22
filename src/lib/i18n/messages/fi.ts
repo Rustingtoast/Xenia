@@ -77,7 +77,7 @@ export const fi: Dictionary = {
 	'export.saveLocation': 'Tallennussijainti',
 	'export.choose': 'Valitse…',
 	'export.chooseLater': 'Kansion valinta tulee vientitoiminnon mukana.',
-	'export.notAvailable': 'Vienti ei ole vielä käytettävissä. Tulossa pian.',
+	'export.notAvailable': 'PDF-vienti ei ole vielä käytettävissä. Tulossa pian.',
 	'export.submit': 'Vie {format}',
 
 	'settings.title': 'Asetukset',

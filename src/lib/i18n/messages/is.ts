@@ -77,7 +77,7 @@ export const is: Dictionary = {
 	'export.saveLocation': 'Vistunarstaður',
 	'export.choose': 'Velja…',
 	'export.chooseLater': 'Val á möppu kemur með útflutningnum.',
-	'export.notAvailable': 'Útflutningur er ekki enn í boði. Væntanlegt.',
+	'export.notAvailable': 'PDF-útflutningur er ekki enn í boði. Væntanlegt.',
 	'export.submit': 'Flytja út {format}',
 
 	'settings.title': 'Stillingar',
