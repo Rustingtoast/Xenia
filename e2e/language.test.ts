@@ -99,8 +99,9 @@ test.describe('signed out', () => {
 
 		// Server messages too: a wrong password, back on the login page.
 		await page.getByRole('link', { name: 'ログイン' }).click();
+		await expect(page.getByRole('heading', { name: 'Xenia にログイン' })).toBeVisible();
 		await page.getByLabel('メールアドレス').fill('nobody@xenia.local');
-		await page.getByLabel('パスワード').fill('wrong-password');
+		await page.getByLabel('パスワード', { exact: true }).fill('wrong-password');
 		await page.getByRole('button', { name: 'ログイン' }).click();
 		await expect(page.getByText('メールアドレスまたはパスワードが正しくありません。')).toBeVisible();
 	});
