@@ -48,10 +48,13 @@ To remove Xenia:
 curl -fsSL https://raw.githubusercontent.com/Rustingtoast/Xenia/main/scripts/uninstall.sh | bash
 ```
 
-It stops Xenia, removes its automatic start and removes the app, then asks whether to keep your data:
+It stops the automatically started Xenia, removes its automatic start and removes the app, then asks whether
+to keep your data. If Xenia was started manually (without autostart), stop it first; the script checks and
+refuses to delete its files while it is still running.
 
-- **Keep data (default):** user accounts, contacts, settings and backups stay in `~/xenia/storage`. Run the
-  one-line install again and everything is restored automatically.
+- **Keep data (default):** user accounts, contacts, settings and backups stay in `<dir>/storage`
+  (`~/xenia/storage` for the default folder). Run the one-line install again and the installer restores them
+  automatically.
 - **Clean uninstall:** deletes the app and all users, contacts, settings and backups.
 
 For scripts, pass `--keep-data` or `--delete-data`; `--dir PATH` chooses another folder than `~/xenia`.

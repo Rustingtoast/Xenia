@@ -27,7 +27,7 @@ Removes the installed Xenia server, stopping it and its automatic start.
   scripts/uninstall.sh [options]
 
   --keep-data     keep users, contacts, settings and backups in <dir>/storage for a reinstall
-  --delete-data   clean uninstall: delete the app and all user data (asks for confirmation)
+  --delete-data   clean uninstall: delete the app and all user data (non-interactive, no extra prompt)
   --dir PATH      where Xenia is installed (default: ~/xenia, or the remembered install folder)
 
 Without --keep-data or --delete-data, it asks whether user data should remain.
@@ -55,9 +55,20 @@ absolute_path() {
 	printf '%s' "${path%/}"
 }
 
+systemd_quote() {
+	printf '"%s"' "$(printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' -e 's/%/%%/g')"
+}
+
+xml_escape() {
+	printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'
+}
+
+# Only the install folder itself counts: a development git clone (no installer marker) must never be
+# mistaken for a server installation and deleted.
 is_xenia_install() {
 	local dir="$1"
 	[ -f "$dir/$MARKER" ] && return 0
+	if [ -d "$dir/.git" ] || [ -e "$dir/.git" ]; then return 1; fi
 	if [ -f "$dir/package.json" ] && grep -q '"name"[[:space:]]*:[[:space:]]*"xenia"' "$dir/package.json" 2>/dev/null; then
 		return 0
 	fi
@@ -68,8 +79,30 @@ systemd_available() {
 	command -v systemctl >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1
 }
 
+# Whether the installed automatic start runs one of these folders' scripts/start.sh (not another Xenia
+# install). Takes both the resolved and the originally typed path: symlinks (/var → /private/var) differ.
+autostart_is_ours() {
+	local dir start_script
+	for dir in "$@"; do
+		start_script="$dir/scripts/start.sh"
+		if [ "$(uname -s)" = Darwin ]; then
+			if grep -qF "<string>$(xml_escape "$start_script")</string>" "$LAUNCH_AGENT" 2>/dev/null; then return 0; fi
+		else
+			if grep -qF "ExecStart=$(systemd_quote "$start_script")" "$SYSTEMD_UNIT" 2>/dev/null; then return 0; fi
+		fi
+	done
+	return 1
+}
+
 remove_autostart() {
+	local dir="$1"
+	local original_dir="$2"
 	if [ "$(uname -s)" = Darwin ]; then
+		if [ ! -f "$LAUNCH_AGENT" ]; then return 0; fi
+		if ! autostart_is_ours "$dir" "$original_dir"; then
+			info "Leaving $LAUNCH_AGENT alone: it belongs to another Xenia folder."
+			return 0
+		fi
 		if command -v launchctl >/dev/null 2>&1 && launchctl print "$LAUNCH_DOMAIN/$LAUNCH_AGENT_LABEL" >/dev/null 2>&1; then
 			launchctl bootout "$LAUNCH_DOMAIN/$LAUNCH_AGENT_LABEL" >/dev/null 2>&1 || true
 			local i
@@ -81,6 +114,11 @@ remove_autostart() {
 		rm -f "$LAUNCH_AGENT"
 		return 0
 	fi
+	if [ ! -f "$SYSTEMD_UNIT" ]; then return 0; fi
+	if ! autostart_is_ours "$dir" "$original_dir"; then
+		info "Leaving $SYSTEMD_UNIT alone: it belongs to another Xenia folder."
+		return 0
+	fi
 	if systemd_available; then
 		systemctl --user disable --now --quiet "$SERVICE_NAME" >/dev/null 2>&1 || true
 		rm -f "$SYSTEMD_UNIT"
@@ -88,6 +126,22 @@ remove_autostart() {
 	else
 		rm -f "$SYSTEMD_UNIT"
 	fi
+}
+
+server_port() {
+	local dir="$1" port
+	port="$(sed -n 's/^PORT=//p' "$dir/storage/server.env" 2>/dev/null | tail -n 1)"
+	[ -n "$port" ] || port=3000
+	printf '%s' "$port"
+}
+
+# A manually started Xenia (not under systemd/launchd) may still be serving after the autostart is gone.
+# Deleting its database underneath it could corrupt the WAL, so refuse and let the user stop it first.
+server_still_running() {
+	local dir="$1"
+	[ -f "$dir/storage/server.env" ] || return 1
+	command -v curl >/dev/null 2>&1 || return 1
+	curl -fsS -o /dev/null --max-time 2 "http://127.0.0.1:$(server_port "$dir")/up" 2>/dev/null
 }
 
 # Asks on the terminal (fd 3, so it also works through `curl … | bash`). Sets DATA_MODE to keep/delete.
@@ -171,15 +225,25 @@ main() {
 			if [ -n "$remembered" ]; then dir="$remembered"; fi
 		fi
 	fi
+	local original_dir="$dir"
+	if [ -d "$dir" ]; then
+		# Follow symlinks so we remove/keep the real install, not just a link to it.
+		dir="$(cd "$dir" && pwd -P)"
+	fi
 
 	local exists=0 autostart=0
 	if [ -d "$dir" ]; then
-		is_xenia_install "$dir" || fail "$dir is not a Xenia installation. Refusing to remove it."
+		if ! is_xenia_install "$dir"; then
+			if [ -d "$dir/.git" ] || [ -e "$dir/.git" ]; then
+				fail "$dir is a development clone (no installer marker), not a server installation. Refusing to remove it."
+			fi
+			fail "$dir is not a Xenia installation. Refusing to remove it."
+		fi
 		exists=1
 	elif [ -e "$dir" ]; then
 		fail "$dir is not a Xenia installation. Refusing to remove it."
 	fi
-	if [ -f "$LAUNCH_AGENT" ] || [ -f "$SYSTEMD_UNIT" ]; then autostart=1; fi
+	if autostart_is_ours "$dir" "$original_dir"; then autostart=1; fi
 	if [ "$exists" = 0 ] && [ "$autostart" = 0 ]; then
 		info "No Xenia installation found in $dir."
 		return 0
@@ -191,7 +255,10 @@ main() {
 	fi
 
 	step "Stopping Xenia and removing its automatic start"
-	remove_autostart
+	remove_autostart "$dir" "$original_dir"
+	if server_still_running "$dir"; then
+		fail "Xenia is still running at http://127.0.0.1:$(server_port "$dir") (it was started manually). Stop it first, then run this again. Your app files and data are untouched."
+	fi
 	info "Stopped Xenia and removed its automatic start (if present)."
 
 	if [ "$data_mode" = keep ]; then
@@ -220,17 +287,18 @@ main() {
 		step "Done"
 		info "Install Xenia again with the one-line installer:"
 		info "  curl -fsSL https://raw.githubusercontent.com/Rustingtoast/Xenia/main/scripts/get.sh | bash"
-		info "Your users, contacts and settings will be restored automatically."
+		info "Your users, contacts and settings will be restored by the installer."
 	else
 		step "Clean uninstall"
 		if [ "$exists" = 1 ]; then
 			rm -rf "$dir"
+			if [ "$original_dir" != "$dir" ] && [ -L "$original_dir" ]; then rm -f "$original_dir"; fi
 			info "Deleted $dir, including users, contacts, settings and backups."
 		fi
 		if [ -f "$REMEMBERED_DIR" ]; then
 			local remembered
 			remembered="$(cat "$REMEMBERED_DIR" 2>/dev/null || true)"
-			if [ "$remembered" = "$dir" ]; then
+			if [ "$remembered" = "$original_dir" ] || [ "$remembered" = "$dir" ]; then
 				rm -f "$REMEMBERED_DIR"
 				rmdir "$(dirname "$REMEMBERED_DIR")" 2>/dev/null || true
 			fi
