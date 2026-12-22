@@ -77,7 +77,7 @@ export const nl: Dictionary = {
 	'export.saveLocation': 'Opslaglocatie',
 	'export.choose': 'Kiezen…',
 	'export.chooseLater': 'Een map kiezen komt samen met de exportfunctie.',
-	'export.notAvailable': 'Exporteren is nog niet beschikbaar. Binnenkort.',
+	'export.notAvailable': 'PDF-export is nog niet beschikbaar. Binnenkort.',
 	'export.submit': '{format} exporteren',
 
 	'settings.title': 'Instellingen',

@@ -77,7 +77,7 @@ export const nb: Dictionary = {
 	'export.saveLocation': 'Lagringssted',
 	'export.choose': 'Velg…',
 	'export.chooseLater': 'Valg av mappe kommer sammen med eksportfunksjonen.',
-	'export.notAvailable': 'Eksport er ikke tilgjengelig ennå. Kommer snart.',
+	'export.notAvailable': 'PDF-eksport er ikke tilgjengelig ennå. Kommer snart.',
 	'export.submit': 'Eksporter {format}',
 
 	'settings.title': 'Innstillinger',

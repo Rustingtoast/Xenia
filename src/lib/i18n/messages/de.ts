@@ -77,7 +77,7 @@ export const de: Dictionary = {
 	'export.saveLocation': 'Speicherort',
 	'export.choose': 'Auswählen…',
 	'export.chooseLater': 'Die Ordnerauswahl kommt mit der Exportfunktion.',
-	'export.notAvailable': 'Der Export ist noch nicht verfügbar. Demnächst.',
+	'export.notAvailable': 'PDF-Export ist noch nicht verfügbar. Demnächst.',
 	'export.submit': '{format} exportieren',
 
 	'settings.title': 'Einstellungen',

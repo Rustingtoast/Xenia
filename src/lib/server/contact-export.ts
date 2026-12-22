@@ -1,0 +1,69 @@
+// Export a user's phone book as an Excel workbook. Columns come from ContactField, so a new contact
+// field automatically appears in exports (header translated, value formatted like the details dialog).
+import { CONTACT_FIELD_LABELS, ContactField, contactFieldText } from '../contact-fields.js';
+import type { Contact } from '../contacts.js';
+import { translate, type Locale } from '../i18n/index.js';
+import { MESSAGES } from './messages.js';
+import { createXlsx, type XlsxColumn } from './xlsx.js';
+
+const COLUMN_WIDTHS: Record<ContactField, number> = {
+	[ContactField.PhoneNumber]: 22,
+	[ContactField.Group]: 20,
+	[ContactField.Location]: 20,
+	[ContactField.Description]: 50,
+	[ContactField.Added]: 20
+};
+
+const WRAPPED_FIELDS = new Set<ContactField>([ContactField.Description]);
+
+export type ContactExportOptions = {
+	now?: Date;
+	/** The browser's IANA timezone, so dates in the file match what the user sees in the app. */
+	timeZone?: string;
+};
+
+/** A valid IANA timezone name from a query parameter, or undefined when missing/invalid. */
+export function resolveTimeZone(value: string | null | undefined): string | undefined {
+	if (!value || value.length > 100) return undefined;
+	try {
+		new Intl.DateTimeFormat('en', { timeZone: value }).format();
+		return value;
+	} catch {
+		return undefined;
+	}
+}
+
+/** YYYY-MM-DD in the user's timezone (or the server's, when none was sent). */
+function dateStamp(now: Date, timeZone?: string): string {
+	const parts = new Intl.DateTimeFormat('en-US', {
+		timeZone,
+		year: 'numeric',
+		month: '2-digit',
+		day: '2-digit'
+	}).formatToParts(now);
+	const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((item) => item.type === type)?.value ?? '';
+	return `${part('year')}-${part('month')}-${part('day')}`;
+}
+
+export function contactsExportFilename(options: ContactExportOptions = {}): string {
+	const now = options.now ?? new Date();
+	return `xenia-phonebook-${dateStamp(now, options.timeZone)}.xlsx`;
+}
+
+export function buildContactsWorkbook(
+	contacts: Contact[],
+	locale: Locale,
+	options: ContactExportOptions = {}
+): Uint8Array {
+	const now = options.now ?? new Date();
+	const fields = Object.values(ContactField);
+	const columns: XlsxColumn[] = fields.map((field) => ({
+		header: translate(MESSAGES[locale], locale, CONTACT_FIELD_LABELS[field]),
+		width: COLUMN_WIDTHS[field],
+		wrap: WRAPPED_FIELDS.has(field)
+	}));
+	const rows = contacts.map((contact) =>
+		fields.map((field) => contactFieldText(contact, field, locale, options.timeZone))
+	);
+	return createXlsx({ name: 'Phonebook', columns, rows }, now);
+}

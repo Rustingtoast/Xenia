@@ -12,6 +12,14 @@ test('an unauthenticated visitor is sent to the login page', async ({ page }) =>
 	await expect(page.getByRole('heading', { name: 'Log in to Xenia' })).toBeVisible();
 });
 
+test('an unauthenticated visitor cannot export contacts', async ({ page }) => {
+	const response = await page.request.post('/contacts/export', {
+		headers: { 'content-type': 'application/json' },
+		data: '{}'
+	});
+	expect(response.status()).toBe(401);
+});
+
 test('registering creates an account, signs in, and starts an empty phone book', async ({ page }) => {
 	const email = `new-${Date.now()}@xenia.local`;
 	await page.goto('/register');

@@ -225,6 +225,15 @@ export function countContacts(db: Database, userId: number): number {
 	return db.query<{ n: number }, [number]>('SELECT COUNT(*) AS n FROM contacts WHERE user_id = ?').get(userId)!.n;
 }
 
+/** Every contact of one user, in the phone book's order (groups, then location and phone within a group). */
+export function listAllContacts(db: Database, userId: number): Contact[] {
+	return db
+		.query<Contact, [number]>(
+			`${SELECT_CONTACT} WHERE user_id = ? ORDER BY group_name, location, phone_number, id`
+		)
+		.all(userId);
+}
+
 /** A contact's place in its group's list order, for continuing a section after it. */
 export function listPosition(contact: Contact): ListPosition {
 	return [contact.location, contact.phoneNumber, contact.id];

@@ -77,7 +77,7 @@ export const hi: Dictionary = {
 	'export.saveLocation': 'सहेजने का स्थान',
 	'export.choose': 'चुनें…',
 	'export.chooseLater': 'फ़ोल्डर चुनने की सुविधा निर्यात सुविधा के साथ आएगी।',
-	'export.notAvailable': 'निर्यात अभी उपलब्ध नहीं है। जल्द आ रहा है।',
+	'export.notAvailable': 'PDF निर्यात अभी उपलब्ध नहीं है। जल्द आ रहा है।',
 	'export.submit': '{format} निर्यात करें',
 
 	'settings.title': 'सेटिंग्स',

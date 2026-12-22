@@ -22,8 +22,11 @@ export const CONTACT_FIELD_LABELS: Record<ContactField, MessageKey> = {
 	[ContactField.Added]: 'field.added'
 };
 
-/** The value of a field as plain text ("" when empty). Dates are written the way `locale` writes them. */
-export function contactFieldText(contact: Contact, field: ContactField, locale: Locale): string {
+/**
+ * The value of a field as plain text ("" when empty). Dates are written the way `locale` writes them,
+ * in `timeZone` when given (the browser omits it: its own timezone; exports pass the browser's timezone).
+ */
+export function contactFieldText(contact: Contact, field: ContactField, locale: Locale, timeZone?: string): string {
 	switch (field) {
 		case ContactField.PhoneNumber:
 			return contact.phoneNumber;
@@ -34,6 +37,9 @@ export function contactFieldText(contact: Contact, field: ContactField, locale: 
 		case ContactField.Description:
 			return contact.description;
 		case ContactField.Added:
-			return new Date(contact.createdAt).toLocaleDateString(locale, { dateStyle: 'long' });
+			return new Date(contact.createdAt).toLocaleDateString(locale, {
+				dateStyle: 'long',
+				...(timeZone ? { timeZone } : {})
+			});
 	}
 }

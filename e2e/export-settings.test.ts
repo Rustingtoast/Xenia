@@ -1,7 +1,9 @@
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { setContacts } from './support.ts';
 
-test('Export opens a placeholder dialog with Excel/PDF and a save location', async ({ page }) => {
+test('Export downloads the phone book as an Excel file; PDF is still a placeholder', async ({ page }) => {
 	setContacts();
 	await page.goto('/');
 	const groupList = page.getByRole('complementary', { name: 'Group list' });
@@ -14,8 +16,26 @@ test('Export opens a placeholder dialog with Excel/PDF and a save location', asy
 
 	await dialog.getByRole('radio', { name: 'PDF (.pdf)' }).check();
 	await expect(dialog.getByRole('button', { name: 'Export PDF (.pdf)' })).toBeDisabled(); // placeholder
+	await expect(dialog.getByRole('note')).toContainText('PDF export is not available yet.');
 
-	await dialog.getByRole('button', { name: 'Close' }).click();
+	await dialog.getByRole('radio', { name: 'Excel (.xlsx)' }).check();
+	const excelButton = dialog.getByRole('button', { name: 'Export Excel (.xlsx)' });
+	await expect(excelButton).toBeEnabled();
+	const [download] = await Promise.all([page.waitForEvent('download'), excelButton.click()]);
+	expect(download.suggestedFilename()).toMatch(/^xenia-phonebook-\d{4}-\d{2}-\d{2}\.xlsx$/);
+	const path = await download.path();
+	expect(path).toBeTruthy();
+	expect(readFileSync(path!).subarray(0, 2).toString()).toBe('PK');
+	// The sheet has the header row in order and all four test contacts (including the Ärzte number).
+	const sheet = execFileSync('unzip', ['-p', path!, 'xl/worksheets/sheet1.xml'], { encoding: 'utf8' });
+	const headers = ['Phone number', 'Group', 'Location', 'Description', 'Added'];
+	const headerPositions = headers.map((header) => sheet.indexOf(`>${header}</t>`));
+	expect(headerPositions.every((position) => position >= 0)).toBe(true);
+	expect([...headerPositions].sort((a, b) => a - b)).toEqual(headerPositions);
+	expect((sheet.match(/<row /g) ?? []).length).toBe(5); // header + 4 contacts
+	for (const value of ['+1 555-0101', '(555) 010-0113', '555 0130', '112', 'Family', 'Work', 'Ärzte']) {
+		expect(sheet).toContain(value);
+	}
 	await expect(dialog).toBeHidden();
 });
 

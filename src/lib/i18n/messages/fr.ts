@@ -83,7 +83,7 @@ export const fr: Dictionary = {
 	'export.saveLocation': 'Emplacement d’enregistrement',
 	'export.choose': 'Choisir…',
 	'export.chooseLater': 'Le choix du dossier arrivera avec la fonction d’exportation.',
-	'export.notAvailable': 'L’exportation n’est pas encore disponible. Bientôt disponible.',
+	'export.notAvailable': 'L’exportation PDF n’est pas encore disponible. Bientôt disponible.',
 	'export.submit': 'Exporter {format}',
 
 	'settings.title': 'Paramètres',

@@ -10,6 +10,7 @@ import {
 	encodeListPosition,
 	findContact,
 	groupCounts,
+	listAllContacts,
 	listPosition,
 	sectionChunk,
 	updateContact,
@@ -163,6 +164,28 @@ test('groupCounts lists every group with its count in order, "family" and "Famil
 		{ name: 'Work', count: 1 },
 		{ name: 'Ärzte', count: 1 } // SQLite sorts non-ASCII letters after Z
 	]);
+});
+
+test('listAllContacts returns only one user\'s contacts, in phone book order', () => {
+	addContact(db, { groupName: 'Work', location: 'Bern', phoneNumber: '555 0102' });
+	addContact(db, { groupName: 'Family', location: 'Zurich', phoneNumber: '555 0101' });
+	addContact(db, { groupName: 'Family', location: 'Aarau', phoneNumber: '555 0103' });
+	addContact(db, { groupName: '112 Emergency', location: 'Zurich', phoneNumber: '112' });
+	db.run('INSERT INTO users (email, password_hash, created_at) VALUES (?, ?, ?)', [
+		'other@xenia.local',
+		'x',
+		new Date().toISOString()
+	]);
+	const otherId = db.query<{ id: number }, [string]>('SELECT id FROM users WHERE email = ?').get('other@xenia.local')!.id;
+	createContact(db, otherId, { groupName: 'Other', location: 'Rome', phoneNumber: '999 0101' });
+
+	expect(listAllContacts(db, TEST_USER_ID).map((contact) => contact.phoneNumber)).toEqual([
+		'112',
+		'555 0103',
+		'555 0101',
+		'555 0102'
+	]);
+	expect(listAllContacts(db, otherId).map((contact) => contact.phoneNumber)).toEqual(['999 0101']);
 });
 
 describe('sectionChunk', () => {
