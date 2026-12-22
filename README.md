@@ -42,14 +42,24 @@ one, also on the computer itself. The `.local` name works on most devices (some 
 use the IP there with `--origin http://<IP>:3000`). If Xenia uses the IP and it changes, give the computer a fixed
 one in your router, or run the install line again with `--origin`.
 
-To stop or uninstall:
+To remove Xenia:
 
 ```sh
-systemctl --user disable --now xenia                                    # Linux: stop, and not at the next start
-launchctl bootout gui/$(id -u)/io.github.rustingtoast.xenia             # macOS: stop until the next login
-rm -rf ~/xenia ~/.config/xenia                                          # uninstall: deletes your contacts too!
-rm ~/.config/systemd/user/xenia.service                                 # Linux, after the line above
-rm ~/Library/LaunchAgents/io.github.rustingtoast.xenia.plist            # macOS, after the line above
+curl -fsSL https://raw.githubusercontent.com/Rustingtoast/Xenia/main/scripts/uninstall.sh | bash
+```
+
+It stops Xenia, removes its automatic start and removes the app, then asks whether to keep your data:
+
+- **Keep data (default):** user accounts, contacts, settings and backups stay in `~/xenia/storage`. Run the
+  one-line install again and everything is restored automatically.
+- **Clean uninstall:** deletes the app and all users, contacts, settings and backups.
+
+For scripts, pass `--keep-data` or `--delete-data`; `--dir PATH` chooses another folder than `~/xenia`.
+Shared tools (mise, Bun) are left untouched. To only stop Xenia for a moment:
+
+```sh
+systemctl --user stop xenia                                    # Linux
+launchctl bootout gui/$(id -u)/io.github.rustingtoast.xenia     # macOS
 ```
 
 ### Without the installer
