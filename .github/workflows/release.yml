@@ -1,0 +1,41 @@
+name: Release
+
+# Pushing a version tag (e.g. v0.2.0) builds the app and publishes a ready-to-download update archive.
+# Pushing the tag twice (or a draft release created for the tag) uploads the archive to that release.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Installs Bun at the version pinned in mise.toml.
+      - uses: jdx/mise-action@v5
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - run: bun run test
+      - name: Build release archive
+        env:
+          # Embeds the release tag as the app version (shown in Settings and compared by the updater).
+          XENIA_VERSION: ${{ github.ref_name }}
+        run: |
+          bun run build
+          # Bundled from the new source: scripts/start.sh runs this to migrate the database when applying the update.
+          bun build scripts/update-tools.ts --target=bun --outfile=update-tools.js
+          tar -czf "xenia-${GITHUB_REF_NAME}.tar.gz" build update-tools.js
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          asset="xenia-${GITHUB_REF_NAME}.tar.gz"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$asset" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$asset" --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
+          fi

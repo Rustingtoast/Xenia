@@ -114,5 +114,31 @@ export const hi: Dictionary = {
 	'register.emailTaken': 'यह ईमेल पहले से रजिस्टर है।',
 	'register.passwordTooShort': 'कम से कम {min} वर्णों का उपयोग करें।',
 	'register.passwordMismatch': 'पासवर्ड मेल नहीं खाते।',
-	'register.tooMany': 'बहुत अधिक रजिस्ट्रेशन। बाद में फिर से कोशिश करें।'
+	'register.tooMany': 'बहुत अधिक रजिस्ट्रेशन। बाद में फिर से कोशिश करें।',
+
+	// Settings tabs and updates
+	'settings.general': 'सामान्य',
+	'settings.updates': 'अपडेट',
+	'update.current': 'संस्करण {version}',
+	'update.notChecked': 'अभी तक जाँचा नहीं गया।',
+	'update.check': 'अपडेट जाँचें',
+	'update.checking': 'अपडेट जाँचा जा रहा है…',
+	'update.upToDate': 'Xenia अद्यतित है।',
+	'update.availableTitle': 'अपडेट उपलब्ध है',
+	'update.availableBody': 'संस्करण {version} उपलब्ध है। अभी डाउनलोड करें?',
+	'update.download': 'डाउनलोड करें',
+	'update.downloadingTitle': 'अपडेट डाउनलोड हो रहा है',
+	'update.downloadingBody': 'संस्करण {version} डाउनलोड हो रहा है…',
+	'update.readyTitle': 'अपडेट तैयार है',
+	'update.readyBody': 'संस्करण {version} तैयार है। इसे लागू करने के लिए Xenia पुनः आरंभ करें।',
+	'update.restart': 'अभी पुनः आरंभ करें',
+	'update.later': 'बाद में',
+	'update.restartingTitle': 'Xenia पुनः आरंभ हो रहा है',
+	'update.restartingBody': 'नया संस्करण तैयार होने पर पृष्ठ पुनः लोड होगा।',
+	'update.errorTitle': 'अपडेट विफल रहा',
+	'update.errorCheck': 'अपडेट जाँचे नहीं जा सके। बाद में पुनः प्रयास करें।',
+	'update.errorNoAsset': 'इस रिलीज़ में डाउनलोड करने योग्य अपडेट फ़ाइल नहीं है।',
+	'update.errorDownload': 'अपडेट डाउनलोड नहीं हो सका। पुनः प्रयास करें।',
+	'update.errorRestart': 'पुनः आरंभ के बाद Xenia वापस नहीं आया। सर्वर जाँचें और पृष्ठ पुनः लोड करें।',
+	'update.unsupported': 'विकास मोड में अपडेट उपलब्ध नहीं हैं।'
 };

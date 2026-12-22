@@ -64,6 +64,22 @@ XENIA_SECRET=<secret> DATABASE_PATH=storage/xenia.sqlite3 PORT=3000 bun ./build
 - `XENIA_SECRET`: a long random string, e.g. `openssl rand -hex 32`. Keep it the same across restarts.
 - `DATABASE_PATH`: the SQLite file. It is created and migrated on start. Back it up by copying it.
 
+## Updates
+
+When someone signs in, Xenia checks GitHub Releases for a newer version. If one exists, an update icon
+appears in the top bar: it opens a dialog offering the download and shows a progress bar. Once the
+download is ready, the dialog (and **Settings → Updates**) offers **Restart now** to apply it.
+
+- Releases are GitHub Releases with tags like `v0.2.0`. Pushing the tag runs the release workflow, which
+  builds the app and publishes `xenia-v0.2.0.tar.gz` (the compiled `build/` plus the migration helper).
+- The update downloads and unpacks into `storage/update/ready` while the old version keeps serving. On
+  restart, `scripts/start.sh` backs up the database to `storage/backups/`, swaps the build, and runs the
+  new migrations. Old builds are kept in `build.old`; if a migration fails, the database backup and old
+  build are restored and the old version starts again.
+- Your data (`storage/xenia.sqlite3`, `storage/server.env`) is never replaced.
+- In `mise run dev`, the updater is disabled (Settings shows a note instead); it works in the installed
+  server (`scripts/start.sh`) and in production builds.
+
 ## Set up the project (development)
 
 To work on Xenia itself. The one-line install above is for running it.
@@ -200,6 +216,8 @@ The light/dark choice is kept in the browser's local storage (`theme`), not in a
 | `scripts/db.ts`            | The `db:*` commands and the sample contacts                    |
 | `scripts/get.sh`           | The one-line install: downloads into `~/xenia`, then runs `install.sh --server` |
 | `scripts/install.sh`       | Sets up development (default) or a server (`--server`), see `--help` |
-| `scripts/start.sh`         | Starts the installed server; the automatic start runs it       |
+| `scripts/start.sh`         | Starts the installed server; swaps in a downloaded update first |
+| `scripts/restart.sh`       | Restarts a manually started server after an in-app update      |
+| `scripts/update-tools.ts`  | Database backup/migration helper bundled into release archives |
 | `e2e/`                     | Playwright browser tests                                       |
 | `storage/`                 | SQLite databases (git-ignored)                                 |

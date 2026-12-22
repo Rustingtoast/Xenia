@@ -114,5 +114,31 @@ export const zh: Dictionary = {
 	'register.emailTaken': '该电子邮件已被注册。',
 	'register.passwordTooShort': '请至少使用 {min} 个字符。',
 	'register.passwordMismatch': '两次输入的密码不一致。',
-	'register.tooMany': '注册次数过多，请稍后再试。'
+	'register.tooMany': '注册次数过多，请稍后再试。',
+
+	// Settings tabs and updates
+	'settings.general': '常规',
+	'settings.updates': '更新',
+	'update.current': '版本 {version}',
+	'update.notChecked': '尚未检查。',
+	'update.check': '检查更新',
+	'update.checking': '正在检查更新…',
+	'update.upToDate': 'Xenia 已是最新版本。',
+	'update.availableTitle': '有可用更新',
+	'update.availableBody': '版本 {version} 已发布。现在下载吗？',
+	'update.download': '下载',
+	'update.downloadingTitle': '正在下载更新',
+	'update.downloadingBody': '正在下载版本 {version}…',
+	'update.readyTitle': '更新已就绪',
+	'update.readyBody': '版本 {version} 已就绪。重启 Xenia 以应用更新。',
+	'update.restart': '立即重启',
+	'update.later': '稍后',
+	'update.restartingTitle': '正在重启 Xenia',
+	'update.restartingBody': '新版本就绪后页面将自动重新加载。',
+	'update.errorTitle': '更新失败',
+	'update.errorCheck': '无法检查更新，请稍后再试。',
+	'update.errorNoAsset': '此版本没有可下载的更新文件。',
+	'update.errorDownload': '无法下载更新，请重试。',
+	'update.errorRestart': '重启后 Xenia 没有恢复。请检查服务器并重新加载页面。',
+	'update.unsupported': '开发模式下不可用更新。'
 };

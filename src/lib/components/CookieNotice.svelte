@@ -23,13 +23,15 @@
 	<div aria-hidden="true" style:height="{height}px"></div>
 	<!-- z-25: above the page and the sticky bars (z-20); below the drawer's backdrop (30), the drawer (40), row
 	     menus (30/40). Dialogs open above everything anyway (top layer). -->
+	<!-- The full-width wrapper is transparent: pointer-events-none keeps its empty sides from covering the
+	     docked Group list's Settings button (bottom left); only the visible banner box takes clicks. -->
 	<section
 		bind:offsetHeight={height}
 		aria-labelledby="cookie-notice-title"
-		class="fixed inset-x-0 bottom-0 z-25 p-3 sm:p-4"
+		class="pointer-events-none fixed inset-x-0 bottom-0 z-25 p-3 sm:p-4"
 	>
 		<div
-			class="mx-auto flex max-w-3xl flex-col gap-3 rounded-box bg-base-100 p-4 shadow-xl ring-1 ring-base-content/10 sm:flex-row sm:items-center sm:gap-4"
+			class="pointer-events-auto mx-auto flex max-w-3xl flex-col gap-3 rounded-box bg-base-100 p-4 shadow-xl ring-1 ring-base-content/10 sm:flex-row sm:items-center sm:gap-4"
 		>
 			<div class="flex-1">
 				<h2 id="cookie-notice-title" class="font-semibold">{t('cookies.title')}</h2>

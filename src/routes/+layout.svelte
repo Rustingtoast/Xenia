@@ -6,10 +6,13 @@
 	import CookieNotice from '#lib/components/CookieNotice.svelte';
 	import GroupList from '#lib/components/GroupList.svelte';
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
+	import UpdateDialog from '#lib/components/UpdateDialog.svelte';
 	import type { GroupCount } from '#lib/contacts.js';
 	import { DOCKED_QUERY, GroupListMode } from '#lib/group-list.js';
 	import { saveLocale, savedLocale } from '#lib/i18n/cookie.js';
 	import { locale, t } from '#lib/i18n/t.js';
+	import { UpdateState } from '#lib/updates.js';
+	import { clearUpdates, updateStatus, watchUpdates } from '#lib/update-client.svelte.js';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -29,6 +32,41 @@
 
 	/** The signed-in user, or null. */
 	const user = $derived(page.data.user);
+	/** Update state, watched while someone is signed in (a check starts on login). */
+	const update = $derived(updateStatus());
+	const showUpdateIcon = $derived(
+		update !== null &&
+			(update.state === UpdateState.Available ||
+				update.state === UpdateState.Downloading ||
+				update.state === UpdateState.Ready ||
+				update.state === UpdateState.Restarting ||
+				(update.state === UpdateState.Error && update.release !== null))
+	);
+	let updateDialog = $state<UpdateDialog>();
+
+	$effect(() => {
+		if (!user) {
+			clearUpdates();
+			return;
+		}
+		return watchUpdates();
+	});
+
+	function updateLabel(): string {
+		switch (update?.state) {
+			case UpdateState.Downloading:
+				return t('update.downloadingTitle');
+			case UpdateState.Ready:
+				return t('update.readyTitle');
+			case UpdateState.Restarting:
+				return t('update.restartingTitle');
+			case UpdateState.Error:
+				return t('update.errorTitle');
+			default:
+				return t('update.availableTitle');
+		}
+	}
+
 	/** Pages that show contacts provide their groups; only those get the Group list. */
 	const groups = $derived(page.data.groups as GroupCount[] | undefined);
 	const search = $derived((page.data.search as string | undefined) ?? '');
@@ -97,6 +135,23 @@
 			</div>
 		</div>
 	{/if}
+	{#if user && showUpdateIcon}
+		<button
+			type="button"
+			class="btn relative btn-circle btn-ghost"
+			aria-label={updateLabel()}
+			title={updateLabel()}
+			onclick={() => updateDialog?.open()}
+		>
+			<svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+				stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path>
+			</svg>
+			{#if update?.state === UpdateState.Available}
+				<span class="absolute top-1 right-1 h-2 w-2 rounded-full bg-primary" aria-hidden="true"></span>
+			{/if}
+		</button>
+	{/if}
 	<ThemeToggle />
 </header>
 
@@ -110,3 +165,6 @@
 </main>
 
 <CookieNotice show={page.data.cookieNotice === true} />
+{#if user}
+	<UpdateDialog bind:this={updateDialog} />
+{/if}

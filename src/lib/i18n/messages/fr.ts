@@ -120,5 +120,31 @@ export const fr: Dictionary = {
 	'register.emailTaken': 'Cette adresse e-mail est déjà enregistrée.',
 	'register.passwordTooShort': 'Utilisez au moins {min} caractères.',
 	'register.passwordMismatch': 'Les mots de passe ne correspondent pas.',
-	'register.tooMany': 'Trop d’inscriptions. Réessayez plus tard.'
+	'register.tooMany': 'Trop d’inscriptions. Réessayez plus tard.',
+
+	// Settings tabs and updates
+	'settings.general': 'Général',
+	'settings.updates': 'Mises à jour',
+	'update.current': 'Version {version}',
+	'update.notChecked': 'Pas encore vérifié.',
+	'update.check': 'Rechercher des mises à jour',
+	'update.checking': 'Recherche de mises à jour…',
+	'update.upToDate': 'Xenia est à jour.',
+	'update.availableTitle': 'Mise à jour disponible',
+	'update.availableBody': 'La version {version} est disponible. La télécharger maintenant ?',
+	'update.download': 'Télécharger',
+	'update.downloadingTitle': 'Téléchargement de la mise à jour',
+	'update.downloadingBody': 'Téléchargement de la version {version}…',
+	'update.readyTitle': 'Mise à jour prête',
+	'update.readyBody': 'La version {version} est prête. Redémarrez Xenia pour l’appliquer.',
+	'update.restart': 'Redémarrer maintenant',
+	'update.later': 'Plus tard',
+	'update.restartingTitle': 'Redémarrage de Xenia',
+	'update.restartingBody': 'La page se rechargera lorsque la nouvelle version sera prête.',
+	'update.errorTitle': 'Échec de la mise à jour',
+	'update.errorCheck': 'Impossible de rechercher des mises à jour. Réessayez plus tard.',
+	'update.errorNoAsset': 'Cette version n’a pas de fichier de mise à jour à télécharger.',
+	'update.errorDownload': 'Impossible de télécharger la mise à jour. Réessayez.',
+	'update.errorRestart': 'Xenia n’est pas revenu après le redémarrage. Vérifiez le serveur et rechargez la page.',
+	'update.unsupported': 'Les mises à jour ne sont pas disponibles en mode développement.'
 };

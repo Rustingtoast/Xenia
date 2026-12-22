@@ -114,5 +114,31 @@ export const fi: Dictionary = {
 	'register.emailTaken': 'Tämä sähköpostiosoite on jo rekisteröity.',
 	'register.passwordTooShort': 'Käytä vähintään {min} merkkiä.',
 	'register.passwordMismatch': 'Salasanat eivät täsmää.',
-	'register.tooMany': 'Liian monta rekisteröintiä. Yritä myöhemmin uudelleen.'
+	'register.tooMany': 'Liian monta rekisteröintiä. Yritä myöhemmin uudelleen.',
+
+	// Settings tabs and updates
+	'settings.general': 'Yleiset',
+	'settings.updates': 'Päivitykset',
+	'update.current': 'Versio {version}',
+	'update.notChecked': 'Ei vielä tarkistettu.',
+	'update.check': 'Tarkista päivitykset',
+	'update.checking': 'Tarkistetaan päivityksiä…',
+	'update.upToDate': 'Xenia on ajan tasalla.',
+	'update.availableTitle': 'Päivitys saatavilla',
+	'update.availableBody': 'Versio {version} on saatavilla. Ladataanko se nyt?',
+	'update.download': 'Lataa',
+	'update.downloadingTitle': 'Ladataan päivitystä',
+	'update.downloadingBody': 'Ladataan versiota {version}…',
+	'update.readyTitle': 'Päivitys valmis',
+	'update.readyBody': 'Versio {version} on valmis. Käynnistä Xenia uudelleen ottaaksesi sen käyttöön.',
+	'update.restart': 'Käynnistä uudelleen nyt',
+	'update.later': 'Myöhemmin',
+	'update.restartingTitle': 'Käynnistetään Xeniaa uudelleen',
+	'update.restartingBody': 'Sivu latautuu uudelleen, kun uusi versio on valmis.',
+	'update.errorTitle': 'Päivitys epäonnistui',
+	'update.errorCheck': 'Päivitysten tarkistus ei onnistunut. Yritä myöhemmin uudelleen.',
+	'update.errorNoAsset': 'Tässä julkaisussa ei ole ladattavaa päivitystiedostoa.',
+	'update.errorDownload': 'Päivityksen lataus ei onnistunut. Yritä uudelleen.',
+	'update.errorRestart': 'Xenia ei palannut uudelleenkäynnistyksen jälkeen. Tarkista palvelin ja lataa sivu uudelleen.',
+	'update.unsupported': 'Päivitykset eivät ole saatavilla kehitystilassa.'
 };

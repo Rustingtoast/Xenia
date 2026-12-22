@@ -99,7 +99,7 @@ main() {
 
 	if [ -f "$dir/$MARKER" ] && [ -d "$dir/.git" ]; then
 		step "Updating Xenia in $dir"
-		git -C "$dir" fetch --quiet origin "$branch"
+		git -C "$dir" fetch --quiet --tags origin "$branch"
 		git -C "$dir" checkout --quiet "$branch" ||
 			fail "Couldn't switch $dir to $branch: it has changes of its own (git -C \"$dir\" status)."
 		git -C "$dir" merge --ff-only --quiet "origin/$branch" ||

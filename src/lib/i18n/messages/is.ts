@@ -114,5 +114,31 @@ export const is: Dictionary = {
 	'register.emailTaken': 'Þetta netfang er nú þegar skráð.',
 	'register.passwordTooShort': 'Notaðu a.m.k. {min} stafi.',
 	'register.passwordMismatch': 'Lykilorðin passa ekki saman.',
-	'register.tooMany': 'Of margar nýskráningar. Reyndu aftur síðar.'
+	'register.tooMany': 'Of margar nýskráningar. Reyndu aftur síðar.',
+
+	// Settings tabs and updates
+	'settings.general': 'Almennt',
+	'settings.updates': 'Uppfærslur',
+	'update.current': 'Útgáfa {version}',
+	'update.notChecked': 'Ekki athugað enn.',
+	'update.check': 'Athuga með uppfærslur',
+	'update.checking': 'Athuga með uppfærslur…',
+	'update.upToDate': 'Xenia er uppfært.',
+	'update.availableTitle': 'Uppfærsla í boði',
+	'update.availableBody': 'Útgáfa {version} er í boði. Sækja hana núna?',
+	'update.download': 'Sækja',
+	'update.downloadingTitle': 'Sæki uppfærslu',
+	'update.downloadingBody': 'Sæki útgáfu {version}…',
+	'update.readyTitle': 'Uppfærsla tilbúin',
+	'update.readyBody': 'Útgáfa {version} er tilbúin. Endurræstu Xenia til að beita henni.',
+	'update.restart': 'Endurræsa núna',
+	'update.later': 'Síðar',
+	'update.restartingTitle': 'Endurræsi Xenia',
+	'update.restartingBody': 'Síðan hleðst aftur þegar nýja útgáfan er tilbúin.',
+	'update.errorTitle': 'Uppfærsla mistókst',
+	'update.errorCheck': 'Ekki tókst að athuga með uppfærslur. Reyndu aftur síðar.',
+	'update.errorNoAsset': 'Þessi útgáfa hefur enga niðurhalshæfa uppfærsluskrá.',
+	'update.errorDownload': 'Ekki tókst að sækja uppfærsluna. Reyndu aftur.',
+	'update.errorRestart': 'Xenia kom ekki til baka eftir endurræsingu. Athugaðu þjóninn og endurhladdu síðuna.',
+	'update.unsupported': 'Uppfærslur eru ekki í boði í þróunarham.'
 };

@@ -264,6 +264,26 @@ random_secret() {
 	fi
 }
 
+# The version this build reports to the updater/Settings: the git tag at HEAD, or <tag>+<commits>.g<hash>
+# when the checkout is ahead of its tag. Without git (source archive), fall back to package.json.
+installed_version() {
+	local tag="" ahead="" short="" version=""
+	if command -v git >/dev/null 2>&1 && git -C "$APP_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+		if tag="$(git -C "$APP_DIR" describe --tags --exact-match 2>/dev/null)"; then
+			version="$tag"
+		elif tag="$(git -C "$APP_DIR" describe --tags --abbrev=0 2>/dev/null)"; then
+			ahead="$(git -C "$APP_DIR" rev-list --count "$tag"..HEAD 2>/dev/null || echo 0)"
+			short="$(git -C "$APP_DIR" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+			version="$tag+$ahead.g$short"
+		fi
+	fi
+	if [ -z "$version" ]; then
+		version="$(sed -n 's/^[[:space:]]*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$APP_DIR/package.json" | head -n 1)"
+	fi
+	[ -n "$version" ] || version="0.0.0"
+	printf '%s' "$version"
+}
+
 # Reads the settings this script uses from storage/server.env into shell variables: KEY=value lines, the
 # value taken literally (no quoting needed, nothing expanded), so paths with spaces or $ are fine. Same
 # rules as scripts/start.sh, which passes every setting on to the server.
@@ -518,13 +538,19 @@ setup_server() {
 		[ -n "${!name:-}" ] || fail "$name is missing in $APP_DIR/$SERVER_ENV. Add it, or delete the file to start over."
 	done
 	local autostart="${XENIA_AUTOSTART:-yes}"
+	local version
+	version="$(installed_version)"
 	info "Address:  $XENIA_ORIGIN"
 	info "Database: $DATABASE_PATH"
+	info "Version:  $version"
+
+	# An in-app update waiting for its restart must not overwrite the build this installer is about to make.
+	rm -rf storage/update/ready storage/update/staging storage/update/download.tar.gz storage/update/pending.json
 
 	# Build next to the running version: it keeps serving until the switch below.
 	step "Building the app"
 	rm -rf build.new
-	XENIA_BUILD_DIR=build.new XENIA_ORIGIN="$XENIA_ORIGIN" "$MISE" exec -- bun run build
+	XENIA_BUILD_DIR=build.new XENIA_ORIGIN="$XENIA_ORIGIN" XENIA_VERSION="$version" "$MISE" exec -- bun run build
 
 	# The automatic start that runs the previous version, if any. One that belongs to a Xenia installed in
 	# another folder is only stopped if this one takes it over.

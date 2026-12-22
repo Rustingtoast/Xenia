@@ -3,6 +3,7 @@ import { message } from '#lib/i18n/index.js';
 import { createSession, setSessionCookie, verifyLogin } from '#lib/server/auth.js';
 import { getDb } from '#lib/server/db.js';
 import { isRateLimited, rateLimit, resetRateLimit } from '#lib/server/rate-limit.js';
+import { getUpdater } from '#lib/server/updates.js';
 import type { Actions, PageServerLoad } from './$types';
 
 const LOGIN_ATTEMPT_LIMIT = 10; // failed attempts per IP
@@ -33,6 +34,8 @@ export const actions: Actions = {
 		resetRateLimit(key);
 		const { token } = createSession(getDb(), user.id);
 		setSessionCookie(cookies, token, url.protocol === 'https:');
+		// Signing in triggers an update check; the result shows up in the navbar (or Settings).
+		void getUpdater().check();
 		redirect(303, '/');
 	}
 };

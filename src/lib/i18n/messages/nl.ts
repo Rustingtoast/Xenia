@@ -114,5 +114,31 @@ export const nl: Dictionary = {
 	'register.emailTaken': 'Dit e-mailadres is al geregistreerd.',
 	'register.passwordTooShort': 'Gebruik minstens {min} tekens.',
 	'register.passwordMismatch': 'De wachtwoorden komen niet overeen.',
-	'register.tooMany': 'Te veel registraties. Probeer het later opnieuw.'
+	'register.tooMany': 'Te veel registraties. Probeer het later opnieuw.',
+
+	// Settings tabs and updates
+	'settings.general': 'Algemeen',
+	'settings.updates': 'Updates',
+	'update.current': 'Versie {version}',
+	'update.notChecked': 'Nog niet gecontroleerd.',
+	'update.check': 'Controleren op updates',
+	'update.checking': 'Controleren op updates…',
+	'update.upToDate': 'Xenia is up-to-date.',
+	'update.availableTitle': 'Update beschikbaar',
+	'update.availableBody': 'Versie {version} is beschikbaar. Nu downloaden?',
+	'update.download': 'Downloaden',
+	'update.downloadingTitle': 'Update downloaden',
+	'update.downloadingBody': 'Versie {version} wordt gedownload…',
+	'update.readyTitle': 'Update klaar',
+	'update.readyBody': 'Versie {version} is klaar. Start Xenia opnieuw om deze toe te passen.',
+	'update.restart': 'Nu opnieuw starten',
+	'update.later': 'Later',
+	'update.restartingTitle': 'Xenia wordt opnieuw gestart',
+	'update.restartingBody': 'De pagina wordt herladen zodra de nieuwe versie klaar is.',
+	'update.errorTitle': 'Update mislukt',
+	'update.errorCheck': 'Kan niet controleren op updates. Probeer het later opnieuw.',
+	'update.errorNoAsset': 'Deze release heeft geen downloadbaar updatebestand.',
+	'update.errorDownload': 'Kan de update niet downloaden. Probeer het opnieuw.',
+	'update.errorRestart': 'Xenia is niet teruggekomen na het opnieuw starten. Controleer de server en herlaad de pagina.',
+	'update.unsupported': 'Updates zijn niet beschikbaar in de ontwikkelmodus.'
 };
