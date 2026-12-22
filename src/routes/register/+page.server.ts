@@ -11,6 +11,7 @@ import {
 } from '#lib/server/auth.js';
 import { getDb } from '#lib/server/db.js';
 import { isRateLimited, rateLimit } from '#lib/server/rate-limit.js';
+import { getUpdater } from '#lib/server/updates.js';
 import { message, type Translatable } from '#lib/i18n/index.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -54,6 +55,7 @@ export const actions: Actions = {
 		rateLimit(key, REGISTER_ATTEMPT_LIMIT, REGISTER_WINDOW_MS);
 		const { token } = createSession(getDb(), user.id);
 		setSessionCookie(cookies, token, url.protocol === 'https:');
+		void getUpdater().check();
 		redirect(303, '/');
 	}
 };

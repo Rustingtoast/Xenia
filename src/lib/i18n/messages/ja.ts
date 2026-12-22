@@ -114,5 +114,31 @@ export const ja: Dictionary = {
 	'register.emailTaken': 'このメールアドレスはすでに登録されています。',
 	'register.passwordTooShort': '{min} 文字以上で入力してください。',
 	'register.passwordMismatch': 'パスワードが一致しません。',
-	'register.tooMany': '登録回数が多すぎます。しばらくしてからもう一度お試しください。'
+	'register.tooMany': '登録回数が多すぎます。しばらくしてからもう一度お試しください。',
+
+	// Settings tabs and updates
+	'settings.general': '一般',
+	'settings.updates': 'アップデート',
+	'update.current': 'バージョン {version}',
+	'update.notChecked': 'まだ確認していません。',
+	'update.check': 'アップデートを確認',
+	'update.checking': 'アップデートを確認中…',
+	'update.upToDate': 'Xenia は最新です。',
+	'update.availableTitle': 'アップデートがあります',
+	'update.availableBody': 'バージョン {version} が利用可能です。今すぐダウンロードしますか？',
+	'update.download': 'ダウンロード',
+	'update.downloadingTitle': 'アップデートをダウンロード中',
+	'update.downloadingBody': 'バージョン {version} をダウンロード中…',
+	'update.readyTitle': 'アップデートの準備完了',
+	'update.readyBody': 'バージョン {version} の準備ができました。適用するには Xenia を再起動してください。',
+	'update.restart': '今すぐ再起動',
+	'update.later': '後で',
+	'update.restartingTitle': 'Xenia を再起動中',
+	'update.restartingBody': '新しいバージョンの準備ができるとページが再読み込みされます。',
+	'update.errorTitle': 'アップデートに失敗しました',
+	'update.errorCheck': 'アップデートを確認できませんでした。後でもう一度お試しください。',
+	'update.errorNoAsset': 'このリリースにはダウンロード可能なアップデートファイルがありません。',
+	'update.errorDownload': 'アップデートをダウンロードできませんでした。もう一度お試しください。',
+	'update.errorRestart': '再起動後 Xenia が戻りませんでした。サーバーを確認してページを再読み込みしてください。',
+	'update.unsupported': '開発モードではアップデートを利用できません。'
 };

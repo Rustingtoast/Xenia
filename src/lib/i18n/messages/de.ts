@@ -114,5 +114,31 @@ export const de: Dictionary = {
 	'register.emailTaken': 'Diese E-Mail-Adresse ist bereits registriert.',
 	'register.passwordTooShort': 'Verwende mindestens {min} Zeichen.',
 	'register.passwordMismatch': 'Die Passwörter stimmen nicht überein.',
-	'register.tooMany': 'Zu viele Registrierungen. Bitte später erneut versuchen.'
+	'register.tooMany': 'Zu viele Registrierungen. Bitte später erneut versuchen.',
+
+	// Settings tabs and updates
+	'settings.general': 'Allgemein',
+	'settings.updates': 'Aktualisierungen',
+	'update.current': 'Version {version}',
+	'update.notChecked': 'Noch nicht geprüft.',
+	'update.check': 'Nach Updates suchen',
+	'update.checking': 'Suche nach Updates…',
+	'update.upToDate': 'Xenia ist aktuell.',
+	'update.availableTitle': 'Update verfügbar',
+	'update.availableBody': 'Version {version} ist verfügbar. Jetzt herunterladen?',
+	'update.download': 'Herunterladen',
+	'update.downloadingTitle': 'Update wird heruntergeladen',
+	'update.downloadingBody': 'Version {version} wird heruntergeladen…',
+	'update.readyTitle': 'Update bereit',
+	'update.readyBody': 'Version {version} ist bereit. Xenia neu starten, um es anzuwenden.',
+	'update.restart': 'Jetzt neu starten',
+	'update.later': 'Später',
+	'update.restartingTitle': 'Xenia wird neu gestartet',
+	'update.restartingBody': 'Die Seite wird neu geladen, sobald die neue Version bereit ist.',
+	'update.errorTitle': 'Update fehlgeschlagen',
+	'update.errorCheck': 'Updates konnten nicht geprüft werden. Später noch einmal versuchen.',
+	'update.errorNoAsset': 'Für dieses Release gibt es keine herunterladbare Update-Datei.',
+	'update.errorDownload': 'Das Update konnte nicht heruntergeladen werden. Erneut versuchen.',
+	'update.errorRestart': 'Xenia ist nach dem Neustart nicht zurückgekommen. Server prüfen und Seite neu laden.',
+	'update.unsupported': 'Updates sind im Entwicklungsmodus nicht verfügbar.'
 };

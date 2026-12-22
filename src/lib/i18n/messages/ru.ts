@@ -124,5 +124,31 @@ export const ru: Dictionary = {
 	'register.emailTaken': 'Этот адрес эл. почты уже зарегистрирован.',
 	'register.passwordTooShort': 'Используйте не менее {min} символов.',
 	'register.passwordMismatch': 'Пароли не совпадают.',
-	'register.tooMany': 'Слишком много регистраций. Повторите позже.'
+	'register.tooMany': 'Слишком много регистраций. Повторите позже.',
+
+	// Settings tabs and updates
+	'settings.general': 'Общие',
+	'settings.updates': 'Обновления',
+	'update.current': 'Версия {version}',
+	'update.notChecked': 'Ещё не проверялось.',
+	'update.check': 'Проверить обновления',
+	'update.checking': 'Проверка обновлений…',
+	'update.upToDate': 'У Xenia последняя версия.',
+	'update.availableTitle': 'Доступно обновление',
+	'update.availableBody': 'Доступна версия {version}. Скачать её сейчас?',
+	'update.download': 'Скачать',
+	'update.downloadingTitle': 'Загрузка обновления',
+	'update.downloadingBody': 'Загрузка версии {version}…',
+	'update.readyTitle': 'Обновление готово',
+	'update.readyBody': 'Версия {version} готова. Перезапустите Xenia, чтобы применить её.',
+	'update.restart': 'Перезапустить сейчас',
+	'update.later': 'Позже',
+	'update.restartingTitle': 'Перезапуск Xenia',
+	'update.restartingBody': 'Страница перезагрузится, когда новая версия будет готова.',
+	'update.errorTitle': 'Ошибка обновления',
+	'update.errorCheck': 'Не удалось проверить обновления. Попробуйте позже.',
+	'update.errorNoAsset': 'В этом выпуске нет файла обновления для загрузки.',
+	'update.errorDownload': 'Не удалось скачать обновление. Попробуйте ещё раз.',
+	'update.errorRestart': 'Xenia не вернулась после перезапуска. Проверьте сервер и перезагрузите страницу.',
+	'update.unsupported': 'Обновления недоступны в режиме разработки.'
 };

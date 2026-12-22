@@ -118,5 +118,31 @@ export const it: Dictionary = {
 	'register.emailTaken': 'Questa email è già registrata.',
 	'register.passwordTooShort': 'Usa almeno {min} caratteri.',
 	'register.passwordMismatch': 'Le password non corrispondono.',
-	'register.tooMany': 'Troppe registrazioni. Riprova più tardi.'
+	'register.tooMany': 'Troppe registrazioni. Riprova più tardi.',
+
+	// Settings tabs and updates
+	'settings.general': 'Generale',
+	'settings.updates': 'Aggiornamenti',
+	'update.current': 'Versione {version}',
+	'update.notChecked': 'Non ancora controllato.',
+	'update.check': 'Controlla aggiornamenti',
+	'update.checking': 'Controllo aggiornamenti…',
+	'update.upToDate': 'Xenia è aggiornato.',
+	'update.availableTitle': 'Aggiornamento disponibile',
+	'update.availableBody': 'La versione {version} è disponibile. Scaricarla ora?',
+	'update.download': 'Scarica',
+	'update.downloadingTitle': 'Download aggiornamento',
+	'update.downloadingBody': 'Download della versione {version}…',
+	'update.readyTitle': 'Aggiornamento pronto',
+	'update.readyBody': 'La versione {version} è pronta. Riavvia Xenia per applicarla.',
+	'update.restart': 'Riavvia ora',
+	'update.later': 'Più tardi',
+	'update.restartingTitle': 'Riavvio di Xenia',
+	'update.restartingBody': 'La pagina si ricaricherà quando la nuova versione sarà pronta.',
+	'update.errorTitle': 'Aggiornamento non riuscito',
+	'update.errorCheck': 'Impossibile controllare gli aggiornamenti. Riprova più tardi.',
+	'update.errorNoAsset': 'Questa versione non ha un file di aggiornamento scaricabile.',
+	'update.errorDownload': 'Impossibile scaricare l’aggiornamento. Riprova.',
+	'update.errorRestart': 'Xenia non è tornato dopo il riavvio. Controlla il server e ricarica la pagina.',
+	'update.unsupported': 'Gli aggiornamenti non sono disponibili in modalità sviluppo.'
 };

@@ -114,5 +114,31 @@ export const nb: Dictionary = {
 	'register.emailTaken': 'Denne e-postadressen er allerede registrert.',
 	'register.passwordTooShort': 'Bruk minst {min} tegn.',
 	'register.passwordMismatch': 'Passordene samsvarer ikke.',
-	'register.tooMany': 'For mange registreringer. Prøv igjen senere.'
+	'register.tooMany': 'For mange registreringer. Prøv igjen senere.',
+
+	// Settings tabs and updates
+	'settings.general': 'Generelt',
+	'settings.updates': 'Oppdateringer',
+	'update.current': 'Versjon {version}',
+	'update.notChecked': 'Ikke sjekket ennå.',
+	'update.check': 'Se etter oppdateringer',
+	'update.checking': 'Ser etter oppdateringer…',
+	'update.upToDate': 'Xenia er oppdatert.',
+	'update.availableTitle': 'Oppdatering tilgjengelig',
+	'update.availableBody': 'Versjon {version} er tilgjengelig. Vil du laste den ned nå?',
+	'update.download': 'Last ned',
+	'update.downloadingTitle': 'Laster ned oppdatering',
+	'update.downloadingBody': 'Laster ned versjon {version}…',
+	'update.readyTitle': 'Oppdatering klar',
+	'update.readyBody': 'Versjon {version} er klar. Start Xenia på nytt for å bruke den.',
+	'update.restart': 'Start på nytt nå',
+	'update.later': 'Senere',
+	'update.restartingTitle': 'Starter Xenia på nytt',
+	'update.restartingBody': 'Siden lastes på nytt når den nye versjonen er klar.',
+	'update.errorTitle': 'Oppdatering mislyktes',
+	'update.errorCheck': 'Kunne ikke se etter oppdateringer. Prøv igjen senere.',
+	'update.errorNoAsset': 'Denne utgivelsen har ingen nedlastbar oppdateringsfil.',
+	'update.errorDownload': 'Kunne ikke laste ned oppdateringen. Prøv igjen.',
+	'update.errorRestart': 'Xenia kom ikke tilbake etter omstarten. Sjekk serveren og last siden på nytt.',
+	'update.unsupported': 'Oppdateringer er ikke tilgjengelige i utviklingsmodus.'
 };
