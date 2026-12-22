@@ -51,7 +51,8 @@ absolute_path() {
 		/*) ;;
 		*) path="$PWD/$path" ;;
 	esac
-	printf '%s' "${path%/}"
+	if [ "$path" != "/" ]; then path="${path%/}"; fi
+	printf '%s' "$path"
 }
 
 main() {
@@ -104,6 +105,42 @@ main() {
 			fail "Couldn't switch $dir to $branch: it has changes of its own (git -C \"$dir\" status)."
 		git -C "$dir" merge --ff-only --quiet "origin/$branch" ||
 			fail "Couldn't update $dir: it has changes of its own (git -C \"$dir\" status). Undo them and run this again."
+	elif [ -f "$dir/$MARKER" ] && [ -d "$dir/storage" ]; then
+		case "$dir" in
+			'' | '/') fail "Refusing to restore into '$dir'." ;;
+		esac
+		home_real="$HOME"
+		if [ -d "$HOME" ]; then home_real="$(cd "$HOME" && pwd -P)"; fi
+		if [ "$dir" = "$HOME" ] || [ "$dir" = "$home_real" ]; then
+			fail "Refusing to restore into your home folder ($dir)."
+		fi
+		step "Restoring your data and downloading Xenia into $dir"
+		# Clone next to the old folder under a fresh unique name and copy storage into it; the original
+		# data stays in place until the final swap, so an interrupted run can't strand it in a temp dir.
+		local temp old
+		temp="$(mktemp -d "${dir}.new.XXXXXX")"
+		rmdir "$temp"
+		if ! git clone --quiet --branch "$branch" "$repo" "$temp"; then
+			rm -rf "$temp"
+			fail "Couldn't download Xenia into $temp."
+		fi
+		rm -rf "$temp/storage"
+		mkdir -p "$temp/storage"
+		if ! cp -Rp "$dir/storage/." "$temp/storage/"; then
+			rm -rf "$temp"
+			fail "Couldn't copy your kept data into the new install."
+		fi
+		chmod 700 "$temp/storage"
+		old="$(mktemp -d "${dir}.old.XXXXXX")"
+		rmdir "$old"
+		mv "$dir" "$old"
+		if ! mv "$temp" "$dir"; then
+			mv "$old" "$dir" 2>/dev/null || true
+			fail "Couldn't move the new install into $dir; your old folder is back in place."
+		fi
+		rm -rf "$old"
+		mkdir -p "$dir/storage"
+		: >"$dir/$MARKER"
 	elif [ -d "$dir/.git" ]; then
 		fail "$dir is a copy of Xenia that this installer didn't make (a development clone?). Choose another folder with --dir, or update it yourself: git pull, then scripts/install.sh --server."
 	elif [ -e "$dir" ]; then
