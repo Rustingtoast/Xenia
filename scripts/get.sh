@@ -104,6 +104,17 @@ main() {
 			fail "Couldn't switch $dir to $branch: it has changes of its own (git -C \"$dir\" status)."
 		git -C "$dir" merge --ff-only --quiet "origin/$branch" ||
 			fail "Couldn't update $dir: it has changes of its own (git -C \"$dir\" status). Undo them and run this again."
+	elif [ -f "$dir/$MARKER" ] && [ -d "$dir/storage" ]; then
+		step "Restoring your data and downloading Xenia into $dir"
+		local temp="${dir}.new.$$"
+		rm -rf "$temp"
+		git clone --quiet --branch "$branch" "$repo" "$temp"
+		rm -rf "$temp/storage"
+		mv "$dir/storage" "$temp/storage"
+		rm -rf "$dir"
+		mv "$temp" "$dir"
+		mkdir -p "$dir/storage"
+		: >"$dir/$MARKER"
 	elif [ -d "$dir/.git" ]; then
 		fail "$dir is a copy of Xenia that this installer didn't make (a development clone?). Choose another folder with --dir, or update it yourself: git pull, then scripts/install.sh --server."
 	elif [ -e "$dir" ]; then
