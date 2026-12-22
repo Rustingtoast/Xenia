@@ -1,5 +1,16 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+	chmodSync,
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	readdirSync,
+	rmSync,
+	statSync,
+	symlinkSync,
+	writeFileSync
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -103,6 +114,8 @@ describe('uninstall.sh', () => {
 		expect(existsSync(join(app, 'storage', '.installed-by-get-sh'))).toBe(true);
 		expect(existsSync(join(app, 'storage', 'update'))).toBe(false);
 		expect(existsSync(join(app, 'storage', 'xenia.log'))).toBe(false);
+		expect(statSync(join(app, 'storage')).mode & 0o777).toBe(0o700);
+		expect(readdirSync(home).filter((name) => name.includes('.storage.'))).toEqual([]);
 	});
 
 	test('removes a macOS launch agent on the Darwin branch', () => {
@@ -194,6 +207,38 @@ describe('uninstall.sh', () => {
 		expect(result.stderr.toString()).toContain('3999');
 		expect(existsSync(join(app, 'storage', 'xenia.sqlite3'))).toBe(true);
 		expect(existsSync(join(app, 'package.json'))).toBe(true);
+	});
+
+	test('refuses / and the home folder as targets', () => {
+		const home = tempHome();
+		mkdirSync(join(home, 'storage'), { recursive: true });
+		writeFileSync(join(home, 'storage', '.installed-by-get-sh'), '');
+		writeFileSync(join(home, 'keep.txt'), 'keep me');
+
+		const root = runUninstall(home, ['--delete-data', '--dir', '/']);
+		expect(root.exitCode).not.toBe(0);
+		expect(root.stderr.toString()).toContain('Refusing to remove');
+
+		const homeResult = runUninstall(home, ['--delete-data', '--dir', home]);
+		expect(homeResult.exitCode).not.toBe(0);
+		expect(homeResult.stderr.toString()).toContain('home folder');
+		expect(readFileSync(join(home, 'keep.txt'), 'utf8')).toBe('keep me');
+	});
+
+	test('warns and leaves a database outside the install folder on clean uninstall', () => {
+		const home = tempHome();
+		const app = installFixture(home);
+		const externalDb = join(home, 'elsewhere.sqlite3');
+		writeFileSync(externalDb, 'external db');
+		writeFileSync(join(app, 'storage', 'server.env'), `DATABASE_PATH=${externalDb}\n`);
+
+		const result = runUninstall(home, ['--delete-data', '--dir', app]);
+		expect(result.exitCode).toBe(0);
+		expect(result.stdout.toString()).toContain('outside');
+		expect(result.stdout.toString()).toContain(externalDb);
+		expect(existsSync(externalDb)).toBe(true);
+		expect(readFileSync(externalDb, 'utf8')).toBe('external db');
+		expect(existsSync(app)).toBe(false);
 	});
 
 	test('reports when there is nothing installed', () => {

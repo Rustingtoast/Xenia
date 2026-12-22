@@ -52,7 +52,43 @@ absolute_path() {
 		/*) ;;
 		*) path="$PWD/$path" ;;
 	esac
-	printf '%s' "${path%/}"
+	if [ "$path" != "/" ]; then path="${path%/}"; fi
+	printf '%s' "$path"
+}
+
+# Refuse targets whose removal would take the home folder or the filesystem with it.
+refuse_unsafe_target() {
+	local dir="$1" home_real="$HOME"
+	if [ -d "$HOME" ]; then home_real="$(cd "$HOME" && pwd -P)"; fi
+	case "$dir" in
+		'' | '/') fail "Refusing to remove '$dir'." ;;
+	esac
+	if [ "$dir" = "$HOME" ] || [ "$dir" = "$home_real" ]; then
+		fail "Refusing to remove your home folder ($dir)."
+	fi
+	case "$HOME/" in
+		"$dir"/*) fail "Refusing to remove $dir: it contains your home folder." ;;
+	esac
+	case "$home_real/" in
+		"$dir"/*) fail "Refusing to remove $dir: it contains your home folder." ;;
+	esac
+}
+
+# A custom DATABASE_PATH outside the install folder is not deleted by a clean uninstall (it may be
+# shared or on another disk); return it so the script can tell the user where it is.
+external_database() {
+	local dir="$1" original_dir="$2" db=""
+	[ -f "$dir/storage/server.env" ] || return 0
+	db="$(sed -n 's/^DATABASE_PATH=//p' "$dir/storage/server.env" 2>/dev/null | tail -n 1)"
+	[ -n "$db" ] || return 0
+	case "$db" in
+		/*) ;;
+		*) db="$dir/$db" ;;
+	esac
+	case "$db" in
+		"$dir"/* | "$original_dir"/*) return 0 ;;
+	esac
+	if [ -e "$db" ]; then printf '%s' "$db"; fi
 }
 
 systemd_quote() {
@@ -230,6 +266,7 @@ main() {
 		# Follow symlinks so we remove/keep the real install, not just a link to it.
 		dir="$(cd "$dir" && pwd -P)"
 	fi
+	refuse_unsafe_target "$dir"
 
 	local exists=0 autostart=0
 	if [ -d "$dir" ]; then
@@ -264,20 +301,18 @@ main() {
 	if [ "$data_mode" = keep ]; then
 		step "Removing the app, keeping your data"
 		if [ "$exists" = 1 ]; then
-			if [ -d "$dir/storage" ]; then
-				local kept="${dir}.storage.$$"
-				rm -rf "$kept"
-				mv "$dir/storage" "$kept"
-				rm -rf "$dir"
-				mkdir -p "$dir"
-				mv "$kept" "$dir/storage"
-			else
-				rm -rf "$dir"
-				mkdir -p "$dir/storage"
-			fi
+			# Remove everything except storage in place: no rename/move of the data, so a crash can't
+			# leave the database stranded in a temp folder.
+			local entry
+			for entry in "$dir"/* "$dir"/.[!.]* "$dir"/..?*; do
+				[ -e "$entry" ] || [ -L "$entry" ] || continue
+				if [ "${entry##*/}" = storage ]; then continue; fi
+				rm -rf "$entry"
+			done
+			mkdir -p "$dir/storage"
 			# An interrupted update or log is not user data.
 			rm -rf "$dir/storage/update" "$dir/storage/xenia.log"
-			mkdir -p "$dir/storage"
+			chmod 700 "$dir/storage"
 			: >"$dir/$MARKER"
 			info "Removed the app from $dir."
 			info "Kept accounts, contacts, settings and backups in $dir/storage."
@@ -290,10 +325,20 @@ main() {
 		info "Your users, contacts and settings will be restored by the installer."
 	else
 		step "Clean uninstall"
+		local external_db=""
 		if [ "$exists" = 1 ]; then
+			external_db="$(external_database "$dir" "$original_dir")"
 			rm -rf "$dir"
 			if [ "$original_dir" != "$dir" ] && [ -L "$original_dir" ]; then rm -f "$original_dir"; fi
-			info "Deleted $dir, including users, contacts, settings and backups."
+			if [ -n "$external_db" ]; then
+				info "Deleted $dir (the app, settings and backups inside it)."
+			else
+				info "Deleted $dir, including users, contacts, settings and backups."
+			fi
+			if [ -n "$external_db" ]; then
+				info "Your database is outside $dir: $external_db"
+				info "It was left untouched. Delete it yourself if you no longer need those contacts."
+			fi
 		fi
 		if [ -f "$REMEMBERED_DIR" ]; then
 			local remembered
