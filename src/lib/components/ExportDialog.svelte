@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Export the phone book. Excel downloads the signed-in user's contacts as an .xlsx file; PDF is
+	// Export the phone book. Excel downloads the signed-in user's contacts as .xlsx or .csv; PDF is
 	// still a placeholder. A web page can't choose a folder freely: the file goes to Downloads.
 	import { EXPORT_FORMAT_LABELS, ExportFormat } from '#lib/export.js';
 	import { t } from '#lib/i18n/t.js';
@@ -16,18 +16,21 @@
 
 	function filenameFromDisposition(header: string | null): string {
 		const match = header?.match(/filename="?([^";]+)"?/i);
-		return match?.[1] ?? 'xenia-phonebook.xlsx';
+		return match?.[1] ?? `xenia-phonebook.${format}`;
 	}
 
+	const supported = $derived(format !== ExportFormat.Pdf);
+
 	async function exportFile() {
-		if (format !== ExportFormat.Excel || exporting) return;
+		if (!supported || exporting) return;
 		exporting = true;
 		failed = false;
 		try {
 			// Pass the browser's timezone so "Added" dates and the filename match what the user sees here.
 			const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-			const query = timeZone ? `?tz=${encodeURIComponent(timeZone)}` : '';
-			const response = await fetch(`/contacts/export${query}`, {
+			const query = new URLSearchParams({ format });
+			if (timeZone) query.set('tz', timeZone);
+			const response = await fetch(`/contacts/export?${query}`, {
 				method: 'POST',
 				headers: { 'content-type': 'application/json' },
 				body: '{}',
@@ -71,15 +74,6 @@
 			{/each}
 		</fieldset>
 
-		<fieldset class="fieldset mt-2">
-			<legend class="fieldset-legend">{t('export.saveTo')}</legend>
-			<div class="join w-full">
-				<input type="text" class="input join-item w-full" value={t('export.downloads')} readonly aria-label={t('export.saveLocation')} />
-				<button type="button" class="btn join-item" disabled title={t('common.comingSoon')}>{t('export.choose')}</button>
-			</div>
-			<p class="label">{t('export.chooseLater')}</p>
-		</fieldset>
-
 		{#if format === ExportFormat.Pdf}
 			<div role="note" class="mt-4 alert alert-soft alert-info text-sm">{t('export.notAvailable')}</div>
 		{/if}
@@ -92,7 +86,7 @@
 			<button
 				type="button"
 				class="btn btn-primary"
-				disabled={format !== ExportFormat.Excel || exporting}
+				disabled={!supported || exporting}
 				onclick={() => void exportFile()}
 			>
 				{#if exporting}

@@ -84,11 +84,6 @@ export const en = {
 	'export.title': 'Export',
 	'export.intro': 'Save all contacts as a file.',
 	'export.format': 'Format',
-	'export.saveTo': 'Save to',
-	'export.downloads': 'Downloads',
-	'export.saveLocation': 'Save location',
-	'export.choose': 'Choose…',
-	'export.chooseLater': 'Choosing a folder comes with the export feature.',
 	'export.notAvailable': 'PDF export is not available yet. Coming soon.',
 	'export.submit': 'Export {format}',
 

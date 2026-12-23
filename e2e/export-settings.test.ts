@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { setContacts } from './support.ts';
 
-test('Export downloads the phone book as an Excel file; PDF is still a placeholder', async ({ page }) => {
+test('Export downloads the phone book as Excel or CSV; PDF is still a placeholder', async ({ page }) => {
 	setContacts();
 	await page.goto('/');
 	const groupList = page.getByRole('complementary', { name: 'Group list' });
@@ -12,7 +12,7 @@ test('Export downloads the phone book as an Excel file; PDF is still a placehold
 	const dialog = page.getByRole('dialog', { name: 'Export' });
 	await expect(dialog).toBeVisible();
 	await expect(dialog.getByRole('radio', { name: 'Excel (.xlsx)' })).toBeChecked();
-	await expect(dialog.getByRole('textbox', { name: 'Save location' })).toHaveValue('Downloads');
+	await expect(dialog.getByRole('radio', { name: 'CSV (.csv)' })).toBeVisible();
 
 	await dialog.getByRole('radio', { name: 'PDF (.pdf)' }).check();
 	await expect(dialog.getByRole('button', { name: 'Export PDF (.pdf)' })).toBeDisabled(); // placeholder
@@ -35,6 +35,24 @@ test('Export downloads the phone book as an Excel file; PDF is still a placehold
 	expect((sheet.match(/<row /g) ?? []).length).toBe(5); // header + 4 contacts
 	for (const value of ['+1 555-0101', '(555) 010-0113', '555 0130', '112', 'Family', 'Work', 'Ärzte']) {
 		expect(sheet).toContain(value);
+	}
+	await expect(dialog).toBeHidden();
+
+	// CSV export: UTF-8 BOM, header row and all four contacts.
+	await groupList.getByRole('button', { name: 'Export' }).click();
+	await expect(dialog).toBeVisible();
+	await dialog.getByRole('radio', { name: 'CSV (.csv)' }).check();
+	const csvButton = dialog.getByRole('button', { name: 'Export CSV (.csv)' });
+	await expect(csvButton).toBeEnabled();
+	const [csvDownload] = await Promise.all([page.waitForEvent('download'), csvButton.click()]);
+	expect(csvDownload.suggestedFilename()).toMatch(/^xenia-phonebook-\d{4}-\d{2}-\d{2}\.csv$/);
+	const csvPath = await csvDownload.path();
+	expect(csvPath).toBeTruthy();
+	const csv = readFileSync(csvPath!, 'utf8');
+	expect(csv.startsWith('\uFEFFPhone number,Group,Location,Description,Added\r\n')).toBe(true);
+	expect(csv.split('\r\n').filter(Boolean)).toHaveLength(5); // header + 4 contacts
+	for (const value of ['+1 555-0101', '(555) 010-0113', '555 0130', '112', 'Family', 'Work', 'Ärzte']) {
+		expect(csv).toContain(value);
 	}
 	await expect(dialog).toBeHidden();
 });

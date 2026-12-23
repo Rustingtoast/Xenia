@@ -72,11 +72,6 @@ export const nb: Dictionary = {
 	'export.title': 'Eksporter',
 	'export.intro': 'Lagre alle kontakter som en fil.',
 	'export.format': 'Format',
-	'export.saveTo': 'Lagre i',
-	'export.downloads': 'Nedlastinger',
-	'export.saveLocation': 'Lagringssted',
-	'export.choose': 'Velg…',
-	'export.chooseLater': 'Valg av mappe kommer sammen med eksportfunksjonen.',
 	'export.notAvailable': 'PDF-eksport er ikke tilgjengelig ennå. Kommer snart.',
 	'export.submit': 'Eksporter {format}',
 

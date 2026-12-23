@@ -72,11 +72,6 @@ export const ja: Dictionary = {
 	'export.title': 'エクスポート',
 	'export.intro': 'すべての連絡先をファイルに保存します。',
 	'export.format': '形式',
-	'export.saveTo': '保存先',
-	'export.downloads': 'ダウンロード',
-	'export.saveLocation': '保存場所',
-	'export.choose': '選択…',
-	'export.chooseLater': 'フォルダーの選択はエクスポート機能と同時に提供されます。',
 	'export.notAvailable': 'PDF エクスポートはまだ利用できません。近日公開予定です。',
 	'export.submit': '{format} をエクスポート',
 
