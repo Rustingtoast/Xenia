@@ -72,7 +72,6 @@ export const de: Dictionary = {
 	'export.title': 'Exportieren',
 	'export.intro': 'Alle Kontakte als Datei speichern.',
 	'export.format': 'Format',
-	'export.notAvailable': 'PDF-Export ist noch nicht verfügbar. Demnächst.',
 	'export.submit': '{format} exportieren',
 
 	'settings.title': 'Einstellungen',

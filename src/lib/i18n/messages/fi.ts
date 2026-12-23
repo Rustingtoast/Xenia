@@ -72,7 +72,6 @@ export const fi: Dictionary = {
 	'export.title': 'Vie',
 	'export.intro': 'Tallenna kaikki yhteystiedot tiedostoon.',
 	'export.format': 'Muoto',
-	'export.notAvailable': 'PDF-vienti ei ole vielä käytettävissä. Tulossa pian.',
 	'export.submit': 'Vie {format}',
 
 	'settings.title': 'Asetukset',

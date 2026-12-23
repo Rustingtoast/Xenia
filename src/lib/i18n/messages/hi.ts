@@ -72,7 +72,6 @@ export const hi: Dictionary = {
 	'export.title': 'निर्यात करें',
 	'export.intro': 'सभी संपर्कों को एक फ़ाइल के रूप में सहेजें।',
 	'export.format': 'फ़ॉर्मैट',
-	'export.notAvailable': 'PDF निर्यात अभी उपलब्ध नहीं है। जल्द आ रहा है।',
 	'export.submit': '{format} निर्यात करें',
 
 	'settings.title': 'सेटिंग्स',

@@ -72,7 +72,6 @@ export const nl: Dictionary = {
 	'export.title': 'Exporteren',
 	'export.intro': 'Alle contacten als bestand opslaan.',
 	'export.format': 'Formaat',
-	'export.notAvailable': 'PDF-export is nog niet beschikbaar. Binnenkort.',
 	'export.submit': '{format} exporteren',
 
 	'settings.title': 'Instellingen',
