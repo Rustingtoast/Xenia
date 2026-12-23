@@ -28,20 +28,29 @@
 		tab = next;
 		if (next === SettingsTab.Updates) void refreshUpdates();
 	}
+
+	function tabClass(active: boolean) {
+		return [
+			'flex flex-1 items-center justify-center gap-1.5 rounded-box px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+			active
+				? 'bg-base-100 text-base-content shadow-sm ring-1 ring-base-content/15'
+				: 'text-base-content/75 hover:bg-base-100/60 hover:text-base-content'
+		];
+	}
 </script>
 
 <dialog bind:this={dialog} class="modal modal-bottom sm:modal-middle" aria-labelledby="settings-title">
 	<div class="modal-box">
 		<h3 id="settings-title" class="text-lg font-bold">{t('settings.title')}</h3>
 
-		<div role="tablist" class="tabs tabs-border mt-3">
+		<div role="tablist" class="mt-3 flex gap-1 rounded-box border border-base-content/10 bg-base-300/60 p-1">
 			<button
 				type="button"
 				role="tab"
 				id="settings-tab-general"
 				aria-controls="settings-panel-general"
 				aria-selected={tab === SettingsTab.General}
-				class={['tab', tab === SettingsTab.General && 'tab-active']}
+				class={tabClass(tab === SettingsTab.General)}
 				onclick={() => selectTab(SettingsTab.General)}
 			>
 				{t('settings.general')}
@@ -52,12 +61,12 @@
 				id="settings-tab-updates"
 				aria-controls="settings-panel-updates"
 				aria-selected={tab === SettingsTab.Updates}
-				class={['tab', tab === SettingsTab.Updates && 'tab-active']}
+				class={tabClass(tab === SettingsTab.Updates)}
 				onclick={() => selectTab(SettingsTab.Updates)}
 			>
 				{t('settings.updates')}
 				{#if status?.state === UpdateState.Ready}
-					<span class="ml-1 inline-block h-2 w-2 rounded-full bg-primary" aria-hidden="true"></span>
+					<span class="inline-block h-2 w-2 rounded-full bg-primary" aria-hidden="true"></span>
 				{/if}
 			</button>
 		</div>
