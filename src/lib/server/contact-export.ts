@@ -1,7 +1,9 @@
-// Export a user's phone book as an Excel workbook. Columns come from ContactField, so a new contact
-// field automatically appears in exports (header translated, value formatted like the details dialog).
+// Export a user's phone book as Excel (.xlsx) or CSV. Columns come from ContactField, so a new
+// contact field automatically appears in exports (header translated, value formatted like the
+// details dialog).
 import { CONTACT_FIELD_LABELS, ContactField, contactFieldText } from '../contact-fields.js';
 import type { Contact } from '../contacts.js';
+import { ExportFormat } from '../export.js';
 import { translate, type Locale } from '../i18n/index.js';
 import { MESSAGES } from './messages.js';
 import { createXlsx, type XlsxColumn } from './xlsx.js';
@@ -15,6 +17,7 @@ const COLUMN_WIDTHS: Record<ContactField, number> = {
 };
 
 const WRAPPED_FIELDS = new Set<ContactField>([ContactField.Description]);
+const CSV_BOM = '\uFEFF';
 
 export type ContactExportOptions = {
 	now?: Date;
@@ -45,9 +48,19 @@ function dateStamp(now: Date, timeZone?: string): string {
 	return `${part('year')}-${part('month')}-${part('day')}`;
 }
 
-export function contactsExportFilename(options: ContactExportOptions = {}): string {
+export function contactsExportFilename(format: ExportFormat, options: ContactExportOptions = {}): string {
 	const now = options.now ?? new Date();
-	return `xenia-phonebook-${dateStamp(now, options.timeZone)}.xlsx`;
+	return `xenia-phonebook-${dateStamp(now, options.timeZone)}.${format}`;
+}
+
+/** The shared table behind Excel and CSV: one column per ContactField, header row plus one row per contact. */
+function buildContactTable(contacts: Contact[], locale: Locale, options: ContactExportOptions) {
+	const fields = Object.values(ContactField);
+	const headers = fields.map((field) => translate(MESSAGES[locale], locale, CONTACT_FIELD_LABELS[field]));
+	const rows = contacts.map((contact) =>
+		fields.map((field) => contactFieldText(contact, field, locale, options.timeZone))
+	);
+	return { fields, headers, rows };
 }
 
 export function buildContactsWorkbook(
@@ -56,14 +69,30 @@ export function buildContactsWorkbook(
 	options: ContactExportOptions = {}
 ): Uint8Array {
 	const now = options.now ?? new Date();
-	const fields = Object.values(ContactField);
-	const columns: XlsxColumn[] = fields.map((field) => ({
-		header: translate(MESSAGES[locale], locale, CONTACT_FIELD_LABELS[field]),
+	const { fields, headers, rows } = buildContactTable(contacts, locale, options);
+	const columns: XlsxColumn[] = fields.map((field, index) => ({
+		header: headers[index],
 		width: COLUMN_WIDTHS[field],
 		wrap: WRAPPED_FIELDS.has(field)
 	}));
-	const rows = contacts.map((contact) =>
-		fields.map((field) => contactFieldText(contact, field, locale, options.timeZone))
-	);
 	return createXlsx({ name: 'Phonebook', columns, rows }, now);
+}
+
+function csvCell(value: string): string {
+	// RFC 4180: quote when the value has a comma, quote or line break (or edge whitespace) and double quotes.
+	if (/[",\r\n]/.test(value) || /^\s|\s$/.test(value)) {
+		return `"${value.replace(/"/g, '""')}"`;
+	}
+	return value;
+}
+
+/** The phone book as UTF-8 CSV (with BOM for Excel, CRLF rows), using the same columns as the XLSX export. */
+export function buildContactsCsv(
+	contacts: Contact[],
+	locale: Locale,
+	options: ContactExportOptions = {}
+): Uint8Array {
+	const { headers, rows } = buildContactTable(contacts, locale, options);
+	const lines = [headers, ...rows].map((row) => row.map(csvCell).join(','));
+	return new TextEncoder().encode(`${CSV_BOM}${lines.join('\r\n')}\r\n`);
 }

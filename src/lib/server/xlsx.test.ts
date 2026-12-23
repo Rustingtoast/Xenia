@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { ExportFormat } from '../export.js';
 import { Locale } from '../i18n/index.js';
 import { buildContactsWorkbook, contactsExportFilename, resolveTimeZone } from './contact-export.js';
 import { createXlsx } from './xlsx.js';
@@ -147,8 +148,11 @@ describe('buildContactsWorkbook', () => {
 	});
 
 	test('names the download file with the date in the browser timezone', () => {
-		expect(contactsExportFilename({ now, timeZone: 'UTC' })).toBe('xenia-phonebook-2026-12-22.xlsx');
-		expect(contactsExportFilename({ now, timeZone: 'Pacific/Kiritimati' })).toBe('xenia-phonebook-2026-12-23.xlsx');
+		expect(contactsExportFilename(ExportFormat.Excel, { now, timeZone: 'UTC' })).toBe('xenia-phonebook-2026-12-22.xlsx');
+		expect(contactsExportFilename(ExportFormat.Csv, { now, timeZone: 'UTC' })).toBe('xenia-phonebook-2026-12-22.csv');
+		expect(contactsExportFilename(ExportFormat.Excel, { now, timeZone: 'Pacific/Kiritimati' })).toBe(
+			'xenia-phonebook-2026-12-23.xlsx'
+		);
 	});
 
 	test('accepts only valid IANA timezones', () => {
