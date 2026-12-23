@@ -29,7 +29,7 @@
 				<h3 id="update-title" class="text-lg font-bold">{t('update.availableTitle')}</h3>
 				<p class="mt-2">{t('update.availableBody', { version })}</p>
 				{#if status.release.notes}
-					<div class="mt-3 max-h-48 overflow-y-auto rounded-box bg-base-200 p-3 text-sm whitespace-pre-wrap text-base-content/70">
+					<div class="mt-4 max-h-48 overflow-y-auto rounded-box border border-base-content/10 bg-base-300 p-3 text-sm whitespace-pre-wrap text-base-content/80 shadow-inner">
 						{status.release.notes}
 					</div>
 				{/if}
