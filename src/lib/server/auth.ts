@@ -73,6 +73,23 @@ export async function createUser(db: Database, email: string, password: string):
 	return row ? { id: row.id, email: normalizeEmail(email) } : null;
 }
 
+/** Changes a user's password after verifying the current one. Returns false if the current one is wrong. */
+export async function changePassword(
+	db: Database,
+	userId: number,
+	currentPassword: string,
+	newPassword: string
+): Promise<boolean> {
+	if (currentPassword.length > PASSWORD_MAX_LENGTH) return false;
+	const row = db
+		.query<{ password_hash: string }, [number]>('SELECT password_hash FROM users WHERE id = ?')
+		.get(userId);
+	if (!row || !(await verifyPassword(currentPassword, row.password_hash))) return false;
+	const hash = await hashPassword(newPassword);
+	db.query('UPDATE users SET password_hash = ? WHERE id = ?').run(hash, userId);
+	return true;
+}
+
 function generateSessionToken(): string {
 	return Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64url');
 }
@@ -92,6 +109,11 @@ export function createSession(db: Database, userId: number, now = Date.now()): {
 
 export function deleteSession(db: Database, token: string): void {
 	db.query('DELETE FROM sessions WHERE token_hash = ?').run(hashToken(token));
+}
+
+/** Signs out all of a user's other sessions (e.g. after a password change), keeping `currentToken`. */
+export function deleteOtherSessions(db: Database, userId: number, currentToken: string): void {
+	db.query('DELETE FROM sessions WHERE user_id = ? AND token_hash != ?').run(userId, hashToken(currentToken));
 }
 
 export function sessionUser(db: Database, token: string, now = Date.now()): AuthUser | null {

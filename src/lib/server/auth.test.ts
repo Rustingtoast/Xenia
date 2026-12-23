@@ -3,8 +3,10 @@ import type { Database } from 'bun:sqlite';
 import { openDatabase } from './db.js';
 import {
 	PASSWORD_MIN_LENGTH,
+	changePassword,
 	createSession,
 	createUser,
+	deleteOtherSessions,
 	deleteSession,
 	findUserByEmail,
 	hashPassword,
@@ -78,6 +80,16 @@ describe('users', () => {
 		await createUser(db, 'a@b.co', 'password-123');
 		expect(await verifyLogin(db, 'a@b.co', 'x'.repeat(129))).toBeNull();
 	});
+
+	test('changePassword verifies the current password and updates the stored hash', async () => {
+		const user = (await createUser(db, 'a@b.co', 'password-123'))!;
+		expect(await changePassword(db, user.id, 'wrong-password', 'new-password-456')).toBe(false);
+		expect(await verifyLogin(db, 'a@b.co', 'password-123')).not.toBeNull();
+
+		expect(await changePassword(db, user.id, 'password-123', 'new-password-456')).toBe(true);
+		expect(await verifyLogin(db, 'a@b.co', 'password-123')).toBeNull();
+		expect(await verifyLogin(db, 'a@b.co', 'new-password-456')).not.toBeNull();
+	});
 });
 
 describe('sessions', () => {
@@ -105,5 +117,18 @@ describe('sessions', () => {
 		const { token } = createSession(db, user.id);
 		deleteSession(db, token);
 		expect(sessionUser(db, token)).toBeNull();
+	});
+
+	test('deleteOtherSessions signs out other devices but keeps the current session', async () => {
+		const user = (await createUser(db, 'a@b.co', 'password-123'))!;
+		const other = (await createUser(db, 'other@b.co', 'password-123'))!;
+		const current = createSession(db, user.id);
+		const second = createSession(db, user.id);
+		const otherUser = createSession(db, other.id);
+
+		deleteOtherSessions(db, user.id, current.token);
+		expect(sessionUser(db, current.token)).not.toBeNull();
+		expect(sessionUser(db, second.token)).toBeNull();
+		expect(sessionUser(db, otherUser.token)).not.toBeNull();
 	});
 });
