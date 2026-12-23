@@ -72,11 +72,6 @@ export const is: Dictionary = {
 	'export.title': 'Flytja út',
 	'export.intro': 'Vista alla tengiliði sem skrá.',
 	'export.format': 'Snið',
-	'export.saveTo': 'Vista í',
-	'export.downloads': 'Niðurhal',
-	'export.saveLocation': 'Vistunarstaður',
-	'export.choose': 'Velja…',
-	'export.chooseLater': 'Val á möppu kemur með útflutningnum.',
 	'export.notAvailable': 'PDF-útflutningur er ekki enn í boði. Væntanlegt.',
 	'export.submit': 'Flytja út {format}',
 

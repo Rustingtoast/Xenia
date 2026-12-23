@@ -78,11 +78,6 @@ export const fr: Dictionary = {
 	'export.title': 'Exporter',
 	'export.intro': 'Enregistrer tous les contacts dans un fichier.',
 	'export.format': 'Format',
-	'export.saveTo': 'Enregistrer dans',
-	'export.downloads': 'Téléchargements',
-	'export.saveLocation': 'Emplacement d’enregistrement',
-	'export.choose': 'Choisir…',
-	'export.chooseLater': 'Le choix du dossier arrivera avec la fonction d’exportation.',
 	'export.notAvailable': 'L’exportation PDF n’est pas encore disponible. Bientôt disponible.',
 	'export.submit': 'Exporter {format}',
 

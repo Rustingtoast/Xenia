@@ -13,7 +13,6 @@ test('Export downloads the phone book as Excel or CSV; PDF is still a placeholde
 	await expect(dialog).toBeVisible();
 	await expect(dialog.getByRole('radio', { name: 'Excel (.xlsx)' })).toBeChecked();
 	await expect(dialog.getByRole('radio', { name: 'CSV (.csv)' })).toBeVisible();
-	await expect(dialog.getByRole('textbox', { name: 'Save location' })).toHaveValue('Downloads');
 
 	await dialog.getByRole('radio', { name: 'PDF (.pdf)' }).check();
 	await expect(dialog.getByRole('button', { name: 'Export PDF (.pdf)' })).toBeDisabled(); // placeholder

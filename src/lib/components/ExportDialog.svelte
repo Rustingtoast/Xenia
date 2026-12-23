@@ -74,15 +74,6 @@
 			{/each}
 		</fieldset>
 
-		<fieldset class="fieldset mt-2">
-			<legend class="fieldset-legend">{t('export.saveTo')}</legend>
-			<div class="join w-full">
-				<input type="text" class="input join-item w-full" value={t('export.downloads')} readonly aria-label={t('export.saveLocation')} />
-				<button type="button" class="btn join-item" disabled title={t('common.comingSoon')}>{t('export.choose')}</button>
-			</div>
-			<p class="label">{t('export.chooseLater')}</p>
-		</fieldset>
-
 		{#if format === ExportFormat.Pdf}
 			<div role="note" class="mt-4 alert alert-soft alert-info text-sm">{t('export.notAvailable')}</div>
 		{/if}
