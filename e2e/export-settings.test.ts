@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { setContacts } from './support.ts';
 
-test('Export downloads the phone book as Excel or CSV; PDF is still a placeholder', async ({ page }) => {
+test('Export downloads the phone book as Excel, CSV or PDF', async ({ page }) => {
 	setContacts();
 	await page.goto('/');
 	const groupList = page.getByRole('complementary', { name: 'Group list' });
@@ -13,10 +13,7 @@ test('Export downloads the phone book as Excel or CSV; PDF is still a placeholde
 	await expect(dialog).toBeVisible();
 	await expect(dialog.getByRole('radio', { name: 'Excel (.xlsx)' })).toBeChecked();
 	await expect(dialog.getByRole('radio', { name: 'CSV (.csv)' })).toBeVisible();
-
-	await dialog.getByRole('radio', { name: 'PDF (.pdf)' }).check();
-	await expect(dialog.getByRole('button', { name: 'Export PDF (.pdf)' })).toBeDisabled(); // placeholder
-	await expect(dialog.getByRole('note')).toContainText('PDF export is not available yet.');
+	await expect(dialog.getByRole('radio', { name: 'PDF (.pdf)' })).toBeVisible();
 
 	await dialog.getByRole('radio', { name: 'Excel (.xlsx)' }).check();
 	const excelButton = dialog.getByRole('button', { name: 'Export Excel (.xlsx)' });
@@ -54,6 +51,22 @@ test('Export downloads the phone book as Excel or CSV; PDF is still a placeholde
 	for (const value of ['+1 555-0101', '(555) 010-0113', '555 0130', '112', 'Family', 'Work', 'Ärzte']) {
 		expect(csv).toContain(value);
 	}
+	await expect(dialog).toBeHidden();
+
+	// PDF export: a valid PDF file with pages.
+	await groupList.getByRole('button', { name: 'Export' }).click();
+	await expect(dialog).toBeVisible();
+	await dialog.getByRole('radio', { name: 'PDF (.pdf)' }).check();
+	const pdfButton = dialog.getByRole('button', { name: 'Export PDF (.pdf)' });
+	await expect(pdfButton).toBeEnabled();
+	const [pdfDownload] = await Promise.all([page.waitForEvent('download'), pdfButton.click()]);
+	expect(pdfDownload.suggestedFilename()).toMatch(/^xenia-phonebook-\d{4}-\d{2}-\d{2}\.pdf$/);
+	const pdfPath = await pdfDownload.path();
+	expect(pdfPath).toBeTruthy();
+	const pdf = readFileSync(pdfPath!);
+	expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
+	expect(pdf.subarray(-6).toString()).toContain('%%EOF');
+	expect(pdf.toString('latin1')).toMatch(/\/Type \/Page /);
 	await expect(dialog).toBeHidden();
 });
 

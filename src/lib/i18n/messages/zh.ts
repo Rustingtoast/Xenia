@@ -72,7 +72,6 @@ export const zh: Dictionary = {
 	'export.title': '导出',
 	'export.intro': '将所有联系人保存为文件。',
 	'export.format': '格式',
-	'export.notAvailable': 'PDF 导出尚不可用，即将推出。',
 	'export.submit': '导出 {format}',
 
 	'settings.title': '设置',

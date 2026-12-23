@@ -84,7 +84,6 @@ export const en = {
 	'export.title': 'Export',
 	'export.intro': 'Save all contacts as a file.',
 	'export.format': 'Format',
-	'export.notAvailable': 'PDF export is not available yet. Coming soon.',
 	'export.submit': 'Export {format}',
 
 	// Settings dialog

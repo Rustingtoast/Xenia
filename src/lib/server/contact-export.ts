@@ -6,6 +6,7 @@ import type { Contact } from '../contacts.js';
 import { ExportFormat } from '../export.js';
 import { translate, type Locale } from '../i18n/index.js';
 import { MESSAGES } from './messages.js';
+import { createPdf } from './pdf.js';
 import { createXlsx, type XlsxColumn } from './xlsx.js';
 
 const COLUMN_WIDTHS: Record<ContactField, number> = {
@@ -17,6 +18,13 @@ const COLUMN_WIDTHS: Record<ContactField, number> = {
 };
 
 const WRAPPED_FIELDS = new Set<ContactField>([ContactField.Description]);
+const PDF_COLUMN_WEIGHTS: Record<ContactField, number> = {
+	[ContactField.PhoneNumber]: 0.15,
+	[ContactField.Group]: 0.14,
+	[ContactField.Location]: 0.14,
+	[ContactField.Description]: 0.42,
+	[ContactField.Added]: 0.15
+};
 const CSV_BOM = '\uFEFF';
 
 export type ContactExportOptions = {
@@ -84,6 +92,21 @@ function csvCell(value: string): string {
 		return `"${value.replace(/"/g, '""')}"`;
 	}
 	return value;
+}
+
+/** The phone book as a printable A4 landscape PDF table, using the same columns as the other exports. */
+export function buildContactsPdf(
+	contacts: Contact[],
+	locale: Locale,
+	options: ContactExportOptions = {}
+): Uint8Array {
+	const { fields, headers, rows } = buildContactTable(contacts, locale, options);
+	const title = `Xenia — ${translate(MESSAGES[locale], locale, 'phonebook.title')}`;
+	return createPdf({
+		title,
+		columns: fields.map((field, index) => ({ header: headers[index], weight: PDF_COLUMN_WEIGHTS[field] })),
+		rows
+	});
 }
 
 /** The phone book as UTF-8 CSV (with BOM for Excel, CRLF rows), using the same columns as the XLSX export. */

@@ -72,7 +72,6 @@ export const nb: Dictionary = {
 	'export.title': 'Eksporter',
 	'export.intro': 'Lagre alle kontakter som en fil.',
 	'export.format': 'Format',
-	'export.notAvailable': 'PDF-eksport er ikke tilgjengelig ennå. Kommer snart.',
 	'export.submit': 'Eksporter {format}',
 
 	'settings.title': 'Innstillinger',

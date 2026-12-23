@@ -76,7 +76,6 @@ export const it: Dictionary = {
 	'export.title': 'Esporta',
 	'export.intro': 'Salva tutti i contatti in un file.',
 	'export.format': 'Formato',
-	'export.notAvailable': 'L’esportazione PDF non è ancora disponibile. Prossimamente.',
 	'export.submit': 'Esporta {format}',
 
 	'settings.title': 'Impostazioni',

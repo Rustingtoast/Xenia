@@ -1,6 +1,6 @@
 <script lang="ts">
-	// Export the phone book. Excel downloads the signed-in user's contacts as .xlsx or .csv; PDF is
-	// still a placeholder. A web page can't choose a folder freely: the file goes to Downloads.
+	// Export the phone book. Excel downloads the signed-in user's contacts as .xlsx, .csv or .pdf.
+	// A web page can't choose a folder freely: the file goes to Downloads.
 	import { EXPORT_FORMAT_LABELS, ExportFormat } from '#lib/export.js';
 	import { t } from '#lib/i18n/t.js';
 
@@ -19,10 +19,8 @@
 		return match?.[1] ?? `xenia-phonebook.${format}`;
 	}
 
-	const supported = $derived(format !== ExportFormat.Pdf);
-
 	async function exportFile() {
-		if (!supported || exporting) return;
+		if (exporting) return;
 		exporting = true;
 		failed = false;
 		try {
@@ -74,9 +72,6 @@
 			{/each}
 		</fieldset>
 
-		{#if format === ExportFormat.Pdf}
-			<div role="note" class="mt-4 alert alert-soft alert-info text-sm">{t('export.notAvailable')}</div>
-		{/if}
 		{#if failed}
 			<div role="alert" class="mt-4 alert alert-soft alert-error text-sm">{t('error.generic')}</div>
 		{/if}
@@ -86,7 +81,7 @@
 			<button
 				type="button"
 				class="btn btn-primary"
-				disabled={!supported || exporting}
+				disabled={exporting}
 				onclick={() => void exportFile()}
 			>
 				{#if exporting}
