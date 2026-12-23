@@ -41,7 +41,7 @@ Bun.serve({
 			return Response.json({
 				tag_name: TAG,
 				name: `Xenia ${TAG}`,
-				body: 'Test release notes.',
+				body: "## What's Changed\n* **Test** release notes.",
 				html_url: `https://example.test/releases/${TAG}`,
 				draft: false,
 				prerelease: false,

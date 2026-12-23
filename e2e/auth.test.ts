@@ -20,6 +20,14 @@ test('an unauthenticated visitor cannot export contacts', async ({ page }) => {
 	expect(response.status()).toBe(401);
 });
 
+test('an unauthenticated visitor cannot change passwords', async ({ page }) => {
+	const response = await page.request.post('/account/password', {
+		headers: { 'content-type': 'application/json' },
+		data: JSON.stringify({ currentPassword: 'x', newPassword: 'new-password-123', confirmPassword: 'new-password-123' })
+	});
+	expect(response.status()).toBe(401);
+});
+
 test('registering creates an account, signs in, and starts an empty phone book', async ({ page }) => {
 	const email = `new-${Date.now()}@xenia.local`;
 	await page.goto('/register');
