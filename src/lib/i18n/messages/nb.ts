@@ -118,6 +118,7 @@ export const nb: Dictionary = {
 	'update.check': 'Se etter oppdateringer',
 	'update.checking': 'Ser etter oppdateringer…',
 	'update.upToDate': 'Xenia er oppdatert.',
+	'update.whatsNew': 'Nyheter',
 	'update.availableTitle': 'Oppdatering tilgjengelig',
 	'update.availableBody': 'Versjon {version} er tilgjengelig. Vil du laste den ned nå?',
 	'update.download': 'Last ned',

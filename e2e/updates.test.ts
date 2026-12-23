@@ -41,6 +41,8 @@ test('logging in checks for updates; download shows progress, and Settings offer
 	const dialog = page.locator('dialog[open]');
 	await expect(dialog).toContainText('Update available');
 	await expect(dialog).toContainText('v9.9.9');
+	await expect(dialog).toContainText('What’s new');
+	await expect(dialog.getByRole('heading', { name: "What's Changed" })).toBeVisible();
 	await expect(dialog).toContainText('Test release notes.');
 
 	await dialog.getByRole('button', { name: 'Download' }).click();

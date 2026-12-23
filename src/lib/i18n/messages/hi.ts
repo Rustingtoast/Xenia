@@ -118,6 +118,7 @@ export const hi: Dictionary = {
 	'update.check': 'अपडेट जाँचें',
 	'update.checking': 'अपडेट जाँचा जा रहा है…',
 	'update.upToDate': 'Xenia अद्यतित है।',
+	'update.whatsNew': 'नया क्या है',
 	'update.availableTitle': 'अपडेट उपलब्ध है',
 	'update.availableBody': 'संस्करण {version} उपलब्ध है। अभी डाउनलोड करें?',
 	'update.download': 'डाउनलोड करें',

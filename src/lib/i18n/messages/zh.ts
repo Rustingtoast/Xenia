@@ -118,6 +118,7 @@ export const zh: Dictionary = {
 	'update.check': '检查更新',
 	'update.checking': '正在检查更新…',
 	'update.upToDate': 'Xenia 已是最新版本。',
+	'update.whatsNew': '更新内容',
 	'update.availableTitle': '有可用更新',
 	'update.availableBody': '版本 {version} 已发布。现在下载吗？',
 	'update.download': '下载',

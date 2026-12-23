@@ -11,6 +11,7 @@
 		updatePercent
 	} from '#lib/updates.js';
 	import { checkForUpdates, downloadUpdate, restartApp, updateStatus } from '#lib/update-client.svelte.js';
+	import ReleaseNotes from './ReleaseNotes.svelte';
 
 	let dialog: HTMLDialogElement;
 	const status = $derived(updateStatus());
@@ -29,8 +30,11 @@
 				<h3 id="update-title" class="text-lg font-bold">{t('update.availableTitle')}</h3>
 				<p class="mt-2">{t('update.availableBody', { version })}</p>
 				{#if status.release.notes}
-					<div class="mt-4 max-h-48 overflow-y-auto rounded-box border border-base-content/10 bg-base-300 p-3 text-sm whitespace-pre-wrap text-base-content/80 shadow-inner">
-						{status.release.notes}
+					<div class="mt-4 max-h-56 overflow-y-auto rounded-box border border-base-content/10 bg-base-300 p-3 text-base-content/80 shadow-inner">
+						<p class="mb-2 text-xs font-semibold tracking-wide text-base-content/60 uppercase">
+							{t('update.whatsNew')}
+						</p>
+						<ReleaseNotes notes={status.release.notes} />
 					</div>
 				{/if}
 				<div class="modal-action">

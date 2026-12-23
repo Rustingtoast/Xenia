@@ -118,6 +118,7 @@ export const nl: Dictionary = {
 	'update.check': 'Controleren op updates',
 	'update.checking': 'Controleren op updates…',
 	'update.upToDate': 'Xenia is up-to-date.',
+	'update.whatsNew': 'Nieuw in deze versie',
 	'update.availableTitle': 'Update beschikbaar',
 	'update.availableBody': 'Versie {version} is beschikbaar. Nu downloaden?',
 	'update.download': 'Downloaden',
