@@ -160,7 +160,8 @@
 		// Clearing every field is the "all fields" default. Keep [] in the menu (all unchecked) so the
 		// last checkbox stays unchecked; applying the search normalizes [] to all fields.
 		selectedFields = next.size === 0 ? [] : normalizeSearchFields([...next]);
-		applySearch(searchText, selectedFields);
+		// The field filter only narrows an active search; without one there is nothing to re-query.
+		if (data.search) applySearch(searchText, selectedFields);
 	}
 
 	/** Closes the filter menu on a click/tap outside it, including non-focusable areas. */
@@ -173,7 +174,8 @@
 	/** Back to searching every field. */
 	function selectAllFields() {
 		selectedFields = [...ALL_SEARCH_FIELDS];
-		applySearch(searchText, selectedFields);
+		// Only re-query when a search is active (see toggleField).
+		if (data.search) applySearch(searchText, selectedFields);
 		filterOpen = false;
 		filterSummary?.focus(); // the menu closes under the button, so restore focus to the summary
 	}
