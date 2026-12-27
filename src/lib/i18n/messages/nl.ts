@@ -88,6 +88,7 @@ export const nl: Dictionary = {
 	'export.title': 'Exporteren',
 	'export.intro': 'Contacten als bestand opslaan.',
 	'export.format': 'Formaat',
+	'export.advancedOptions': 'Geavanceerde opties',
 	'export.submit': '{format} exporteren',
 
 	'settings.title': 'Instellingen',

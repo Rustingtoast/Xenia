@@ -88,6 +88,7 @@ export const de: Dictionary = {
 	'export.title': 'Exportieren',
 	'export.intro': 'Kontakte als Datei speichern.',
 	'export.format': 'Format',
+	'export.advancedOptions': 'Erweiterte Optionen',
 	'export.submit': '{format} exportieren',
 
 	'settings.title': 'Einstellungen',

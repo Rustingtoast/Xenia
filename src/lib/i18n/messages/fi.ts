@@ -88,6 +88,7 @@ export const fi: Dictionary = {
 	'export.title': 'Vie',
 	'export.intro': 'Tallenna yhteystiedot tiedostoon.',
 	'export.format': 'Muoto',
+	'export.advancedOptions': 'Lisäasetukset',
 	'export.submit': 'Vie {format}',
 
 	'settings.title': 'Asetukset',

@@ -100,6 +100,7 @@ export const en = {
 	'export.title': 'Export',
 	'export.intro': 'Save contacts as a file.',
 	'export.format': 'Format',
+	'export.advancedOptions': 'Advanced options',
 	'export.submit': 'Export {format}',
 
 	// Settings dialog

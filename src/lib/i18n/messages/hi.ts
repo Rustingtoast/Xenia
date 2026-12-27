@@ -88,6 +88,7 @@ export const hi: Dictionary = {
 	'export.title': 'निर्यात करें',
 	'export.intro': 'संपर्कों को एक फ़ाइल के रूप में सहेजें।',
 	'export.format': 'फ़ॉर्मैट',
+	'export.advancedOptions': 'उन्नत विकल्प',
 	'export.submit': '{format} निर्यात करें',
 
 	'settings.title': 'सेटिंग्स',

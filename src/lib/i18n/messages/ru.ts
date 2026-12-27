@@ -98,6 +98,7 @@ export const ru: Dictionary = {
 	'export.title': 'Экспорт',
 	'export.intro': 'Сохранить контакты в файл.',
 	'export.format': 'Формат',
+	'export.advancedOptions': 'Дополнительные параметры',
 	'export.submit': 'Экспортировать {format}',
 
 	'settings.title': 'Настройки',

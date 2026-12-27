@@ -94,6 +94,7 @@ export const fr: Dictionary = {
 	'export.title': 'Exporter',
 	'export.intro': 'Enregistrer des contacts dans un fichier.',
 	'export.format': 'Format',
+	'export.advancedOptions': 'Options avancées',
 	'export.submit': 'Exporter {format}',
 
 	'settings.title': 'Paramètres',

@@ -88,6 +88,7 @@ export const is: Dictionary = {
 	'export.title': 'Flytja út',
 	'export.intro': 'Vista tengiliði sem skrá.',
 	'export.format': 'Snið',
+	'export.advancedOptions': 'Ítarlegri valkostir',
 	'export.submit': 'Flytja út {format}',
 
 	'settings.title': 'Stillingar',
