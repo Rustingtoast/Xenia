@@ -9,6 +9,8 @@ import type { LayoutServerLoad } from './$types';
 export const load: LayoutServerLoad = ({ locals, cookies, depends }) => {
 	// Settings invalidates this after changing the language, so the new messages arrive without a reload.
 	depends(LOCALE_DEPENDENCY);
+	// Enabling/disabling 2FA invalidates this, so the recommendation notice updates without a reload.
+	depends('app:two-factor');
 	return {
 		user: locals.user ? { id: locals.user.id, email: locals.user.email } : null,
 		/** Whether the signed-in user has two-factor authentication turned on. */

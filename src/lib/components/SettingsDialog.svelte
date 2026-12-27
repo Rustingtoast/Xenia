@@ -1,6 +1,7 @@
 <script lang="ts">
 	// App settings: General (language, appearance, colour scheme), Security (password, two-factor
 	// authentication) and Updates (check, download, restart).
+	import { invalidate } from '$app/navigation';
 	import { tick } from 'svelte';
 	import type { MessageKey, Translatable } from '#lib/i18n/index.js';
 	import { t } from '#lib/i18n/t.js';
@@ -176,6 +177,7 @@
 	function finishTwoFactor() {
 		twoFactorEnabled = true;
 		resetTwoFactor();
+		void invalidate('app:two-factor'); // re-run the layout load so the 2FA notice disappears
 	}
 
 	async function confirmDisableTwoFactor() {
@@ -202,6 +204,7 @@
 			twoFactorStep = 'idle';
 			disablePassword = '';
 			twoFactorStatus = { key: 'security.twoFactorDisabled' };
+			void invalidate('app:two-factor'); // re-run the layout load so twoFactorEnabled stays in sync
 		} catch {
 			twoFactorError = { key: 'error.generic' };
 		} finally {
