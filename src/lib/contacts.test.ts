@@ -1,10 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 import {
+	SEARCH_FIELDS,
 	SEARCH_MAX_LENGTH,
 	compactPhoneSearch,
+	formatSearchFields,
 	groupKey,
 	highlightParts,
 	normalizeSearch,
+	normalizeSearchFields,
 	phoneHighlightParts,
 	sectionId
 } from './contacts.js';
@@ -41,6 +44,26 @@ test('normalizeSearch gives the same search when applied twice, also at the leng
 	for (const search of [spaceAtTheCut, emojiAtTheCut, emojiBeforeTheCut, '  New   York  ']) {
 		expect(normalizeSearch(normalizeSearch(search))).toBe(normalizeSearch(search));
 	}
+});
+
+test('normalizeSearchFields parses the filter value; empty, unknown or all mean every field', () => {
+	expect(normalizeSearchFields(null)).toEqual([...SEARCH_FIELDS]);
+	expect(normalizeSearchFields('')).toEqual([...SEARCH_FIELDS]);
+	expect(normalizeSearchFields('all')).toEqual([...SEARCH_FIELDS]);
+	expect(normalizeSearchFields('bogus')).toEqual([...SEARCH_FIELDS]);
+	expect(normalizeSearchFields('label')).toEqual(['label']);
+	expect(normalizeSearchFields('label,group')).toEqual(['group', 'label']); // canonical order
+	expect(normalizeSearchFields('group, group, bogus')).toEqual(['group']);
+	expect(normalizeSearchFields('group,label,phone,subgroup,description')).toEqual([...SEARCH_FIELDS]);
+	expect(normalizeSearchFields(['phone'])).toEqual(['phone']);
+});
+
+test('formatSearchFields writes the URL value, empty for all fields', () => {
+	expect(formatSearchFields(SEARCH_FIELDS)).toBe('');
+	expect(formatSearchFields([])).toBe('');
+	expect(formatSearchFields(['label', 'group'])).toBe('group,label');
+	expect(formatSearchFields(['phone'])).toBe('phone');
+	expect(normalizeSearchFields(formatSearchFields(['label', 'group']))).toEqual(['group', 'label']);
 });
 
 describe('highlightParts', () => {

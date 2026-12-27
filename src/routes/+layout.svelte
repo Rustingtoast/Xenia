@@ -7,7 +7,7 @@
 	import GroupList from '#lib/components/GroupList.svelte';
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
 	import UpdateDialog from '#lib/components/UpdateDialog.svelte';
-	import type { GroupCount } from '#lib/contacts.js';
+	import { ALL_SEARCH_FIELDS, type GroupCount, type SearchField } from '#lib/contacts.js';
 	import { DOCKED_QUERY, GroupListMode } from '#lib/group-list.js';
 	import { saveLocale, savedLocale } from '#lib/i18n/cookie.js';
 	import { locale, t } from '#lib/i18n/t.js';
@@ -70,6 +70,7 @@
 	/** Pages that show contacts provide their groups; only those get the Group list. */
 	const groups = $derived(page.data.groups as GroupCount[] | undefined);
 	const search = $derived((page.data.search as string | undefined) ?? '');
+	const searchFields = $derived((page.data.searchFields as SearchField[] | undefined) ?? ALL_SEARCH_FIELDS);
 
 	let groupListMode = $state<GroupListMode>(GroupListMode.Auto);
 	const docked = new MediaQuery(DOCKED_QUERY, false);
@@ -156,7 +157,7 @@
 </header>
 
 {#if groups}
-	<GroupList {groups} {search} mode={groupListMode} onclose={closeGroupList} />
+	<GroupList {groups} {search} {searchFields} mode={groupListMode} onclose={closeGroupList} />
 {/if}
 
 <!-- Always centered on the full width: the Group list lies on top and never moves it. -->

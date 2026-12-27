@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Group list: tap a group to jump to its section. Docked-wide (≥86rem) it's a side panel; on smaller
 	// screens a drawer that slides over the page.
-	import { sectionId, type GroupCount } from '#lib/contacts.js';
+	import { ALL_SEARCH_FIELDS, sectionId, type GroupCount, type SearchField } from '#lib/contacts.js';
 	import { GroupListMode } from '#lib/group-list.js';
 	import { t } from '#lib/i18n/t.js';
 	import ExportDialog from './ExportDialog.svelte';
@@ -11,9 +11,16 @@
 	let {
 		groups,
 		search = '',
+		searchFields = ALL_SEARCH_FIELDS,
 		mode,
 		onclose
-	}: { groups: GroupCount[]; search?: string; mode: GroupListMode; onclose: () => void } = $props();
+	}: {
+		groups: GroupCount[];
+		search?: string;
+		searchFields?: readonly SearchField[];
+		mode: GroupListMode;
+		onclose: () => void;
+	} = $props();
 
 	let exportDialog: ExportDialog;
 	let settingsDialog: SettingsDialog;
@@ -63,7 +70,7 @@
 				<li>
 					<!-- On smaller screens, jumping to a group also closes the drawer. -->
 					<a href="#{sectionId(group.name)}" class="flex justify-between gap-2" onclick={() => mode === GroupListMode.Open && onclose()}>
-						<span class="truncate"><Highlight text={group.name} {search} /></span>
+						<span class="truncate"><Highlight text={group.name} {search} field="group" fields={searchFields} /></span>
 						<span class="badge badge-ghost badge-sm">{group.count}</span>
 					</a>
 				</li>

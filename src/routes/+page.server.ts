@@ -1,5 +1,5 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { ActionOutcome, normalizeSearch, type ContactChange } from '#lib/contacts.js';
+import { ActionOutcome, normalizeSearch, normalizeSearchFields, type ContactChange } from '#lib/contacts.js';
 import {
 	countContacts,
 	createContact,
@@ -18,17 +18,19 @@ import type { Actions, PageServerLoad } from './$types';
 
 // The list page loads only the groups and their counts; each group's contacts are fetched lazily in chunks
 // by its section (see routes/contacts/group/+server.ts). Everything is scoped to the signed-in user.
-// ?q=… searches group, label, subgroup, phone number and description; only matching groups are returned,
-// counting the matches.
+// ?q=… searches group, label, subgroup, phone number and description; ?f=… limits it to the listed fields
+// (e.g. "group,label"; omitted = all). Only matching groups are returned, counting the matches.
 export const load: PageServerLoad = ({ url, locals }) => {
 	if (!locals.user) redirect(307, '/login');
 	const db = getDb();
 	const userId = locals.user.id;
 	const search = normalizeSearch(url.searchParams.get('q') ?? '');
-	const groups = groupCounts(db, userId, search);
+	const searchFields = normalizeSearchFields(url.searchParams.get('f'));
+	const groups = groupCounts(db, userId, search, searchFields);
 	return {
 		groups,
 		search,
+		searchFields,
 		/** Contacts in the whole phone book. */
 		total: countContacts(db, userId),
 		/** Contacts shown: all, or those matching the search. */

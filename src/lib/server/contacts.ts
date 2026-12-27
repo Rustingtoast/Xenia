@@ -1,14 +1,17 @@
 import type { Database } from 'bun:sqlite';
 import {
+	ALL_SEARCH_FIELDS,
 	PHONE_FORMAT,
 	PHONE_SEPARATORS,
 	SECTION_CHUNK_SIZE,
 	SPACE_LIKE,
 	compactPhoneSearch,
 	normalizeSearch,
+	normalizeSearchFields,
 	type Contact,
 	type CustomField,
-	type GroupCount
+	type GroupCount,
+	type SearchField
 } from '../contacts.js';
 import { message, type Translatable } from '../i18n/index.js';
 
@@ -80,8 +83,14 @@ const DESCRIPTION_ONE_LINE = (() => {
 	const [open, close] = SPACE_LIKE.map(sqlChar);
 	return `REPLACE(REPLACE(REPLACE(${spaced}, ' ', ${open} || ${close}), ${close} || ${open}, ''), ${open} || ${close}, ' ')`;
 })();
-// Search: the text appears in any of these fields. LIKE ignores A–Z case, like NOCASE.
-const SEARCHED_FIELDS = ['group_name', 'label', 'subgroup', 'phone_number', DESCRIPTION_ONE_LINE];
+// Search: the SQL expression for each selectable field. LIKE ignores A–Z case, like NOCASE.
+const SEARCH_FIELD_SQL: Record<SearchField, string> = {
+	group: 'group_name',
+	label: 'label',
+	phone: 'phone_number',
+	subgroup: 'subgroup',
+	description: DESCRIPTION_ONE_LINE
+};
 // The phone number without its separators, so "5550101" finds "+1 555-0101" (see compactPhoneSearch).
 const PHONE_COMPACT = PHONE_SEPARATORS.reduce((sql, char) => `REPLACE(${sql}, ${sqlChar(char)}, '')`, 'phone_number');
 
@@ -92,26 +101,39 @@ function containsPattern(search: string): string {
 
 /**
  * "This contact matches the search" as an SQL condition; null without a search. The one definition behind
- * every list query, so counts, chunks and "remaining" always agree.
+ * every list query, so counts, chunks and "remaining" always agree. Only the selected `fields` are searched;
+ * the compact phone match is added only when phone numbers are included.
  */
-function searchCondition(search: string): { sql: string; params: string[] } | null {
+function searchCondition(
+	search: string,
+	fields: readonly SearchField[] = ALL_SEARCH_FIELDS
+): { sql: string; params: string[] } | null {
 	const text = normalizeSearch(search);
 	if (!text) return null;
-	const matches = SEARCHED_FIELDS.map((field) => `${field} LIKE ? ESCAPE '\\'`);
-	const params = SEARCHED_FIELDS.map(() => containsPattern(text));
-	const compact = compactPhoneSearch(text);
-	if (compact) {
-		matches.push(`${PHONE_COMPACT} LIKE ?`);
-		params.push(`%${compact}%`); // digits and "+" only: nothing to escape
+	const selected = normalizeSearchFields(fields);
+	const matches = selected.map((field) => `${SEARCH_FIELD_SQL[field]} LIKE ? ESCAPE '\\'`);
+	const params = selected.map(() => containsPattern(text));
+	if (selected.includes('phone')) {
+		const compact = compactPhoneSearch(text);
+		if (compact) {
+			matches.push(`${PHONE_COMPACT} LIKE ?`);
+			params.push(`%${compact}%`); // digits and "+" only: nothing to escape
+		}
 	}
 	return { sql: `(${matches.join(' OR ')})`, params };
 }
 
 /**
  * The WHERE clause of the chunk queries: one group, optionally only contacts after a list position and/or
- * matching a search.
+ * matching a search in the selected fields.
  */
-function listFilter(filter: { userId: number; groupName: string; after?: ListPosition; search?: string }): {
+function listFilter(filter: {
+	userId: number;
+	groupName: string;
+	after?: ListPosition;
+	search?: string;
+	searchFields?: readonly SearchField[];
+}): {
 	where: string;
 	params: (string | number)[];
 } {
@@ -121,7 +143,7 @@ function listFilter(filter: { userId: number; groupName: string; after?: ListPos
 		conditions.push(AFTER_POSITION);
 		params.push(...filter.after);
 	}
-	const matching = searchCondition(filter.search ?? '');
+	const matching = searchCondition(filter.search ?? '', filter.searchFields);
 	if (matching) {
 		conditions.push(matching.sql);
 		params.push(...matching.params);
@@ -327,8 +349,13 @@ export function deleteContact(db: Database, userId: number, id: number): Contact
  * With a search, only groups with matching contacts, counting only those.
  * "family" and "Family" are one group (NOCASE); the name shown is the capitalized spelling if any.
  */
-export function groupCounts(db: Database, userId: number, search = ''): GroupCount[] {
-	const matching = searchCondition(search);
+export function groupCounts(
+	db: Database,
+	userId: number,
+	search = '',
+	searchFields: readonly SearchField[] = ALL_SEARCH_FIELDS
+): GroupCount[] {
+	const matching = searchCondition(search, searchFields);
 	// The search only decides what is counted (a condition is 1 or 0), not which rows are read: the name
 	// comes from all contacts of a group, so a group isn't called "family" in one search and "Family" in another.
 	return db
@@ -371,21 +398,31 @@ export function sectionChunk(
 	groupName: string,
 	after?: ListPosition,
 	limit = SECTION_CHUNK_SIZE,
-	search = ''
+	search = '',
+	searchFields: readonly SearchField[] = ALL_SEARCH_FIELDS
 ): { contacts: Contact[]; more: boolean; remaining: number } {
-	const { where, params } = listFilter({ userId, groupName, after, search });
+	const { where, params } = listFilter({ userId, groupName, after, search, searchFields });
 	const rows = db
 		.query<ContactRow, (string | number)[]>(`${SELECT_CONTACT} ${where} ${GROUP_ORDER} LIMIT ?`)
 		.all(...params, limit + 1);
 	const contacts = attachFields(db, rows.slice(0, limit));
 	const more = rows.length > limit;
-	const remaining = more ? countInGroup(db, userId, groupName, listPosition(contacts.at(-1)!), search) : 0;
+	const remaining = more
+		? countInGroup(db, userId, groupName, listPosition(contacts.at(-1)!), search, searchFields)
+		: 0;
 	return { contacts, more, remaining };
 }
 
 /** Contacts in a group, optionally only those after a list position and/or matching a search. */
-export function countInGroup(db: Database, userId: number, groupName: string, after?: ListPosition, search = ''): number {
-	const { where, params } = listFilter({ userId, groupName, after, search });
+export function countInGroup(
+	db: Database,
+	userId: number,
+	groupName: string,
+	after?: ListPosition,
+	search = '',
+	searchFields: readonly SearchField[] = ALL_SEARCH_FIELDS
+): number {
+	const { where, params } = listFilter({ userId, groupName, after, search, searchFields });
 	return db.query<{ n: number }, (string | number)[]>(`SELECT COUNT(*) AS n FROM contacts ${where}`).get(...params)!.n;
 }
 

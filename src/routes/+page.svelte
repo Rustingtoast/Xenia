@@ -3,8 +3,20 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { untrack, tick } from 'svelte';
-	import { ActionOutcome, SEARCH_MAX_LENGTH, groupKey, normalizeSearch, type ContactChange } from '#lib/contacts.js';
+	import {
+		ALL_SEARCH_FIELDS,
+		ActionOutcome,
+		SEARCH_FIELDS,
+		SEARCH_MAX_LENGTH,
+		formatSearchFields,
+		groupKey,
+		normalizeSearch,
+		normalizeSearchFields,
+		type ContactChange,
+		type SearchField
+	} from '#lib/contacts.js';
 	import { pageAction } from '#lib/forms.js';
+	import type { MessageKey } from '#lib/i18n/index.js';
 	import { t } from '#lib/i18n/t.js';
 	import ContactFormDialog from '#lib/components/ContactFormDialog.svelte';
 	import GroupSection from '#lib/components/GroupSection.svelte';
@@ -54,47 +66,75 @@
 	let restoring = $state(false);
 
 	// The search lives in the URL (?q=…), so reload/back keep it; applied shortly after typing stops.
+	// Which fields it matches lives there too (?f=group,label; omitted for all fields).
 	const SEARCH_DELAY_MS = 250;
 	// svelte-ignore state_referenced_locally
 	let searchText = $state(data.search);
+	// svelte-ignore state_referenced_locally
+	let selectedFields = $state<SearchField[]>([...data.searchFields]);
+	/** Whether the search filter menu is open. */
+	let filterOpen = $state(false);
 	let searchInput: HTMLInputElement;
 	let searchBar: HTMLElement;
 	let results: HTMLElement;
 	/** Debounce timer; undefined while idle. */
 	let searchTimer: ReturnType<typeof setTimeout> | undefined;
-	/** Search in flight; undefined when none. */
-	let loadingSearch: string | undefined;
+	/** Key (search + fields) in flight; undefined when none. */
+	let loadingKey: string | undefined;
 	/** Monotonic counter for ignoring stale responses. */
 	let searchRequests = 0;
 
-	/** Syncs the box to the search the list shows (normalized). */
+	const SEARCH_FIELD_LABELS: Record<SearchField, MessageKey> = {
+		group: 'field.group',
+		label: 'field.label',
+		phone: 'field.phoneNumber',
+		subgroup: 'field.subgroup',
+		description: 'field.description'
+	};
+	const filterActive = $derived(selectedFields.length < SEARCH_FIELDS.length);
+
+	/** Identifies a search and its fields, to skip/ignore work that changed before it finished. */
+	function searchKey(search: string, fields: readonly SearchField[]): string {
+		return `${search}\n${formatSearchFields(fields)}`;
+	}
+
+	/** Syncs the box and filter to the search the list shows (normalized). */
 	function showAppliedSearch() {
 		if (normalizeSearch(searchText) !== data.search) searchText = data.search;
+		if (formatSearchFields(selectedFields) !== formatSearchFields(data.searchFields)) {
+			selectedFields = [...data.searchFields];
+		}
 	}
 
 	// Follow searches changed outside the box (back, link), unless one is in flight or typing hasn't paused.
 	$effect(() => {
 		void data.search;
+		void data.searchFields;
 		untrack(() => {
-			if (loadingSearch === undefined && searchTimer === undefined) showAppliedSearch();
+			if (loadingKey === undefined && searchTimer === undefined) showAppliedSearch();
 		});
 	});
 
-	async function applySearch(text: string) {
+	async function applySearch(text: string, fields: readonly SearchField[] = selectedFields) {
 		clearTimeout(searchTimer);
 		searchTimer = undefined;
 		const search = normalizeSearch(text);
+		const searchFields = normalizeSearchFields(fields);
+		const key = searchKey(search, searchFields);
 		// Compare with the search in flight, not the one shown: clearing while "bern" loads must still load
 		// the empty search, or "bern" arrives after all.
-		if (search === (loadingSearch ?? data.search)) return;
+		if (key === (loadingKey ?? searchKey(data.search, data.searchFields))) return;
 
 		const url = new URL(page.url.href); // page.url is read-only
 		if (search) url.searchParams.set('q', search);
 		else url.searchParams.delete('q');
+		const fieldsParam = formatSearchFields(searchFields);
+		if (fieldsParam) url.searchParams.set('f', fieldsParam);
+		else url.searchParams.delete('f');
 		url.hash = ''; // drop a #group-… left by a Group list jump, so reload doesn't scroll to it
 
 		const request = ++searchRequests;
-		loadingSearch = search;
+		loadingKey = key;
 		let arrived = false;
 		try {
 			// replace: no history entry per search. reset:false keeps focus and scroll (showFirstResults fixes the scroll).
@@ -104,9 +144,25 @@
 			// Overtaken by another navigation (e.g. back button).
 		}
 		if (request !== searchRequests) return; // a newer search is loading: it finishes up
-		loadingSearch = undefined;
+		loadingKey = undefined;
 		if (searchTimer === undefined) showAppliedSearch();
 		if (arrived) showFirstResults();
+	}
+
+	/** Adds or removes one field from the search filter and applies it right away. */
+	function toggleField(field: SearchField, checked: boolean) {
+		const next = new Set(selectedFields);
+		if (checked) next.add(field);
+		else next.delete(field);
+		selectedFields = normalizeSearchFields([...next]);
+		applySearch(searchText, selectedFields);
+	}
+
+	/** Back to searching every field. */
+	function selectAllFields() {
+		selectedFields = [...ALL_SEARCH_FIELDS];
+		applySearch(searchText, selectedFields);
+		filterOpen = false;
 	}
 
 	/** After a new search, scroll the list's start just below the search bar so results begin at the first match. */
@@ -122,7 +178,7 @@
 
 	function clearSearch() {
 		searchText = '';
-		applySearch('');
+		applySearch('', selectedFields);
 		searchInput.focus();
 	}
 </script>
@@ -195,9 +251,9 @@
 		<div role="status" class="mb-4 alert alert-soft alert-success">{t('notice.updated')}</div>
 	{/if}
 
-	<!-- Searches group, label, subgroup, phone (separator-insensitive) and description. -->
-	<div bind:this={searchBar} class="sticky top-16 z-20 -mx-1 bg-base-200 px-1 py-2">
-		<label class="input w-full border-base-content/20 bg-base-100">
+	<!-- Searches group, label, subgroup, phone (separator-insensitive) and description; the filter limits fields. -->
+	<div bind:this={searchBar} class="sticky top-16 z-20 -mx-1 flex items-start gap-2 bg-base-200 px-1 py-2">
+		<label class="input flex-1 border-base-content/20 bg-base-100">
 			<svg class="h-5 w-5 opacity-60" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
 				stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
 				<circle cx="11" cy="11" r="7"></circle>
@@ -229,6 +285,48 @@
 				</button>
 			{/if}
 		</label>
+
+		<!-- Focus dropdown: checkboxes pick which fields the search matches; at least one stays selected. -->
+		<details
+			bind:open={filterOpen}
+			class="dropdown dropdown-end"
+			onfocusout={(event) => {
+				const next = event.relatedTarget as Node | null;
+				if (!next || !event.currentTarget.contains(next)) filterOpen = false;
+			}}
+		>
+			<summary
+				class={[
+					'btn btn-square border-base-content/20 bg-base-100',
+					filterActive && 'border-primary text-primary'
+				]}
+				aria-label={t('phonebook.searchFilter')}
+				title={t('phonebook.searchFilter')}
+			>
+				<svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+					stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M3 5h18l-7 8v6l-4 2v-8Z"></path>
+				</svg>
+			</summary>
+			<div class="dropdown-content z-30 mt-1 w-56 rounded-box bg-base-100 p-2 shadow-lg ring-1 ring-base-content/10">
+				<p class="px-2 py-1 text-xs font-semibold tracking-wide text-base-content/60 uppercase">{t('phonebook.searchIn')}</p>
+				<div class="flex flex-col">
+					{#each SEARCH_FIELDS as field (field)}
+						<label class="flex cursor-pointer items-center gap-2 rounded-field px-2 py-1.5 text-sm hover:bg-base-200">
+							<input
+								type="checkbox"
+								class="checkbox checkbox-sm checkbox-primary"
+								checked={selectedFields.includes(field)}
+								disabled={selectedFields.length === 1 && selectedFields.includes(field)}
+								onchange={(event) => toggleField(field, event.currentTarget.checked)}
+							/>
+							<span>{t(SEARCH_FIELD_LABELS[field])}</span>
+						</label>
+					{/each}
+				</div>
+				<button type="button" class="btn mt-1 w-full btn-ghost btn-sm" onclick={selectAllFields}>{t('phonebook.searchAll')}</button>
+			</div>
+		</details>
 	</div>
 
 	<!-- Bound for showFirstResults to measure. -->
@@ -248,14 +346,15 @@
 					><span>{t('field.description')}</span><span class="sr-only">{t('phonebook.options')}</span>
 				</div>
 
-				<!-- Keyed on group and search: a new search gets fresh sections that load only matching contacts. -->
-				{#each data.groups as group, i (`${groupKey(group.name)}\n${data.search}`)}
+				<!-- Keyed on group, search and fields: a new search gets fresh sections that load only matching contacts. -->
+				{#each data.groups as group, i (`${groupKey(group.name)}\n${data.search}\n${formatSearchFields(data.searchFields)}`)}
 					<GroupSection
 						bind:this={sections[groupKey(group.name)]}
 						name={group.name}
 						count={group.count}
 						first={i === 0}
 						search={data.search}
+						searchFields={data.searchFields}
 						groupNames={data.groupNames}
 						onchanged={onContactChanged}
 					/>
