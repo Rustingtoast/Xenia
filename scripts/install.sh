@@ -17,6 +17,9 @@
 #   Run it again to update: it rebuilds, then restarts. Settings (storage/server.env, including the choices
 #   above) and contacts stay.
 #
+#   --activate-shell                     also add mise to your shell's startup file (bash/zsh), so `mise` and
+#                                        `bun` work in new terminals; otherwise the line is just printed
+#
 #   scripts/install.sh --help
 #
 # What it does:
@@ -29,7 +32,8 @@
 #      server: writes storage/server.env once (address, port, a random secret), builds the new version next
 #      to the running one, then stops it, migrates the database, switches versions and starts it again
 #
-# It does not change your shell config; it prints the line to add if mise isn't set up in your shell yet.
+# It does not change your shell config by default: pass --activate-shell to add mise to your shell's
+# startup file, or it prints the line to add yourself if mise isn't set up in your shell yet.
 # Written for bash 3.2, the version macOS ships.
 
 set -euo pipefail
@@ -37,6 +41,7 @@ set -euo pipefail
 MODE=dev
 SAMPLE_DATA=1
 BROWSERS=0
+ACTIVATE_SHELL=0
 PORT_OPTION=""
 ORIGIN_OPTION=""
 AUTOSTART_OPTION=""
@@ -66,6 +71,9 @@ while [ $# -gt 0 ]; do
 		--with-browsers)
 			BROWSERS=1
 			DEV_OPTIONS="$DEV_OPTIONS $1"
+			;;
+		--activate-shell)
+			ACTIVATE_SHELL=1
 			;;
 		--port | --origin)
 			[ $# -ge 2 ] && [ -n "$2" ] ||
@@ -649,13 +657,40 @@ setup_server() {
 	fi
 }
 
+# Adds mise's activation line to the shell's startup file (bash/zsh), so `mise` (and the tools it manages)
+# work in new terminals. Only runs with --activate-shell; safe to run again (it checks the file first).
+activate_shell() {
+	local shell_name rc line
+	shell_name="$(basename "${SHELL:-bash}")"
+	case "$shell_name" in
+		bash) rc="$HOME/.bashrc" ;;
+		zsh) rc="$HOME/.zshrc" ;;
+		*)
+			warn "No startup file known for shell '$shell_name'; add this yourself, then open a new terminal:"
+			info "  eval \"\$($MISE activate $shell_name)\""
+			return 0
+			;;
+	esac
+	line="eval \"\$($MISE activate $shell_name)\""
+	if grep -Fq 'mise activate' "$rc" 2>/dev/null; then
+		info "mise is already activated in $rc."
+		return 0
+	fi
+	[ -f "$rc" ] || touch "$rc"
+	printf '\n%s\n' "$line" >>"$rc"
+	info "Added mise to $rc. Open a new terminal (or run 'source $rc') to use 'mise ...'."
+}
+
 if [ "$MODE" = server ]; then
 	setup_server
 else
 	setup_development
 fi
 
-if ! command -v mise >/dev/null 2>&1; then
+if [ "$ACTIVATE_SHELL" = 1 ]; then
+	echo
+	activate_shell
+elif ! command -v mise >/dev/null 2>&1; then
 	shell_name="$(basename "${SHELL:-bash}")"
 	case "$shell_name" in
 		zsh) rc="$HOME/.zshrc" ;;
@@ -669,4 +704,5 @@ if ! command -v mise >/dev/null 2>&1; then
 	else
 		info "  see https://mise.jdx.dev/getting-started.html (shell: $shell_name)"
 	fi
+	info "Or re-run this script with --activate-shell to add it for you."
 fi

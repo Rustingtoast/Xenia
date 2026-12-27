@@ -31,6 +31,7 @@ Installs (or updates) Xenia as a server in ~/xenia, started automatically with t
   --origin http://phonebook.lan:3000  the address people open (default: http://<name>.local:<port>, else the IP)
   --no-autostart                      no automatic start: run <dir>/scripts/start.sh yourself (remembered)
   --autostart                         the automatic start again
+  --activate-shell                    also add mise to your shell's startup file, so `mise`/`bun` work in new terminals
 EOF
 }
 
