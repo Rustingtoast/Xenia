@@ -89,6 +89,27 @@ const MIGRATIONS: { version: number; name: string; sql: string }[] = [
 			);
 			CREATE INDEX contact_fields_contact ON contact_fields (contact_id, position, id);
 		`
+	},
+	{
+		version: 6,
+		name: 'add two-factor authentication',
+		// Two-factor authentication is opt-in per user. A user has 2FA enabled exactly when a two_factor
+		// row exists: the TOTP secret is stored AES-GCM-encrypted (see server/two-factor.ts) so a database
+		// leak doesn't expose it, and recovery codes are stored as SHA-256 hashes, shown once on enrollment.
+		sql: `
+			CREATE TABLE two_factor (
+				user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+				secret_encrypted TEXT NOT NULL,
+				enabled_at TEXT NOT NULL
+			);
+			CREATE TABLE recovery_codes (
+				id INTEGER PRIMARY KEY AUTOINCREMENT,
+				user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+				code_hash TEXT NOT NULL,
+				created_at TEXT NOT NULL
+			);
+			CREATE INDEX recovery_codes_user ON recovery_codes (user_id);
+		`
 	}
 ];
 

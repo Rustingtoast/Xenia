@@ -1,6 +1,6 @@
 <script lang="ts">
-	// App settings: General (language, dark mode placeholder), Security (password, 2FA placeholder)
-	// and Updates (check, download, restart).
+	// App settings: General (language, dark mode placeholder), Security (password, two-factor
+	// authentication) and Updates (check, download, restart).
 	import type { Translatable } from '#lib/i18n/index.js';
 	import { t } from '#lib/i18n/t.js';
 	import { SettingsTab } from '#lib/settings.js';
@@ -27,12 +27,159 @@
 	let passwordError = $state<Translatable | null>(null);
 	let passwordChanged = $state(false);
 
+	// Two-factor authentication: null while loading, then on/off. The enrollment flow walks through
+	// `enroll` (show secret + URI, enter a code) to `recovery` (show codes once), via /account/two-factor.
+	let twoFactorEnabled = $state<boolean | null>(null);
+	let twoFactorStep = $state<'idle' | 'enroll' | 'recovery' | 'disabling'>('idle');
+	let totpSecret = $state('');
+	let totpUri = $state('');
+	let totpCode = $state('');
+	let recoveryCodes = $state<string[]>([]);
+	let disablePassword = $state('');
+	let twoFactorBusy = $state(false);
+	let twoFactorError = $state<Translatable | null>(null);
+	let twoFactorStatus = $state<Translatable | null>(null);
+
+	function resetTwoFactor() {
+		twoFactorStep = 'idle';
+		totpSecret = '';
+		totpUri = '';
+		totpCode = '';
+		recoveryCodes = [];
+		disablePassword = '';
+		twoFactorError = null;
+		twoFactorStatus = null;
+	}
+
 	export function open(tabToShow: SettingsTab = SettingsTab.General) {
 		tab = tabToShow;
 		passwordError = null;
 		passwordChanged = false;
+		resetTwoFactor();
 		dialog.showModal();
 		void refreshUpdates();
+		void loadTwoFactorStatus();
+	}
+
+	/** Reads the current 2FA state (and redirects to the login page if the session expired). */
+	async function loadTwoFactorStatus() {
+		try {
+			const response = await fetch('/account/two-factor', { cache: 'no-store' });
+			if (response.status === 401) {
+				window.location.assign('/login');
+				return;
+			}
+			const data = (await response.json().catch(() => ({}))) as { enabled?: boolean };
+			twoFactorEnabled = Boolean(data.enabled);
+		} catch {
+			twoFactorEnabled = false;
+		}
+	}
+
+	async function beginTwoFactor() {
+		if (twoFactorBusy) return;
+		twoFactorError = null;
+		twoFactorBusy = true;
+		try {
+			const response = await fetch('/account/two-factor', {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ action: 'begin' }),
+				cache: 'no-store'
+			});
+			if (response.status === 401) {
+				window.location.assign('/login');
+				return;
+			}
+			const data = (await response.json().catch(() => ({}))) as {
+				secret?: string;
+				otpauthUri?: string;
+				error?: Translatable;
+			};
+			if (!response.ok || !data.secret) {
+				twoFactorError = data.error ?? { key: 'error.generic' };
+				return;
+			}
+			totpSecret = data.secret;
+			totpUri = data.otpauthUri ?? '';
+			twoFactorStep = 'enroll';
+		} catch {
+			twoFactorError = { key: 'error.generic' };
+		} finally {
+			twoFactorBusy = false;
+		}
+	}
+
+	async function enableTwoFactor() {
+		if (twoFactorBusy) return;
+		twoFactorError = null;
+		twoFactorBusy = true;
+		try {
+			const response = await fetch('/account/two-factor', {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ action: 'enable', secret: totpSecret, code: totpCode }),
+				cache: 'no-store'
+			});
+			if (response.status === 401) {
+				window.location.assign('/login');
+				return;
+			}
+			const data = (await response.json().catch(() => ({}))) as {
+				recoveryCodes?: string[];
+				error?: Translatable;
+			};
+			if (!response.ok || !Array.isArray(data.recoveryCodes)) {
+				twoFactorError = data.error ?? { key: 'error.generic' };
+				return;
+			}
+			recoveryCodes = data.recoveryCodes;
+			twoFactorStep = 'recovery';
+		} catch {
+			twoFactorError = { key: 'error.generic' };
+		} finally {
+			twoFactorBusy = false;
+		}
+	}
+
+	function finishTwoFactor() {
+		twoFactorEnabled = true;
+		resetTwoFactor();
+	}
+
+	async function confirmDisableTwoFactor() {
+		if (twoFactorBusy) return;
+		twoFactorError = null;
+		twoFactorBusy = true;
+		try {
+			const response = await fetch('/account/two-factor', {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ action: 'disable', password: disablePassword }),
+				cache: 'no-store'
+			});
+			if (response.status === 401) {
+				window.location.assign('/login');
+				return;
+			}
+			const data = (await response.json().catch(() => ({}))) as { error?: Translatable };
+			if (!response.ok) {
+				twoFactorError = data.error ?? { key: 'error.generic' };
+				return;
+			}
+			twoFactorEnabled = false;
+			twoFactorStep = 'idle';
+			disablePassword = '';
+			twoFactorStatus = { key: 'security.twoFactorDisabled' };
+		} catch {
+			twoFactorError = { key: 'error.generic' };
+		} finally {
+			twoFactorBusy = false;
+		}
+	}
+
+	function cancelTwoFactor() {
+		resetTwoFactor();
 	}
 
 	async function changePassword(event: SubmitEvent) {
@@ -75,6 +222,7 @@
 	function selectTab(next: SettingsTab) {
 		tab = next;
 		if (next === SettingsTab.Updates) void refreshUpdates();
+		if (next === SettingsTab.Security) void loadTwoFactorStatus();
 	}
 
 	function tabClass(active: boolean) {
@@ -206,12 +354,106 @@
 					</button>
 				</form>
 
-				<div class="mt-6 flex items-center justify-between gap-4 border-t border-base-content/10 pt-4">
-					<div>
-						<h4 class="font-semibold">{t('security.twoFactorTitle')}</h4>
-						<p class="mt-1 text-sm text-base-content/60">{t('security.twoFactorHint')}</p>
+				<div class="mt-6 border-t border-base-content/10 pt-4">
+					<div class="flex items-center justify-between gap-4">
+						<div>
+							<h4 class="font-semibold">{t('security.twoFactorTitle')}</h4>
+							<p class="mt-1 text-sm text-base-content/60">{t('security.twoFactorHint')}</p>
+						</div>
+						{#if twoFactorEnabled}
+							<span class="badge shrink-0 badge-soft badge-success">{t('security.twoFactorEnabled')}</span>
+						{/if}
 					</div>
-					<span class="badge shrink-0 badge-ghost">{t('common.comingSoon')}</span>
+
+					{#if twoFactorStep === 'enroll'}
+						<p class="mt-3 text-sm">{t('security.twoFactorEnrollHint')}</p>
+						<div class="mt-3 flex flex-col gap-1">
+							<label for="settings-totp-secret" class="text-sm font-medium">{t('security.twoFactorSecret')}</label>
+							<code id="settings-totp-secret" class="select-all break-all rounded-box bg-base-200 px-3 py-2 text-sm">{totpSecret}</code>
+							{#if totpUri}
+								<a href={totpUri} class="link link-primary break-all text-sm">{totpUri}</a>
+							{/if}
+						</div>
+						<div class="mt-3 flex flex-col gap-1">
+							<label for="settings-totp-code" class="text-sm font-medium">{t('security.twoFactorCode')}</label>
+							<input
+								id="settings-totp-code"
+								type="text"
+								inputmode="numeric"
+								autocomplete="one-time-code"
+								class="input w-full"
+								placeholder="123456"
+								bind:value={totpCode}
+							/>
+						</div>
+						{#if twoFactorError}
+							<div role="alert" class="alert alert-soft alert-error mt-3 text-sm">{t(twoFactorError)}</div>
+						{/if}
+						<div class="mt-3 flex gap-2">
+							<button type="button" class="btn btn-primary" disabled={twoFactorBusy} onclick={() => void enableTwoFactor()}>
+								{#if twoFactorBusy}<span class="loading loading-spinner loading-sm" aria-hidden="true"></span>{/if}
+								{t('security.twoFactorVerify')}
+							</button>
+							<button type="button" class="btn" disabled={twoFactorBusy} onclick={cancelTwoFactor}>{t('common.cancel')}</button>
+						</div>
+					{:else if twoFactorStep === 'recovery'}
+						<p class="mt-3 text-sm">{t('security.twoFactorRecoveryHint')}</p>
+						<ul class="mt-3 grid grid-cols-1 gap-1 sm:grid-cols-2">
+							{#each recoveryCodes as code (code)}
+								<li><code class="select-all rounded-box bg-base-200 px-2 py-1 text-sm">{code}</code></li>
+							{/each}
+						</ul>
+						<button type="button" class="btn btn-primary mt-3" onclick={finishTwoFactor}>
+							{t('security.twoFactorRecoveryDone')}
+						</button>
+					{:else if twoFactorStep === 'disabling'}
+						<p class="mt-3 text-sm">{t('security.twoFactorDisableHint')}</p>
+						<div class="mt-3 flex flex-col gap-1">
+							<label for="settings-disable-password" class="text-sm font-medium">{t('security.currentPassword')}</label>
+							<input
+								id="settings-disable-password"
+								type="password"
+								class="input w-full"
+								autocomplete="current-password"
+								bind:value={disablePassword}
+							/>
+						</div>
+						{#if twoFactorError}
+							<div role="alert" class="alert alert-soft alert-error mt-3 text-sm">{t(twoFactorError)}</div>
+						{/if}
+						<div class="mt-3 flex gap-2">
+							<button type="button" class="btn btn-primary" disabled={twoFactorBusy} onclick={() => void confirmDisableTwoFactor()}>
+								{#if twoFactorBusy}<span class="loading loading-spinner loading-sm" aria-hidden="true"></span>{/if}
+								{t('security.twoFactorDisable')}
+							</button>
+							<button type="button" class="btn" disabled={twoFactorBusy} onclick={cancelTwoFactor}>{t('common.cancel')}</button>
+						</div>
+					{:else}
+						{#if twoFactorEnabled !== null}
+							<div class="mt-3 flex items-center gap-3">
+								{#if twoFactorStatus}
+									<span role="status" class="text-sm text-success">{t(twoFactorStatus)}</span>
+								{/if}
+								{#if twoFactorEnabled}
+									<button
+										type="button"
+										class="btn"
+										onclick={() => {
+											twoFactorError = null;
+											twoFactorStatus = null;
+											twoFactorStep = 'disabling';
+										}}
+									>
+										{t('security.twoFactorDisable')}
+									</button>
+								{:else}
+									<button type="button" class="btn btn-primary" onclick={() => void beginTwoFactor()}>
+										{t('security.twoFactorEnable')}
+									</button>
+								{/if}
+							</div>
+						{/if}
+					{/if}
 				</div>
 			</div>
 		{:else}
