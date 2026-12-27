@@ -37,3 +37,7 @@ run = "bun run db:seed"
 [tasks."db:reset"]
 description = "DELETES the dev database, recreates it and loads the sample contacts"
 run = "bun run db:reset"
+
+[tasks."db:test-data"]
+description = "Add the demo account and sample contacts to any database (--force for non-dev)"
+run = "bun run db:test-data"

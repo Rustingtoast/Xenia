@@ -176,9 +176,29 @@ The sample contacts belong to a demo account: sign in with **`demo@xenia.local`*
 | `mise run db:setup`    | Create / migrate the dev database                                     |
 | `mise run db:seed`     | Add the sample contacts (skips ones that exist)                       |
 | `mise run db:reset`    | **Delete** the dev database, recreate it and load the sample contacts |
+| `mise run db:test-data`| Add the demo account and sample contacts (works on any database)      |
 | `mise tasks`           | List all tasks                                                        |
 
 The tasks are thin wrappers around the `package.json` scripts, which also work directly (`bun run dev`, ...).
+
+#### Adding test data
+
+`db:test-data` creates the demo account (default **`demo@xenia.local`** / **`demo-password`**) and loads the
+sample contacts for it. It is idempotent: re-running it skips the account and contacts that already exist
+instead of duplicating them. It targets `DATABASE_PATH`, so it works against an installed server's database
+too (e.g. `storage/xenia.sqlite3` on the Raspberry Pi).
+
+To keep it from silently polluting a real phone book, the command refuses to touch any database other than
+the dev one unless you pass `--force`:
+
+```sh
+bun run db:test-data                                                # the dev database
+DATABASE_PATH=storage/xenia.sqlite3 bun scripts/db.ts test-data --force   # a real database
+```
+
+The account is overridable with `DEMO_EMAIL`/`DEMO_PASSWORD` or `--email`/`--password` (flags win over env,
+which wins over the defaults). Pointing it at an email that already exists seeds that account's contacts
+without changing its password.
 
 The first `mise run test:e2e` needs Playwright's Firefox: `bunx playwright install firefox`.
 
@@ -228,7 +248,7 @@ The light/dark choice is kept in the browser's local storage (`theme`), not in a
 | `src/lib/server/`          | Server-only code: database, migrations, contact queries, undo  |
 | `src/lib/contacts.ts`      | Contact types and rules shared by server and browser           |
 | `src/lib/i18n/`            | Languages: the translation helpers and `messages/` (one file per language) |
-| `scripts/db.ts`            | The `db:*` commands and the sample contacts                    |
+| `scripts/db.ts`            | The `db:*` commands                                            |
 | `scripts/get.sh`           | The one-line install: downloads into `~/xenia`, then runs `install.sh --server` |
 | `scripts/install.sh`       | Sets up development (default) or a server (`--server`), see `--help` |
 | `scripts/start.sh`         | Starts the installed server; swaps in a downloaded update first |
