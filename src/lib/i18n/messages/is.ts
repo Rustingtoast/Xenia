@@ -106,6 +106,12 @@ export const is: Dictionary = {
 		'Xenia notar eingöngu nauðsynlegar vafrakökur: ein heldur innskráningunni virkri, ein man tungumálið þitt og ein man að þú hafir séð þessa tilkynningu. Þær eru eingöngu til að appið virki og til þæginda fyrir þig. Engin rakning, engar auglýsingar.',
 	'cookies.dismiss': 'Í lagi',
 
+	'twoFactorNotice.title': 'Tveggja þátta auðkenning er nú í boði',
+	'twoFactorNotice.text':
+		'Tveggja þátta auðkenning er nú í boði og mælt með henni til að vernda reikninginn þinn. Virkjaðu hana í Stillingar → Öryggi → Tveggja þátta auðkenning.',
+	'twoFactorNotice.openSettings': 'Opna stillingar',
+	'twoFactorNotice.dismiss': 'Fela',
+
 	'error.notFound': 'Þessi síða er ekki til.',
 	'error.generic': 'Eitthvað fór úrskeiðis. Reyndu aftur.',
 	'error.backHome': 'Aftur í Xenia',

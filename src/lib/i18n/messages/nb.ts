@@ -106,6 +106,12 @@ export const nb: Dictionary = {
 		'Xenia bruker bare funksjonelle informasjonskapsler: én holder deg innlogget, én husker språket ditt, og én husker at du har sett denne meldingen. De finnes bare for at appen skal fungere og være enklere å bruke. Ingen sporing, ingen reklame.',
 	'cookies.dismiss': 'OK',
 
+	'twoFactorNotice.title': 'Tofaktorautentisering er nå tilgjengelig',
+	'twoFactorNotice.text':
+		'Tofaktorautentisering er nå tilgjengelig og anbefales for å beskytte kontoen din. Slå det på i Innstillinger → Sikkerhet → Tofaktorautentisering.',
+	'twoFactorNotice.openSettings': 'Åpne innstillinger',
+	'twoFactorNotice.dismiss': 'Skjul',
+
 	'error.notFound': 'Denne siden finnes ikke.',
 	'error.generic': 'Noe gikk galt. Prøv igjen.',
 	'error.backHome': 'Tilbake til Xenia',

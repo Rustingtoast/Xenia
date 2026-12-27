@@ -106,6 +106,12 @@ export const ja: Dictionary = {
 		'Xenia は機能上必要な Cookie のみを使用します。ログイン状態の維持、言語の記憶、このお知らせを表示済みであることの記憶です。アプリの動作と使いやすさのためだけに使われ、トラッキングや広告には使用しません。',
 	'cookies.dismiss': 'OK',
 
+	'twoFactorNotice.title': '二要素認証が利用できるようになりました',
+	'twoFactorNotice.text':
+		'二要素認証が利用可能になり、アカウントを保護するために推奨されています。設定 → セキュリティ → 二要素認証で有効にできます。',
+	'twoFactorNotice.openSettings': '設定を開く',
+	'twoFactorNotice.dismiss': '非表示',
+
 	'error.notFound': 'このページは存在しません。',
 	'error.generic': '問題が発生しました。もう一度お試しください。',
 	'error.backHome': 'Xenia に戻る',

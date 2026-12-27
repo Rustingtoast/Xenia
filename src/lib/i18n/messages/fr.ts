@@ -112,6 +112,12 @@ export const fr: Dictionary = {
 		'Xenia utilise uniquement des cookies fonctionnels : l’un maintient votre session, un autre retient votre langue et un dernier se souvient que vous avez vu ce message. Ils servent uniquement au fonctionnement de l’application et à votre confort. Aucun pistage, aucune publicité.',
 	'cookies.dismiss': 'OK',
 
+	'twoFactorNotice.title': 'L’authentification à deux facteurs est disponible',
+	'twoFactorNotice.text':
+		'L’authentification à deux facteurs est désormais disponible et recommandée pour protéger votre compte. Activez-la dans Paramètres → Sécurité → Authentification à deux facteurs.',
+	'twoFactorNotice.openSettings': 'Ouvrir les paramètres',
+	'twoFactorNotice.dismiss': 'Masquer',
+
 	'error.notFound': 'Cette page n’existe pas.',
 	'error.generic': 'Une erreur s’est produite. Veuillez réessayer.',
 	'error.backHome': 'Retour à Xenia',

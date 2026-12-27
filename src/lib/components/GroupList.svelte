@@ -6,24 +6,24 @@
 	import { t } from '#lib/i18n/t.js';
 	import ExportDialog from './ExportDialog.svelte';
 	import Highlight from './Highlight.svelte';
-	import SettingsDialog from './SettingsDialog.svelte';
 
 	let {
 		groups,
 		search = '',
 		searchFields = ALL_SEARCH_FIELDS,
 		mode,
-		onclose
+		onclose,
+		onsettings
 	}: {
 		groups: GroupCount[];
 		search?: string;
 		searchFields?: readonly SearchField[];
 		mode: GroupListMode;
 		onclose: () => void;
+		onsettings: () => void;
 	} = $props();
 
 	let exportDialog: ExportDialog;
-	let settingsDialog: SettingsDialog;
 
 	function closeOnEscape(event: KeyboardEvent) {
 		// Escape in an open modal (Export, Settings) closes only the modal, not the drawer behind it.
@@ -87,7 +87,7 @@
 			</svg>
 			{t('groupList.export')}
 		</button>
-		<button type="button" class="btn w-full btn-ghost" onclick={() => settingsDialog.open()}>
+		<button type="button" class="btn w-full btn-ghost" onclick={onsettings}>
 			<svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
 				stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 				<circle cx="12" cy="12" r="3"></circle>
@@ -99,4 +99,3 @@
 </aside>
 
 <ExportDialog bind:this={exportDialog} {searchFields} />
-<SettingsDialog bind:this={settingsDialog} />

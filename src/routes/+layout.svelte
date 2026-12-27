@@ -5,12 +5,15 @@
 	import { MediaQuery } from 'svelte/reactivity';
 	import CookieNotice from '#lib/components/CookieNotice.svelte';
 	import GroupList from '#lib/components/GroupList.svelte';
+	import SettingsDialog from '#lib/components/SettingsDialog.svelte';
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
+	import TwoFactorNotice from '#lib/components/TwoFactorNotice.svelte';
 	import UpdateDialog from '#lib/components/UpdateDialog.svelte';
 	import { ALL_SEARCH_FIELDS, type GroupCount, type SearchField } from '#lib/contacts.js';
 	import { DOCKED_QUERY, GroupListMode } from '#lib/group-list.js';
 	import { saveLocale, savedLocale } from '#lib/i18n/cookie.js';
 	import { locale, t } from '#lib/i18n/t.js';
+	import { SettingsTab } from '#lib/settings.js';
 	import { UpdateState } from '#lib/updates.js';
 	import { clearUpdates, updateStatus, watchUpdates } from '#lib/update-client.svelte.js';
 	import type { LayoutProps } from './$types';
@@ -32,6 +35,8 @@
 
 	/** The signed-in user, or null. */
 	const user = $derived(page.data.user);
+	/** Settings dialog, shared by the Group list button and the 2FA notice. */
+	let settingsDialog = $state<SettingsDialog>();
 	/** Update state, watched while someone is signed in (a check starts on login). */
 	const update = $derived(updateStatus());
 	const showUpdateIcon = $derived(
@@ -157,15 +162,31 @@
 </header>
 
 {#if groups}
-	<GroupList {groups} {search} {searchFields} mode={groupListMode} onclose={closeGroupList} />
+	<GroupList
+		{groups}
+		{search}
+		{searchFields}
+		mode={groupListMode}
+		onclose={closeGroupList}
+		onsettings={() => {
+			void settingsDialog?.open();
+		}}
+	/>
 {/if}
 
 <!-- Always centered on the full width: the Group list lies on top and never moves it. -->
 <main class="mx-auto w-full max-w-4xl px-4 py-6 md:px-6">
+	<TwoFactorNotice
+		show={user !== null && page.data.twoFactorEnabled === false && page.data.twoFactorNotice === true}
+		onopen={() => {
+			void settingsDialog?.open(SettingsTab.Security, true);
+		}}
+	/>
 	{@render children()}
 </main>
 
 <CookieNotice show={page.data.cookieNotice === true} />
 {#if user}
+	<SettingsDialog bind:this={settingsDialog} />
 	<UpdateDialog bind:this={updateDialog} />
 {/if}
