@@ -88,9 +88,10 @@
 	ondrop={ondrop}
 >
 	<!-- Drag handle: reorders rows within their subgroup. -->
-	<span
+	<button
+		type="button"
 		draggable="true"
-		class="cursor-grab touch-none text-base-content/30 select-none hover:text-base-content/60"
+		class="cursor-grab touch-none border-0 bg-transparent p-0 text-base-content/30 select-none hover:text-base-content/60"
 		title={t('contact.reorder')}
 		aria-label={t('contact.reorder')}
 		ondragstart={ondragstart}
@@ -101,7 +102,7 @@
 			<circle cx="9" cy="12" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle>
 			<circle cx="9" cy="19" r="1.5"></circle><circle cx="15" cy="19" r="1.5"></circle>
 		</svg>
-	</span>
+	</button>
 
 	<!-- md+ turns these into the Label | Phone | Description columns. -->
 	<div class="flex min-w-0 flex-1 flex-col md:contents">

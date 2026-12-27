@@ -25,9 +25,9 @@ const PDF_COLUMN_WEIGHTS: Record<ContactField, number> = {
 	[ContactField.Label]: 0.13,
 	[ContactField.Subgroup]: 0.12,
 	[ContactField.PhoneNumber]: 0.13,
-	[ContactField.Description]: 0.3,
-	[ContactField.Fields]: 0.12,
-	[ContactField.Added]: 0.08
+	[ContactField.Description]: 0.24,
+	[ContactField.Fields]: 0.11,
+	[ContactField.Added]: 0.15
 };
 const CSV_BOM = '\uFEFF';
 
