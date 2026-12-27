@@ -441,14 +441,14 @@
 				</form>
 
 				<div class="mt-6 border-t border-base-content/10 pt-4">
-					<div class="flex items-center justify-between gap-4">
-						<div>
+					<div>
+						<div class="flex items-center gap-2">
 							<h4 class="font-semibold">{t('security.twoFactorTitle')}</h4>
-							<p class="mt-1 text-sm text-base-content/60">{t('security.twoFactorHint')}</p>
+							{#if twoFactorEnabled}
+								<span class="badge shrink-0 badge-soft badge-success">{t('security.twoFactorEnabled')}</span>
+							{/if}
 						</div>
-						{#if twoFactorEnabled}
-							<span class="badge shrink-0 badge-soft badge-success">{t('security.twoFactorEnabled')}</span>
-						{/if}
+						<p class="mt-1 text-sm text-base-content/60">{t('security.twoFactorHint')}</p>
 					</div>
 
 					{#if twoFactorStep === 'enroll'}
