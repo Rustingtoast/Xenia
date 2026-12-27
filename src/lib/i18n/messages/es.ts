@@ -162,6 +162,8 @@ export const es: Dictionary = {
 	'update.checking': 'Buscando actualizaciones…',
 	'update.upToDate': 'Xenia está actualizado.',
 	'update.whatsNew': 'Novedades',
+	'update.showMore': 'Mostrar más',
+	'update.showLess': 'Mostrar menos',
 	'update.availableTitle': 'Actualización disponible',
 	'update.availableBody': 'La versión {version} está disponible. ¿Descargarla ahora?',
 	'update.download': 'Descargar',

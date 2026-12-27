@@ -158,6 +158,8 @@ export const fi: Dictionary = {
 	'update.checking': 'Tarkistetaan päivityksiä…',
 	'update.upToDate': 'Xenia on ajan tasalla.',
 	'update.whatsNew': 'Uutta tässä versiossa',
+	'update.showMore': 'Näytä lisää',
+	'update.showLess': 'Näytä vähemmän',
 	'update.availableTitle': 'Päivitys saatavilla',
 	'update.availableBody': 'Versio {version} on saatavilla. Ladataanko se nyt?',
 	'update.download': 'Lataa',

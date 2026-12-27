@@ -158,6 +158,8 @@ export const is: Dictionary = {
 	'update.checking': 'Athuga með uppfærslur…',
 	'update.upToDate': 'Xenia er uppfært.',
 	'update.whatsNew': 'Nýtt í þessari útgáfu',
+	'update.showMore': 'Sýna meira',
+	'update.showLess': 'Sýna minna',
 	'update.availableTitle': 'Uppfærsla í boði',
 	'update.availableBody': 'Útgáfa {version} er í boði. Sækja hana núna?',
 	'update.download': 'Sækja',

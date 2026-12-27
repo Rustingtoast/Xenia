@@ -174,6 +174,8 @@ export const en = {
 	'update.checking': 'Checking for updates…',
 	'update.upToDate': 'Xenia is up to date.',
 	'update.whatsNew': 'What’s new',
+	'update.showMore': 'Show more',
+	'update.showLess': 'Show less',
 	'update.availableTitle': 'Update available',
 	'update.availableBody': 'Version {version} is available. Download it now?',
 	'update.download': 'Download',
