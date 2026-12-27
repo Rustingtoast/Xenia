@@ -15,6 +15,11 @@ export const nl: Dictionary = {
 	'theme.toggle': 'Donkere modus aan/uit',
 	'theme.switchToLight': 'Overschakelen naar lichte modus',
 	'theme.switchToDark': 'Overschakelen naar donkere modus',
+	'theme.default': 'Standaard',
+	'theme.nord': 'Nord',
+	'theme.dracula': 'Dracula',
+	'theme.cupcake': 'Cupcake',
+	'theme.sunset': 'Zonsondergang',
 
 	'groupList.title': 'Groepenlijst',
 	'groupList.open': 'Groepenlijst openen',
@@ -83,8 +88,13 @@ export const nl: Dictionary = {
 	'export.submit': '{format} exporteren',
 
 	'settings.title': 'Instellingen',
-	'settings.darkMode': 'Donkere modus',
-	'settings.darkModeHint': 'Voorlopig: de zon/maan-knop in de bovenste balk.',
+	'settings.appearance': 'Weergave',
+	'settings.appearanceHint': 'Licht, donker of zoals je apparaat.',
+	'settings.system': 'Systeem',
+	'settings.light': 'Licht',
+	'settings.dark': 'Donker',
+	'settings.theme': 'Thema',
+	'settings.themeHint': 'Kleurenschema voor lichte en donkere modus.',
 	'settings.language': 'Taal',
 
 	'cookies.title': 'Cookies',

@@ -70,14 +70,15 @@ test('Export downloads the phone book as Excel, CSV or PDF', async ({ page }) =>
 	await expect(dialog).toBeHidden();
 });
 
-test('Settings has the language menu and lists dark mode', async ({ page }) => {
+test('Settings has the language, appearance and theme menus', async ({ page }) => {
 	setContacts();
 	await page.goto('/');
 
 	await page.getByRole('complementary', { name: 'Group list' }).getByRole('button', { name: 'Settings' }).click();
 	const dialog = page.getByRole('dialog', { name: 'Settings' });
-	await expect(dialog).toContainText('Dark mode');
 	await expect(dialog.getByRole('combobox', { name: 'Language' })).toHaveValue('en');
+	await expect(dialog.getByRole('radiogroup', { name: 'Appearance' })).toBeVisible();
+	await expect(dialog.getByRole('combobox', { name: 'Theme' })).toHaveValue('default');
 
 	await page.keyboard.press('Escape');
 	await expect(dialog).toBeHidden();

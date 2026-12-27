@@ -15,6 +15,11 @@ export const is: Dictionary = {
 	'theme.toggle': 'Kveikja/slökkva á dökkri stillingu',
 	'theme.switchToLight': 'Skipta yfir í ljósa stillingu',
 	'theme.switchToDark': 'Skipta yfir í dökka stillingu',
+	'theme.default': 'Sjálfgefið',
+	'theme.nord': 'Nord',
+	'theme.dracula': 'Dracula',
+	'theme.cupcake': 'Cupcake',
+	'theme.sunset': 'Sólarlag',
 
 	'groupList.title': 'Hópalisti',
 	'groupList.open': 'Opna hópalista',
@@ -83,8 +88,13 @@ export const is: Dictionary = {
 	'export.submit': 'Flytja út {format}',
 
 	'settings.title': 'Stillingar',
-	'settings.darkMode': 'Dökk stilling',
-	'settings.darkModeHint': 'Í bili: sólar/tungl-hnappurinn í efri stikunni.',
+	'settings.appearance': 'Útlit',
+	'settings.appearanceHint': 'Ljóst, dökkt eða eins og tækið þitt.',
+	'settings.system': 'Kerfi',
+	'settings.light': 'Ljóst',
+	'settings.dark': 'Dökkt',
+	'settings.theme': 'Þema',
+	'settings.themeHint': 'Litaval fyrir bæði ljósa og dökka stillingu.',
 	'settings.language': 'Tungumál',
 
 	'cookies.title': 'Vafrakökur',

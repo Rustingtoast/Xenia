@@ -3,7 +3,168 @@
 @plugin 'daisyui' {
 	themes:
 		light --default,
-		dark --prefersdark;
+		dark --prefersdark,
+		nord,
+		dracula,
+		cupcake,
+		sunset;
+}
+
+/* Every extra colour scheme has a light and a dark variant. These are based on daisyUI's built-in
+   palettes and keep their accents, with a base surface tuned for the opposite mode. The top-bar
+   sun/moon toggle switches between the two (see src/lib/theme.ts). */
+@plugin 'daisyui/theme' {
+	name: 'nord-dark';
+	default: false;
+	prefersdark: false;
+	color-scheme: dark;
+	--color-base-100: oklch(24% 0.025 260);
+	--color-base-200: oklch(21% 0.022 260);
+	--color-base-300: oklch(18% 0.02 260);
+	--color-base-content: oklch(93% 0.015 260);
+	--color-primary: oklch(59.435% 0.077 254.027);
+	--color-primary-content: oklch(11.887% 0.015 254.027);
+	--color-secondary: oklch(69.651% 0.059 248.687);
+	--color-secondary-content: oklch(13.93% 0.011 248.687);
+	--color-accent: oklch(77.464% 0.062 217.469);
+	--color-accent-content: oklch(15.492% 0.012 217.469);
+	--color-neutral: oklch(45.229% 0.035 264.131);
+	--color-neutral-content: oklch(89.925% 0.016 262.749);
+	--color-info: oklch(69.207% 0.062 332.664);
+	--color-info-content: oklch(13.841% 0.012 332.664);
+	--color-success: oklch(76.827% 0.074 131.063);
+	--color-success-content: oklch(15.365% 0.014 131.063);
+	--color-warning: oklch(85.486% 0.089 84.093);
+	--color-warning-content: oklch(17.097% 0.017 84.093);
+	--color-error: oklch(60.61% 0.12 15.341);
+	--color-error-content: oklch(12.122% 0.024 15.341);
+	--radius-selector: 1rem;
+	--radius-field: 0.25rem;
+	--radius-box: 0.5rem;
+	--size-selector: 0.25rem;
+	--size-field: 0.25rem;
+	--border: 1px;
+	--depth: 0;
+	--noise: 0;
+}
+
+@plugin 'daisyui/theme' {
+	name: 'dracula-light';
+	default: false;
+	prefersdark: false;
+	color-scheme: light;
+	--color-base-100: oklch(98% 0.008 300);
+	--color-base-200: oklch(95% 0.015 300);
+	--color-base-300: oklch(90% 0.025 300);
+	--color-base-content: oklch(20% 0.035 290);
+	--color-primary: oklch(75.461% 0.183 346.812);
+	--color-primary-content: oklch(15.092% 0.036 346.812);
+	--color-secondary: oklch(74.202% 0.148 301.883);
+	--color-secondary-content: oklch(14.84% 0.029 301.883);
+	--color-accent: oklch(83.392% 0.124 66.558);
+	--color-accent-content: oklch(16.678% 0.024 66.558);
+	--color-neutral: oklch(39.445% 0.032 275.524);
+	--color-neutral-content: oklch(87.889% 0.006 275.524);
+	--color-info: oklch(88.263% 0.093 212.846);
+	--color-info-content: oklch(17.652% 0.018 212.846);
+	--color-success: oklch(87.099% 0.219 148.024);
+	--color-success-content: oklch(17.419% 0.043 148.024);
+	--color-warning: oklch(95.533% 0.134 112.757);
+	--color-warning-content: oklch(19.106% 0.026 112.757);
+	--color-error: oklch(68.22% 0.206 24.43);
+	--color-error-content: oklch(13.644% 0.041 24.43);
+	--radius-selector: 1rem;
+	--radius-field: 0.5rem;
+	--radius-box: 1rem;
+	--size-selector: 0.25rem;
+	--size-field: 0.25rem;
+	--border: 1px;
+	--depth: 0;
+	--noise: 0;
+}
+
+@plugin 'daisyui/theme' {
+	name: 'cupcake-dark';
+	default: false;
+	prefersdark: false;
+	color-scheme: dark;
+	--color-base-100: oklch(24% 0.025 320);
+	--color-base-200: oklch(21% 0.022 320);
+	--color-base-300: oklch(18% 0.02 320);
+	--color-base-content: oklch(93% 0.02 340);
+	--color-primary: oklch(85% 0.138 181.071);
+	--color-primary-content: oklch(43% 0.078 188.216);
+	--color-secondary: oklch(89% 0.061 343.231);
+	--color-secondary-content: oklch(45% 0.187 3.815);
+	--color-accent: oklch(90% 0.076 70.697);
+	--color-accent-content: oklch(47% 0.157 37.304);
+	--color-neutral: oklch(27% 0.006 286.033);
+	--color-neutral-content: oklch(92% 0.004 286.32);
+	--color-info: oklch(68% 0.169 237.323);
+	--color-info-content: oklch(29% 0.066 243.157);
+	--color-success: oklch(69% 0.17 162.48);
+	--color-success-content: oklch(26% 0.051 172.552);
+	--color-warning: oklch(79% 0.184 86.047);
+	--color-warning-content: oklch(28% 0.066 53.813);
+	--color-error: oklch(64% 0.246 16.439);
+	--color-error-content: oklch(15% 0.05 12.094);
+	--radius-selector: 1rem;
+	--radius-field: 2rem;
+	--radius-box: 1rem;
+	--size-selector: 0.25rem;
+	--size-field: 0.25rem;
+	--border: 2px;
+	--depth: 1;
+	--noise: 0;
+}
+
+@plugin 'daisyui/theme' {
+	name: 'sunset-light';
+	default: false;
+	prefersdark: false;
+	color-scheme: light;
+	--color-base-100: oklch(98% 0.01 60);
+	--color-base-200: oklch(95% 0.02 60);
+	--color-base-300: oklch(91% 0.03 60);
+	--color-base-content: oklch(20% 0.025 60);
+	--color-primary: oklch(74.703% 0.158 39.947);
+	--color-primary-content: oklch(14.94% 0.031 39.947);
+	--color-secondary: oklch(72.537% 0.177 2.72);
+	--color-secondary-content: oklch(14.507% 0.035 2.72);
+	--color-accent: oklch(71.294% 0.166 299.844);
+	--color-accent-content: oklch(14.258% 0.033 299.844);
+	--color-neutral: oklch(26% 0.019 237.69);
+	--color-neutral-content: oklch(70% 0.019 237.69);
+	--color-info: oklch(85.559% 0.085 206.015);
+	--color-info-content: oklch(17.111% 0.017 206.015);
+	--color-success: oklch(85.56% 0.085 144.778);
+	--color-success-content: oklch(17.112% 0.017 144.778);
+	--color-warning: oklch(85.569% 0.084 74.427);
+	--color-warning-content: oklch(17.113% 0.016 74.427);
+	--color-error: oklch(85.511% 0.078 16.886);
+	--color-error-content: oklch(17.102% 0.015 16.886);
+	--radius-selector: 1rem;
+	--radius-field: 0.5rem;
+	--radius-box: 1rem;
+	--size-selector: 0.25rem;
+	--size-field: 0.25rem;
+	--border: 1px;
+	--depth: 0;
+	--noise: 0;
+}
+
+/* Slightly stronger base text in the light Nord/Cupcake palettes and the dark Sunset palette, so
+   secondary text (text-base-content/60) stays readable as well as the headings. */
+[data-theme='nord'] {
+	--color-base-content: oklch(18% 0.02 264.182);
+}
+
+[data-theme='cupcake'] {
+	--color-base-content: oklch(19% 0.05 313.189);
+}
+
+[data-theme='sunset'] {
+	--color-base-content: oklch(93% 0.03 245.096);
 }
 
 /* `docked:` = wide enough for the Group list to sit beside the centered contacts (see src/lib/group-list.ts). */
@@ -25,10 +186,14 @@
 	}
 }
 
-/* Soft banners: daisyUI's alert-soft text is low-contrast in light mode; mix it with the normal text colour
-   for readable text in both themes. Unlayered so it wins over daisyUI's layered styles. */
+/* Soft labels (alerts, badges): mix the accent with the normal text colour, so text stays readable
+   in both light and dark mode on every colour scheme. Unlayered so it wins over daisyUI's layered styles. */
 .alert-soft {
-	color: color-mix(in oklab, var(--alert-color, var(--color-base-content)) 45%, var(--color-base-content));
+	color: color-mix(in oklab, var(--alert-color, var(--color-base-content)) 35%, var(--color-base-content));
+}
+
+.badge-soft {
+	color: color-mix(in oklab, var(--badge-color, var(--color-base-content)) 35%, var(--color-base-content));
 }
 
 /* Success banners ("Contact deleted." / "Contact restored."): a brighter green than daisyUI's 8% tint. */
@@ -40,6 +205,30 @@
 /* The Undo button: a border in the text colour mixed with green, so it stands out on the green banner (WCAG 3:1). */
 .alert-soft.alert-success .btn-success {
 	border-color: color-mix(in oklab, var(--color-success) 45%, var(--color-base-content));
+}
+
+/* Semantic text colours (group headings, links, validation errors, notices): mix with the base text
+   colour so bright light-mode accents stay readable on every theme's background. */
+.text-primary,
+.link-primary,
+.hover\:text-primary:hover {
+	color: color-mix(in oklab, var(--color-primary) 35%, var(--color-base-content));
+}
+
+.text-info {
+	color: color-mix(in oklab, var(--color-info) 35%, var(--color-base-content));
+}
+
+.text-success {
+	color: color-mix(in oklab, var(--color-success) 35%, var(--color-base-content));
+}
+
+.text-warning {
+	color: color-mix(in oklab, var(--color-warning) 35%, var(--color-base-content));
+}
+
+.text-error {
+	color: color-mix(in oklab, var(--color-error) 35%, var(--color-base-content));
 }
 
 /* Search matches (Highlight.svelte): warm marker, normal text colour so it stays readable in both themes. */

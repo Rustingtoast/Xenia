@@ -15,6 +15,11 @@ export const de: Dictionary = {
 	'theme.toggle': 'Dunkelmodus umschalten',
 	'theme.switchToLight': 'Zum hellen Modus wechseln',
 	'theme.switchToDark': 'Zum dunklen Modus wechseln',
+	'theme.default': 'Standard',
+	'theme.nord': 'Nord',
+	'theme.dracula': 'Dracula',
+	'theme.cupcake': 'Cupcake',
+	'theme.sunset': 'Sonnenuntergang',
 
 	'groupList.title': 'Gruppenliste',
 	'groupList.open': 'Gruppenliste öffnen',
@@ -83,8 +88,13 @@ export const de: Dictionary = {
 	'export.submit': '{format} exportieren',
 
 	'settings.title': 'Einstellungen',
-	'settings.darkMode': 'Dunkelmodus',
-	'settings.darkModeHint': 'Vorerst: die Sonne/Mond-Schaltfläche in der oberen Leiste.',
+	'settings.appearance': 'Darstellung',
+	'settings.appearanceHint': 'Hell, dunkel oder wie dein Gerät.',
+	'settings.system': 'System',
+	'settings.light': 'Hell',
+	'settings.dark': 'Dunkel',
+	'settings.theme': 'Design',
+	'settings.themeHint': 'Farbschema für hellen und dunklen Modus.',
 	'settings.language': 'Sprache',
 
 	'cookies.title': 'Cookies',

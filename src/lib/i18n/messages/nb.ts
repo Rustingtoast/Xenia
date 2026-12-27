@@ -15,6 +15,11 @@ export const nb: Dictionary = {
 	'theme.toggle': 'Slå mørk modus av/på',
 	'theme.switchToLight': 'Bytt til lys modus',
 	'theme.switchToDark': 'Bytt til mørk modus',
+	'theme.default': 'Standard',
+	'theme.nord': 'Nord',
+	'theme.dracula': 'Dracula',
+	'theme.cupcake': 'Cupcake',
+	'theme.sunset': 'Solnedgang',
 
 	'groupList.title': 'Gruppeliste',
 	'groupList.open': 'Åpne gruppelisten',
@@ -83,8 +88,13 @@ export const nb: Dictionary = {
 	'export.submit': 'Eksporter {format}',
 
 	'settings.title': 'Innstillinger',
-	'settings.darkMode': 'Mørk modus',
-	'settings.darkModeHint': 'Foreløpig: sol/måne-knappen i topplinjen.',
+	'settings.appearance': 'Utseende',
+	'settings.appearanceHint': 'Lyst, mørkt eller som enheten din.',
+	'settings.system': 'System',
+	'settings.light': 'Lyst',
+	'settings.dark': 'Mørkt',
+	'settings.theme': 'Tema',
+	'settings.themeHint': 'Fargetema for både lys og mørk modus.',
 	'settings.language': 'Språk',
 
 	'cookies.title': 'Informasjonskapsler',

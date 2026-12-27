@@ -21,6 +21,11 @@ export const en = {
 	'theme.toggle': 'Toggle dark mode',
 	'theme.switchToLight': 'Switch to light mode',
 	'theme.switchToDark': 'Switch to dark mode',
+	'theme.default': 'Default',
+	'theme.nord': 'Nord',
+	'theme.dracula': 'Dracula',
+	'theme.cupcake': 'Cupcake',
+	'theme.sunset': 'Sunset',
 
 	// Group list
 	'groupList.title': 'Group list',
@@ -96,8 +101,13 @@ export const en = {
 
 	// Settings dialog
 	'settings.title': 'Settings',
-	'settings.darkMode': 'Dark mode',
-	'settings.darkModeHint': 'For now: the sun/moon button in the top bar.',
+	'settings.appearance': 'Appearance',
+	'settings.appearanceHint': 'Light, dark, or follow your device.',
+	'settings.system': 'System',
+	'settings.light': 'Light',
+	'settings.dark': 'Dark',
+	'settings.theme': 'Theme',
+	'settings.themeHint': 'Colour scheme for both light and dark mode.',
 	'settings.language': 'Language',
 
 	// Cookie notice (bottom of every page until dismissed)
