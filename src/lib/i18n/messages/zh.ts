@@ -88,6 +88,7 @@ export const zh: Dictionary = {
 	'export.title': '导出',
 	'export.intro': '将联系人保存为文件。',
 	'export.format': '格式',
+	'export.advancedOptions': '高级选项',
 	'export.submit': '导出 {format}',
 
 	'settings.title': '设置',

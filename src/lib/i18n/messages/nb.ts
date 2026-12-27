@@ -88,6 +88,7 @@ export const nb: Dictionary = {
 	'export.title': 'Eksporter',
 	'export.intro': 'Lagre kontakter som en fil.',
 	'export.format': 'Format',
+	'export.advancedOptions': 'Avanserte alternativer',
 	'export.submit': 'Eksporter {format}',
 
 	'settings.title': 'Innstillinger',

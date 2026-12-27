@@ -88,6 +88,7 @@ export const ja: Dictionary = {
 	'export.title': 'エクスポート',
 	'export.intro': '連絡先をファイルに保存します。',
 	'export.format': '形式',
+	'export.advancedOptions': '詳細オプション',
 	'export.submit': '{format} をエクスポート',
 
 	'settings.title': '設定',
