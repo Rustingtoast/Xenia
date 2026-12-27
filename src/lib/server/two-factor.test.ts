@@ -107,6 +107,19 @@ describe('enable and disable', () => {
 		expect(isTwoFactorEnabled(db, TEST_USER_ID)).toBe(false);
 		expect(db.query<{ n: number }, [number]>('SELECT COUNT(*) AS n FROM recovery_codes WHERE user_id = ?').get(TEST_USER_ID)!.n).toBe(0);
 	});
+
+	test('isTwoFactorEnabled and verifyTwoFactorCode are false before 2FA is enabled', async () => {
+		expect(isTwoFactorEnabled(db, TEST_USER_ID)).toBe(false);
+		expect(await verifyTwoFactorCode(db, TEST_USER_ID, '287082', APP_SECRET, 59_000)).toBe(false);
+	});
+
+	test('re-enabling replaces the previous recovery codes', async () => {
+		const first = await enableTwoFactor(db, TEST_USER_ID, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567', APP_SECRET);
+		const second = await enableTwoFactor(db, TEST_USER_ID, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567', APP_SECRET);
+
+		expect(consumeRecoveryCode(db, TEST_USER_ID, first[0])).toBe(false); // replaced
+		expect(consumeRecoveryCode(db, TEST_USER_ID, second[0])).toBe(true);
+	});
 });
 
 describe('recovery codes', () => {

@@ -1,19 +1,26 @@
 import { beforeEach, describe, expect, test } from 'bun:test';
 import type { Database } from 'bun:sqlite';
+import { createHash } from 'node:crypto';
+import type { Cookies } from '@sveltejs/kit';
 import { openDatabase } from './db.js';
 import {
 	PASSWORD_MIN_LENGTH,
+	SESSION_COOKIE,
+	SESSION_DURATION_MS,
 	changePassword,
+	clearSessionCookie,
 	createSession,
 	createUser,
 	deleteOtherSessions,
 	deleteSession,
 	findUserByEmail,
 	hashPassword,
+	hashToken,
 	isValidEmail,
 	isValidPassword,
 	normalizeEmail,
 	sessionUser,
+	setSessionCookie,
 	verifyLogin,
 	verifyPassword
 } from './auth.js';
@@ -50,9 +57,19 @@ describe('validation', () => {
 		expect(isValidEmail('a b@c.co')).toBe(false); // space
 	});
 
+	test('isValidEmail caps the length at 254 characters', () => {
+		expect(isValidEmail('a'.repeat(249) + '@b.co')).toBe(true); // 254 characters
+		expect(isValidEmail('a'.repeat(250) + '@b.co')).toBe(false); // 255 characters
+	});
+
 	test('isValidPassword enforces a minimum length', () => {
 		expect(isValidPassword('a'.repeat(PASSWORD_MIN_LENGTH))).toBe(true);
 		expect(isValidPassword('short')).toBe(false);
+	});
+
+	test('isValidPassword caps the length at 128 characters', () => {
+		expect(isValidPassword('a'.repeat(128))).toBe(true);
+		expect(isValidPassword('a'.repeat(129))).toBe(false);
 	});
 });
 
@@ -89,6 +106,14 @@ describe('users', () => {
 		expect(await changePassword(db, user.id, 'password-123', 'new-password-456')).toBe(true);
 		expect(await verifyLogin(db, 'a@b.co', 'password-123')).toBeNull();
 		expect(await verifyLogin(db, 'a@b.co', 'new-password-456')).not.toBeNull();
+	});
+
+	test('changePassword rejects an oversized current password and an unknown user', async () => {
+		const user = (await createUser(db, 'a@b.co', 'password-123'))!;
+		expect(await changePassword(db, user.id, 'x'.repeat(129), 'new-password-456')).toBe(false);
+		expect(await changePassword(db, 999, 'password-123', 'new-password-456')).toBe(false);
+		// Neither touched the stored hash.
+		expect(await verifyLogin(db, 'a@b.co', 'password-123')).not.toBeNull();
 	});
 });
 
@@ -130,5 +155,36 @@ describe('sessions', () => {
 		expect(sessionUser(db, current.token)).not.toBeNull();
 		expect(sessionUser(db, second.token)).toBeNull();
 		expect(sessionUser(db, otherUser.token)).not.toBeNull();
+	});
+});
+
+describe('session tokens and cookies', () => {
+	test('hashToken returns the SHA-256 of the token', () => {
+		expect(hashToken('abc')).toBe(createHash('sha256').update('abc').digest('hex'));
+	});
+
+	test('setSessionCookie writes the documented cookie, clearSessionCookie removes it', () => {
+		const calls: unknown[][] = [];
+		const cookies = {
+			set: (...args: unknown[]) => calls.push(['set', ...args]),
+			delete: (...args: unknown[]) => calls.push(['delete', ...args])
+		} as unknown as Cookies;
+
+		setSessionCookie(cookies, 'token-value', true);
+		expect(calls[0]).toEqual([
+			'set',
+			SESSION_COOKIE,
+			'token-value',
+			{
+				path: '/',
+				httpOnly: true,
+				sameSite: 'lax',
+				secure: true,
+				maxAge: Math.floor(SESSION_DURATION_MS / 1000)
+			}
+		]);
+
+		clearSessionCookie(cookies);
+		expect(calls[1]).toEqual(['delete', SESSION_COOKIE, { path: '/' }]);
 	});
 });

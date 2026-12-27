@@ -52,6 +52,8 @@ function releaseServer(options: {
 	tag?: string;
 	assets?: unknown[];
 	digest?: string | null;
+	/** A digest value sent as-is (e.g. not in "sha256:" form), to test validation. */
+	rawDigest?: string;
 	onAsset?: () => Response;
 }): ReleaseServer {
 	const archive = options.archive ?? releaseArchive();
@@ -71,7 +73,9 @@ function releaseServer(options: {
 							name: `xenia-${tag}.tar.gz`,
 							browser_download_url: `${base}/assets/xenia-${tag}.tar.gz`,
 							size: archive.byteLength,
-							digest: options.digest === null ? undefined : `sha256:${options.digest ?? sha256(archive)}`
+							digest:
+								options.rawDigest ??
+								(options.digest === null ? undefined : `sha256:${options.digest ?? sha256(archive)}`)
 						}
 					];
 				return Response.json({
@@ -322,5 +326,86 @@ describe('download and pending state', () => {
 		}
 		expect(updater.status().state).toBe(UpdateState.Ready);
 		expect(sawPartial).toBe(true);
+	});
+});
+
+describe('release and pending edge cases', () => {
+	test('downloads a release without a checksum when GitHub omits the digest', async () => {
+		const server = releaseServer({ digest: null });
+		const updater = createUpdater({ appDir: tempAppDir(), currentVersion: '0.9.0', releasesUrl: server.url });
+		const checked = await updater.check();
+		expect(checked.state).toBe(UpdateState.Available);
+		expect(checked.release?.digest).toBeUndefined();
+
+		updater.download();
+		expect((await waitForState(updater, UpdateState.Ready)).release?.version).toBe('v1.0.0');
+	});
+
+	test('ignores a digest that is not a sha256 checksum', async () => {
+		const server = releaseServer({ rawDigest: 'not-a-checksum' });
+		const updater = createUpdater({ appDir: tempAppDir(), currentVersion: '0.9.0', releasesUrl: server.url });
+		const checked = await updater.check();
+		expect(checked.state).toBe(UpdateState.Available);
+		expect(checked.release?.digest).toBeUndefined();
+
+		updater.download();
+		expect((await waitForState(updater, UpdateState.Ready)).state).toBe(UpdateState.Ready);
+	});
+
+	test('starts idle and clears a corrupt pending update', () => {
+		const appDir = tempAppDir();
+		const updateDir = join(appDir, 'storage', 'update');
+		mkdirSync(join(updateDir, 'ready', 'build'), { recursive: true });
+		writeFileSync(join(updateDir, 'ready', 'build', 'index.js'), 'x');
+		writeFileSync(join(updateDir, 'ready', 'update-tools.js'), 'x');
+		writeFileSync(join(updateDir, 'pending.json'), 'not json');
+
+		const updater = createUpdater({ appDir, currentVersion: '0.9.0', releasesUrl: 'http://unused' });
+		expect(updater.status().state).toBe(UpdateState.Idle);
+		expect(existsSync(join(updateDir, 'ready'))).toBe(false);
+		expect(existsSync(join(updateDir, 'pending.json'))).toBe(false);
+	});
+
+	test('check is a no-op once a release is ready', async () => {
+		const server = releaseServer({});
+		const updater = createUpdater({ appDir: tempAppDir(), currentVersion: '0.9.0', releasesUrl: server.url });
+		await updater.check();
+		updater.download();
+		await waitForState(updater, UpdateState.Ready);
+
+		server.stop(); // if check() tried to fetch, it would now fail
+		const status = await updater.check();
+		expect(status.state).toBe(UpdateState.Ready);
+		expect(status.release?.version).toBe('v1.0.0');
+	});
+
+	test('download can be retried after a failed download', async () => {
+		const server = releaseServer({ digest: '0'.repeat(64) });
+		const updater = createUpdater({ appDir: tempAppDir(), currentVersion: '0.9.0', releasesUrl: server.url });
+		await updater.check();
+		updater.download();
+		await waitForState(updater, UpdateState.Error);
+
+		const retry = updater.download();
+		expect(retry.state).toBe(UpdateState.Downloading);
+		await waitForState(updater, UpdateState.Error); // same wrong checksum, but it tried again
+	});
+
+	test('refuses an archive missing the files the updater needs', async () => {
+		const root = mkdtempSync(join(tmpdir(), 'xenia-missing-files-'));
+		const archivePath = join(root, 'release.tar.gz');
+		writeFileSync(join(root, 'update-tools.js'), 'x'); // no build/index.js
+		Bun.spawnSync(['tar', '-czf', archivePath, '-C', root, 'update-tools.js']);
+		const archive = new Uint8Array(readFileSync(archivePath));
+		rmSync(root, { recursive: true, force: true });
+
+		const server = releaseServer({ archive });
+		const appDir = tempAppDir();
+		const updater = createUpdater({ appDir, currentVersion: '0.9.0', releasesUrl: server.url });
+		await updater.check();
+		updater.download();
+		const failed = await waitForState(updater, UpdateState.Error);
+		expect(failed.error).toBe(UpdateError.DownloadFailed);
+		expect(existsSync(join(appDir, 'storage', 'update', 'ready'))).toBe(false);
 	});
 });

@@ -96,6 +96,26 @@ describe('createPdf', () => {
 		expect(streams[0]).toContain('(Phone number) Tj');
 		expect(streams[0]).toContain('(1 / 1) Tj');
 	});
+
+	test('can omit the page-number footer', () => {
+		const pdf = createPdf(
+			{ title: 'No footer', columns: [{ header: 'Name', weight: 1 }], rows: [['Alice']] },
+			{ footer: false }
+		);
+		const content = contentStreams(pdf).join('\n');
+		expect(content).toContain('(Alice) Tj');
+		expect(content).not.toContain('(1 / 1) Tj');
+	});
+
+	test('writes Windows-1252 characters as octal escapes', () => {
+		const pdf = createPdf({
+			title: 'Euro',
+			columns: [{ header: 'Price', weight: 1 }],
+			rows: [['€100 — dash']]
+		});
+		const content = contentStreams(pdf)[0];
+		expect(content).toContain('(\\200100 \\227 dash) Tj'); // € = 0x80, — = 0x97
+	});
 });
 
 describe('buildContactsPdf', () => {
