@@ -173,10 +173,8 @@
 				</div>
 
 				<div class="flex flex-col gap-2">
-					<div class="flex items-center justify-between">
-						<span class="text-sm font-medium">{t('field.fields')}</span>
-						<button type="button" class="btn btn-ghost btn-xs" onclick={addField}>{t('contactForm.addField')}</button>
-					</div>
+					<span class="text-sm font-medium">{t('field.fields')}</span>
+
 					{#each fields as field, i}
 						<div class="flex items-center gap-2">
 							<input
@@ -199,7 +197,7 @@
 							/>
 							<button
 								type="button"
-								class="btn btn-ghost btn-square btn-xs text-error"
+								class="btn btn-ghost btn-square btn-sm text-error"
 								aria-label={t('contactForm.removeField')}
 								title={t('contactForm.removeField')}
 								onclick={() => removeField(i)}
@@ -211,6 +209,19 @@
 							</button>
 						</div>
 					{/each}
+
+					<button
+						type="button"
+						class="flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-base-content/30 py-2 text-sm font-medium text-base-content/70 transition hover:border-primary/60 hover:bg-primary/5 hover:text-primary"
+						onclick={addField}
+					>
+						<svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+							stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+							<path d="M12 5v14M5 12h14"></path>
+						</svg>
+						{t('contactForm.addField')}
+					</button>
+
 					{#each messages('fields') as message}<p class="text-sm text-error">{t(message)}</p>{/each}
 				</div>
 			</div>
