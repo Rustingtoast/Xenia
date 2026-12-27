@@ -56,6 +56,51 @@ test('a whole group matches by its name', async ({ page }) => {
 	await expect(searchBox(page)).toHaveValue('FAM');
 });
 
+test('the search filter toggles fields from their labels and stays open', async ({ page }) => {
+	setContacts(CONTACTS);
+	await page.goto('/');
+
+	await page.locator('details.dropdown summary').click();
+	const filter = page.locator('details.dropdown');
+	const groupLabel = filter.getByText('Group', { exact: true });
+	await groupLabel.click();
+
+	await expect(page.getByRole('checkbox', { name: 'Group', exact: true })).not.toBeChecked();
+	await expect(groupLabel).toBeVisible(); // the menu stays open for toggling more fields
+	await expect.poll(() => new URL(page.url()).searchParams.get('f')).toBe('label,phone,subgroup,description');
+
+	await filter.getByText('Label', { exact: true }).click();
+	await expect(page.getByRole('checkbox', { name: 'Label', exact: true })).not.toBeChecked();
+	await expect(groupLabel).toBeVisible();
+	await expect.poll(() => new URL(page.url()).searchParams.get('f')).toBe('phone,subgroup,description');
+
+	await searchBox(page).click();
+	await expect(groupLabel).toBeHidden(); // clicking outside still closes the menu
+});
+
+test('unchecking the last selected field searches all fields again', async ({ page }) => {
+	setContacts(CONTACTS);
+	await page.goto('/?q=bern&f=label');
+	await expect(headings(page)).toHaveText(['Family', 'Work']);
+
+	await page.locator('details.dropdown summary').click();
+	const filter = page.locator('details.dropdown');
+	const labelBox = page.getByRole('checkbox', { name: 'Label', exact: true });
+	await expect(labelBox).toBeChecked();
+	for (const box of await page.getByRole('checkbox').all()) await expect(box).toBeEnabled();
+
+	await filter.getByText('Label', { exact: true }).click();
+
+	await expect.poll(() => new URL(page.url()).searchParams.get('q')).toBe('bern');
+	await expect.poll(() => new URL(page.url()).searchParams.get('f')).toBeNull();
+	await expect(headings(page)).toHaveText(['Bernese Club', 'Family', 'Work']);
+	await expect(filter.getByText('Label', { exact: true })).toBeVisible();
+	for (const box of await page.getByRole('checkbox').all()) await expect(box).not.toBeChecked();
+	// Picking a field again starts a new filter from the cleared state.
+	await filter.getByText('Group', { exact: true }).click();
+	await expect.poll(() => new URL(page.url()).searchParams.get('f')).toBe('group');
+});
+
 test('the search survives a reload; clearing it shows everything again', async ({ page }) => {
 	setContacts(CONTACTS);
 	await page.goto('/');

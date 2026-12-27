@@ -74,7 +74,8 @@
 	let selectedFields = $state<SearchField[]>([...data.searchFields]);
 	/** Whether the search filter menu is open. */
 	let filterOpen = $state(false);
-	/** The filter menu's summary button, to return focus to after closing it. */
+	/** The filter menu and its summary button (to return focus to after closing it). */
+	let filterMenu: HTMLElement;
 	let filterSummary: HTMLElement;
 	let searchInput: HTMLInputElement;
 	let searchBar: HTMLElement;
@@ -93,7 +94,7 @@
 		subgroup: 'field.subgroup',
 		description: 'field.description'
 	};
-	const filterActive = $derived(selectedFields.length < SEARCH_FIELDS.length);
+	const filterActive = $derived(selectedFields.length > 0 && selectedFields.length < SEARCH_FIELDS.length);
 
 	/** Identifies a search and its fields, to skip/ignore work that changed before it finished. */
 	function searchKey(search: string, fields: readonly SearchField[]): string {
@@ -156,8 +157,17 @@
 		const next = new Set(selectedFields);
 		if (checked) next.add(field);
 		else next.delete(field);
-		selectedFields = normalizeSearchFields([...next]);
+		// Clearing every field is the "all fields" default. Keep [] in the menu (all unchecked) so the
+		// last checkbox stays unchecked; applying the search normalizes [] to all fields.
+		selectedFields = next.size === 0 ? [] : normalizeSearchFields([...next]);
 		applySearch(searchText, selectedFields);
+	}
+
+	/** Closes the filter menu on a click/tap outside it, including non-focusable areas. */
+	function closeFilterOnOutsidePointer(event: PointerEvent) {
+		if (filterOpen && filterMenu && event.target instanceof Node && !filterMenu.contains(event.target)) {
+			filterOpen = false;
+		}
 	}
 
 	/** Back to searching every field. */
@@ -189,6 +199,8 @@
 <svelte:head>
 	<title>{t('phonebook.title')} · Xenia</title>
 </svelte:head>
+
+<svelte:window onpointerdown={closeFilterOnOutsidePointer} />
 
 <div class="mx-auto max-w-xl md:max-w-none">
 	<div class="mb-2 flex items-center justify-between gap-3">
@@ -289,13 +301,16 @@
 			{/if}
 		</label>
 
-		<!-- Focus dropdown: checkboxes pick which fields the search matches; at least one stays selected. -->
+		<!-- Focus dropdown: checkboxes pick which fields the search matches; clearing them all searches all fields. -->
 		<details
+			bind:this={filterMenu}
 			bind:open={filterOpen}
 			class="dropdown dropdown-end"
 			onfocusout={(event) => {
 				const next = event.relatedTarget as Node | null;
-				if (!next || !event.currentTarget.contains(next)) filterOpen = false;
+				// Clicking a <label> can briefly blur the menu before toggling its checkbox (Firefox doesn't
+				// focus the checkbox), so only close when focus moves to another control outside the menu.
+				if (next && next !== document.body && !event.currentTarget.contains(next)) filterOpen = false;
 			}}
 		>
 			<summary
@@ -321,7 +336,6 @@
 								type="checkbox"
 								class="checkbox checkbox-sm checkbox-primary"
 								checked={selectedFields.includes(field)}
-								disabled={selectedFields.length === 1 && selectedFields.includes(field)}
 								onchange={(event) => toggleField(field, event.currentTarget.checked)}
 							/>
 							<span>{t(SEARCH_FIELD_LABELS[field])}</span>
