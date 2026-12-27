@@ -1,4 +1,5 @@
 import { error, json } from '@sveltejs/kit';
+import QRCode from 'qrcode';
 import { message } from '#lib/i18n/index.js';
 import { verifyPassword } from '#lib/server/auth.js';
 import { getDb } from '#lib/server/db.js';
@@ -35,7 +36,9 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 
 	if (action === 'begin') {
 		const secret = generateTotpSecret();
-		return json({ secret, otpauthUri: buildTotpUri(locals.user.email, secret) });
+		const otpauthUri = buildTotpUri(locals.user.email, secret);
+		const qrCodeDataUrl = await QRCode.toDataURL(otpauthUri);
+		return json({ secret, otpauthUri, qrCodeDataUrl });
 	}
 
 	if (action === 'enable') {

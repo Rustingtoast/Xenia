@@ -144,6 +144,7 @@ export const hi: Dictionary = {
 	'security.twoFactorEnrollHint':
 		'नीचे दिए गए सीक्रेट से इस खाते को अपने प्रमाणक ऐप में जोड़ें, फिर ऐप द्वारा दिखाया गया 6 अंकों का कोड दर्ज करें।',
 	'security.twoFactorSecret': 'सीक्रेट',
+	'security.twoFactorQrAlt': 'दो-चरणीय प्रमाणीकरण QR कोड',
 	'security.twoFactorCode': 'कोड',
 	'security.twoFactorVerify': 'सत्यापित करें और चालू करें',
 	'security.twoFactorCodeIncorrect': 'वह कोड गलत है।',

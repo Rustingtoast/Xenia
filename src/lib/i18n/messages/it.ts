@@ -148,6 +148,7 @@ export const it: Dictionary = {
 	'security.twoFactorEnrollHint':
 		'Aggiungi questo account alla tua app di autenticazione con il segreto qui sotto, poi inserisci il codice a 6 cifre mostrato dall’app.',
 	'security.twoFactorSecret': 'Segreto',
+	'security.twoFactorQrAlt': "Codice QR per l'autenticazione a due fattori",
 	'security.twoFactorCode': 'Codice',
 	'security.twoFactorVerify': 'Verifica e attiva',
 	'security.twoFactorCodeIncorrect': 'Questo codice non è corretto.',

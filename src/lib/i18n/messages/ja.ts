@@ -144,6 +144,7 @@ export const ja: Dictionary = {
 	'security.twoFactorEnrollHint':
 		'下のシークレットを使ってこのアカウントを認証アプリに追加し、アプリに表示される 6 桁のコードを入力してください。',
 	'security.twoFactorSecret': 'シークレット',
+	'security.twoFactorQrAlt': '二要素認証のQRコード',
 	'security.twoFactorCode': 'コード',
 	'security.twoFactorVerify': '確認して有効にする',
 	'security.twoFactorCodeIncorrect': 'そのコードは正しくありません。',

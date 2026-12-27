@@ -144,6 +144,7 @@ export const is: Dictionary = {
 	'security.twoFactorEnrollHint':
 		'Bættu þessum aðgangi við auðkenningarforritið með leynilyklinum hér að neðan og sláðu síðan inn 6 stafa kóðann sem forritið sýnir.',
 	'security.twoFactorSecret': 'Leynilykill',
+	'security.twoFactorQrAlt': 'QR-kóði fyrir tvíþátta auðkenningu',
 	'security.twoFactorCode': 'Kóði',
 	'security.twoFactorVerify': 'Staðfesta og virkja',
 	'security.twoFactorCodeIncorrect': 'Þessi kóði er rangur.',

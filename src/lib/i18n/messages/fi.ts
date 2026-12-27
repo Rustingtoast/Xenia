@@ -144,6 +144,7 @@ export const fi: Dictionary = {
 	'security.twoFactorEnrollHint':
 		'Lisää tämä tili todennussovellukseesi alla olevalla salaisuudella ja syötä sitten sovelluksen näyttämä 6-numeroinen koodi.',
 	'security.twoFactorSecret': 'Salaisuus',
+	'security.twoFactorQrAlt': 'Kaksivaiheisen tunnistautumisen QR-koodi',
 	'security.twoFactorCode': 'Koodi',
 	'security.twoFactorVerify': 'Vahvista ja ota käyttöön',
 	'security.twoFactorCodeIncorrect': 'Koodi on väärä.',

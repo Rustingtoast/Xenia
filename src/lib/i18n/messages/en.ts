@@ -160,6 +160,7 @@ export const en = {
 	'security.twoFactorEnrollHint':
 		'Add this account to your authenticator app with the secret below, then enter the 6-digit code the app shows.',
 	'security.twoFactorSecret': 'Secret',
+	'security.twoFactorQrAlt': 'Two-factor authentication QR code',
 	'security.twoFactorCode': 'Code',
 	'security.twoFactorVerify': 'Verify and enable',
 	'security.twoFactorCodeIncorrect': 'That code is incorrect.',
