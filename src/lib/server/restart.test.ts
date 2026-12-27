@@ -23,9 +23,9 @@ describe('detectRestartMethod', () => {
 	});
 
 	test('exposes the three restart methods', () => {
-		expect(RestartMethod.Systemd).toBe('systemd');
-		expect(RestartMethod.Launchd).toBe('launchd');
-		expect(RestartMethod.Manual).toBe('manual');
+		expect(String(RestartMethod.Systemd)).toBe('systemd');
+		expect(String(RestartMethod.Launchd)).toBe('launchd');
+		expect(String(RestartMethod.Manual)).toBe('manual');
 	});
 });
 
