@@ -2,7 +2,17 @@
 	// One group: sticky heading plus its contacts, grouped into subgroups and lazy-loaded in chunks as the
 	// placeholder below scrolls into view. The placeholder reserves the height still to come, so the page
 	// doesn't jump. Rows are draggable within their subgroup to set a manual priority order.
-	import { SectionLoadState, groupKey, sectionId, type Contact, type ContactChange, type SectionChunkResponse } from '#lib/contacts.js';
+	import {
+		ALL_SEARCH_FIELDS,
+		SectionLoadState,
+		formatSearchFields,
+		groupKey,
+		sectionId,
+		type Contact,
+		type ContactChange,
+		type SearchField,
+		type SectionChunkResponse
+	} from '#lib/contacts.js';
 	import { t } from '#lib/i18n/t.js';
 	import ContactRow from './ContactRow.svelte';
 	import Highlight from './Highlight.svelte';
@@ -14,6 +24,7 @@
 		count,
 		first = false,
 		search = '',
+		searchFields = ALL_SEARCH_FIELDS,
 		groupNames = [],
 		onchanged
 	}: {
@@ -21,6 +32,7 @@
 		count: number;
 		first?: boolean;
 		search?: string;
+		searchFields?: readonly SearchField[];
 		groupNames?: string[];
 		onchanged: (change: ContactChange) => void;
 	} = $props();
@@ -64,6 +76,8 @@
 		const query = new URLSearchParams({ name });
 		if (next) query.set('after', next);
 		if (search) query.set('q', search);
+		const fields = formatSearchFields(searchFields);
+		if (search && fields) query.set('f', fields);
 		try {
 			const response = await fetch(`/contacts/group?${query}`);
 			if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -220,11 +234,13 @@
 			first && 'rounded-t-box md:rounded-none'
 		]}
 	>
-		<Highlight text={name} {search} />
+		<Highlight text={name} {search} field="group" fields={searchFields} />
 	</h2>
 	{#each subgroups as subgroup (subgroup.key)}
 		{#if subgroup.subgroup}
-			<h3 class="px-4 py-1 text-xs font-semibold tracking-wide text-base-content/50 uppercase">{subgroup.subgroup}</h3>
+			<h3 class="px-4 py-1 text-xs font-semibold tracking-wide text-base-content/50 uppercase">
+				<Highlight text={subgroup.subgroup} {search} field="subgroup" fields={searchFields} />
+			</h3>
 		{/if}
 		<ul ondragleave={leaveList}>
 			{#each subgroup.contacts as contact (contact.id)}
@@ -232,6 +248,7 @@
 					bind:this={rows[contact.id]}
 					{contact}
 					{search}
+					{searchFields}
 					{groupNames}
 					{onchanged}
 					ondeleted={remove}

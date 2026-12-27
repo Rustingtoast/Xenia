@@ -74,6 +74,30 @@ export function groupKey(groupName: string): string {
 /** Longest search text that is used; anything beyond is ignored. */
 export const SEARCH_MAX_LENGTH = 100;
 
+/** The contact fields a search can be limited to, in the order the filter menu and URL use. */
+export const SEARCH_FIELDS = ['group', 'label', 'phone', 'subgroup', 'description'] as const;
+export type SearchField = (typeof SEARCH_FIELDS)[number];
+/** All fields searched by default. */
+export const ALL_SEARCH_FIELDS: readonly SearchField[] = SEARCH_FIELDS;
+
+/**
+ * The search fields selected in the URL (a comma-separated list) or passed as an array. Duplicates are
+ * dropped, unknown values ignored and the result is in canonical order. Empty, unknown-only or all fields
+ * mean the default: every field.
+ */
+export function normalizeSearchFields(value: string | readonly string[] | null | undefined): SearchField[] {
+	const values = typeof value === 'string' ? value.split(',') : (value ?? []);
+	const wanted = new Set(values.map((field) => field.trim().toLowerCase()).filter(Boolean));
+	const picked = SEARCH_FIELDS.filter((field) => wanted.has(field));
+	return picked.length > 0 && picked.length < SEARCH_FIELDS.length ? picked : [...SEARCH_FIELDS];
+}
+
+/** The URL value for the selected fields: "" for all (the default), otherwise "group,label" etc. */
+export function formatSearchFields(fields: readonly SearchField[]): string {
+	const picked = normalizeSearchFields(fields);
+	return picked.length === SEARCH_FIELDS.length ? '' : picked.join(',');
+}
+
 /**
  * The search as applied: trimmed, whitespace collapsed, at most SEARCH_MAX_LENGTH. Normalizing twice is a
  * no-op, so what's shown is always what's applied.

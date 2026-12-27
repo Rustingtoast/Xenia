@@ -2,7 +2,7 @@
 	// All fields from ContactField, so a new field shows up here automatically.
 	import { tick } from 'svelte';
 	import { CONTACT_FIELD_LABELS, ContactField, contactFieldText } from '#lib/contact-fields.js';
-	import type { Contact } from '#lib/contacts.js';
+	import { ALL_SEARCH_FIELDS, type Contact, type SearchField } from '#lib/contacts.js';
 	import { locale, t } from '#lib/i18n/t.js';
 	import Highlight from './Highlight.svelte';
 
@@ -10,8 +10,9 @@
 	let {
 		contact,
 		search = '',
+		searchFields = ALL_SEARCH_FIELDS,
 		onedit
-	}: { contact: Contact; search?: string; onedit: () => void } = $props();
+	}: { contact: Contact; search?: string; searchFields?: readonly SearchField[]; onedit: () => void } = $props();
 
 	let dialog: HTMLDialogElement;
 	// Every row has its own dialog and most are never opened: the content is only rendered once it is.
@@ -63,14 +64,17 @@
 						<dt class="text-sm text-base-content/60">{t(CONTACT_FIELD_LABELS[field])}</dt>
 						<dd class="min-w-0 break-words" data-field={field}>
 							{#if field === ContactField.PhoneNumber}
-								<span class="text-lg font-semibold tabular-nums"><Highlight text={contact.phoneNumber} {search} phoneNumber /></span>
+								<span class="text-lg font-semibold tabular-nums"><Highlight text={contact.phoneNumber} {search} field="phone" fields={searchFields} phoneNumber /></span>
 							{:else if field === ContactField.Group}
-								<span class="badge badge-soft badge-primary"><Highlight text={contact.groupName} {search} /></span>
+								<span class="badge badge-soft badge-primary"><Highlight text={contact.groupName} {search} field="group" fields={searchFields} /></span>
 							{:else if field === ContactField.Description && !contact.description}
 								<span class="text-base-content/40 italic">{t('contact.noDescription')}</span>
-							{:else if field === ContactField.Label || field === ContactField.Description}
+							{:else if field === ContactField.Label}
 								<!-- pre-wrap keeps line breaks in descriptions. -->
-								<span class="whitespace-pre-wrap"><Highlight text={contactFieldText(contact, field, locale())} {search} /></span>
+								<span class="whitespace-pre-wrap"><Highlight text={contactFieldText(contact, field, locale())} {search} field="label" fields={searchFields} /></span>
+							{:else if field === ContactField.Description}
+								<!-- pre-wrap keeps line breaks in descriptions. -->
+								<span class="whitespace-pre-wrap"><Highlight text={contactFieldText(contact, field, locale())} {search} field="description" fields={searchFields} /></span>
 							{:else}
 								<span class="whitespace-pre-wrap">{contactFieldText(contact, field, locale())}</span>
 							{/if}

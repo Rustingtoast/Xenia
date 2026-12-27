@@ -3,7 +3,7 @@
 	// matching --contact-row-height in app.css (lazy-loading placeholders rely on it).
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
-	import type { Contact, ContactChange } from '#lib/contacts.js';
+	import { ALL_SEARCH_FIELDS, type Contact, type ContactChange, type SearchField } from '#lib/contacts.js';
 	import { pageAction } from '#lib/forms.js';
 	import { t } from '#lib/i18n/t.js';
 	import ContactDetailsDialog from './ContactDetailsDialog.svelte';
@@ -13,6 +13,7 @@
 	let {
 		contact,
 		search = '',
+		searchFields = ALL_SEARCH_FIELDS,
 		groupNames = [],
 		dragged = false,
 		dropPreview = null,
@@ -25,6 +26,7 @@
 	}: {
 		contact: Contact;
 		search?: string;
+		searchFields?: readonly SearchField[];
 		groupNames?: string[];
 		/** This row is the one being dragged (dimmed while dragging). */
 		dragged?: boolean;
@@ -127,11 +129,11 @@
 	<div class="flex min-w-0 flex-1 flex-col md:contents">
 		<span
 			class="truncate text-lg leading-7 font-semibold tabular-nums md:order-2 md:font-mono md:text-base md:font-normal"
-			data-field="phone-number"><Highlight text={contact.phoneNumber} {search} phoneNumber /></span
+			data-field="phone-number"><Highlight text={contact.phoneNumber} {search} field="phone" fields={searchFields} phoneNumber /></span
 		>
 		<span
 			class="min-w-0 truncate text-sm leading-6 text-base-content/70 md:order-1 md:text-base md:font-semibold md:text-base-content"
-			data-field="label"><Highlight text={contact.label} {search} /></span
+			data-field="label"><Highlight text={contact.label} {search} field="label" fields={searchFields} /></span
 		>
 		<!-- Also the details button for keyboard/screen-reader users. -->
 		<button
@@ -147,7 +149,7 @@
 			})}
 			title={t('contact.showDetails')}
 			onclick={() => detailsDialog.open()}
-			>{#if contact.description}<Highlight text={contact.description} {search} />{:else}{t('contact.noDescription')}{/if}</button
+			>{#if contact.description}<Highlight text={contact.description} {search} field="description" fields={searchFields} />{:else}{t('contact.noDescription')}{/if}</button
 		>
 	</div>
 
@@ -225,6 +227,6 @@
 		<form method="dialog" class="modal-backdrop"><button tabindex="-1" aria-hidden="true">{t('common.close')}</button></form>
 	</dialog>
 
-	<ContactDetailsDialog bind:this={detailsDialog} {contact} {search} onedit={editFromDetails} />
+	<ContactDetailsDialog bind:this={detailsDialog} {contact} {search} {searchFields} onedit={editFromDetails} />
 	<ContactFormDialog bind:this={editDialog} {contact} {groupNames} {onchanged} />
 </li>

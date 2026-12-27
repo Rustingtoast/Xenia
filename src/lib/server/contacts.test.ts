@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test } from 'bun:test';
 import type { Database } from 'bun:sqlite';
+import type { SearchField } from '../contacts.js';
 import {
 	ContactValidationError,
 	countContacts,
@@ -455,5 +456,57 @@ describe('search in phone numbers and descriptions', () => {
 		addContact(db, { groupName: 'Office', label: 'Floor 1', phoneNumber: '555-0200' });
 		// "floor 1" contains letters, so its "1" doesn't match every number containing a 1.
 		expect(groupCounts(db, TEST_USER_ID, 'floor 1').map((group) => group.name)).toEqual(['Office']);
+	});
+});
+
+describe('search field filters', () => {
+	beforeEach(() => {
+		addContact(db, {
+			groupName: 'Bernese Club',
+			label: 'Thun',
+			phoneNumber: '+1 555-0101',
+			description: 'family doctor'
+		});
+		addContact(db, { groupName: 'Family', label: 'Bern', phoneNumber: '555 0141', description: 'Bern' });
+	});
+	const groupsFor = (search: string, fields: readonly SearchField[]) =>
+		groupCounts(db, TEST_USER_ID, search, fields).map((group) => group.name);
+
+	test('matches only the selected fields, alone or combined', () => {
+		expect(groupsFor('bern', ['group'])).toEqual(['Bernese Club']);
+		expect(groupsFor('bern', ['label'])).toEqual(['Family']);
+		expect(groupsFor('bern', ['group', 'label'])).toEqual(['Bernese Club', 'Family']);
+		expect(groupsFor('bern', ['phone'])).toEqual([]);
+		expect(groupsFor('bern', ['description'])).toEqual(['Family']);
+		// The default (all fields) stays as before.
+		expect(groupsFor('bern', ['group', 'label', 'phone', 'subgroup', 'description'])).toEqual([
+			'Bernese Club',
+			'Family'
+		]);
+	});
+
+	test('compact phone matches still work when phone numbers are selected', () => {
+		expect(groupsFor('5550101', ['phone'])).toEqual(['Bernese Club']);
+		expect(groupsFor('5550141', ['phone'])).toEqual(['Family']);
+		expect(groupsFor('5550101', ['group', 'label'])).toEqual([]);
+		expect(groupsFor('5550101', ['group', 'phone'])).toEqual(['Bernese Club']);
+	});
+
+	test('subgroup and description only match when selected', () => {
+		addContact(db, { groupName: 'Work', subgroup: 'Sales', label: 'Anna', phoneNumber: '555-0200', description: 'floor 1' });
+		expect(groupsFor('sales', ['subgroup'])).toEqual(['Work']);
+		expect(groupsFor('sales', ['group', 'label'])).toEqual([]);
+		expect(groupsFor('floor 1', ['description'])).toEqual(['Work']);
+		expect(groupsFor('floor 1', ['label'])).toEqual([]);
+	});
+
+	test('chunks and remaining counts respect the field filter', () => {
+		const chunk = sectionChunk(db, TEST_USER_ID, 'Family', undefined, 1, 'bern', ['label']);
+		expect(chunk.contacts.map((contact) => contact.label)).toEqual(['Bern']);
+		expect(chunk.more).toBe(false);
+		expect(countInGroup(db, TEST_USER_ID, 'Family', undefined, 'bern', ['group'])).toBe(0);
+		expect(countInGroup(db, TEST_USER_ID, 'Family', undefined, 'bern', ['description'])).toBe(1);
+		expect(countInGroup(db, TEST_USER_ID, 'Family', undefined, '555', ['phone'])).toBe(1);
+		expect(countInGroup(db, TEST_USER_ID, 'Family', undefined, '555', ['label'])).toBe(0);
 	});
 });
