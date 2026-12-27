@@ -28,6 +28,7 @@
 		"@tailwindcss/vite": "4.3.5",
 		"@types/bun": "^1.4.4",
 		"daisyui": "5.7.50",
+		"qrcode": "1.5.4",
 		"svelte": "5.57.3",
 		"svelte-check": "^4.6.0",
 		"tailwindcss": "4.3.5",
