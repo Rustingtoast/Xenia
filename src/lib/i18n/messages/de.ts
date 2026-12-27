@@ -106,6 +106,12 @@ export const de: Dictionary = {
 		'Xenia verwendet nur funktionale Cookies: eines hält dich angemeldet, eines merkt sich deine Sprache und eines merkt sich, dass du diesen Hinweis gesehen hast. Sie dienen nur dazu, dass die App funktioniert und bequemer zu bedienen ist. Kein Tracking, keine Werbung.',
 	'cookies.dismiss': 'OK',
 
+	'twoFactorNotice.title': 'Zwei-Faktor-Authentifizierung ist jetzt verfügbar',
+	'twoFactorNotice.text':
+		'Zwei-Faktor-Authentifizierung ist jetzt verfügbar und wird empfohlen, um dein Konto zu schützen. Aktiviere sie unter Einstellungen → Sicherheit → Zwei-Faktor-Authentifizierung.',
+	'twoFactorNotice.openSettings': 'Zu den Einstellungen',
+	'twoFactorNotice.dismiss': 'Ausblenden',
+
 	'error.notFound': 'Diese Seite gibt es nicht.',
 	'error.generic': 'Etwas ist schiefgelaufen. Bitte versuche es erneut.',
 	'error.backHome': 'Zurück zu Xenia',

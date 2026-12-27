@@ -120,6 +120,13 @@ export const en = {
 		'Xenia only uses functional cookies: one keeps you signed in, one remembers your language and one remembers that you have seen this notice. They are purely there for the app to work and for your convenience. No tracking, no advertising.',
 	'cookies.dismiss': 'OK',
 
+	// Two-factor authentication notice (signed-in users without 2FA, until dismissed)
+	'twoFactorNotice.title': 'Two-factor authentication is now available',
+	'twoFactorNotice.text':
+		'Two-factor authentication is now available and recommended to protect your account. Turn it on in Settings → Security → Two-factor authentication.',
+	'twoFactorNotice.openSettings': 'Go to settings',
+	'twoFactorNotice.dismiss': 'Dismiss',
+
 	// Error page (routes/+error.svelte)
 	'error.notFound': "This page doesn't exist.",
 	'error.generic': 'Something went wrong. Please try again.',

@@ -1,6 +1,8 @@
 <script lang="ts">
 	// App settings: General (language, appearance, colour scheme), Security (password, two-factor
 	// authentication) and Updates (check, download, restart).
+	import { invalidate } from '$app/navigation';
+	import { tick } from 'svelte';
 	import type { MessageKey, Translatable } from '#lib/i18n/index.js';
 	import { t } from '#lib/i18n/t.js';
 	import { SettingsTab } from '#lib/settings.js';
@@ -75,7 +77,7 @@
 		twoFactorStatus = null;
 	}
 
-	export function open(tabToShow: SettingsTab = SettingsTab.General) {
+	export async function open(tabToShow: SettingsTab = SettingsTab.General, revealTwoFactor = false) {
 		tab = tabToShow;
 		passwordError = null;
 		passwordChanged = false;
@@ -83,6 +85,10 @@
 		dialog.showModal();
 		void refreshUpdates();
 		void loadTwoFactorStatus();
+		if (revealTwoFactor) {
+			await tick();
+			dialog.querySelector('#settings-two-factor')?.scrollIntoView({ block: 'start' });
+		}
 	}
 
 	/** Reads the current 2FA state (and redirects to the login page if the session expired). */
@@ -171,6 +177,7 @@
 	function finishTwoFactor() {
 		twoFactorEnabled = true;
 		resetTwoFactor();
+		void invalidate('app:two-factor'); // re-run the layout load so the 2FA notice disappears
 	}
 
 	async function confirmDisableTwoFactor() {
@@ -197,6 +204,7 @@
 			twoFactorStep = 'idle';
 			disablePassword = '';
 			twoFactorStatus = { key: 'security.twoFactorDisabled' };
+			void invalidate('app:two-factor'); // re-run the layout load so twoFactorEnabled stays in sync
 		} catch {
 			twoFactorError = { key: 'error.generic' };
 		} finally {
@@ -440,7 +448,7 @@
 					</button>
 				</form>
 
-				<div class="mt-6 border-t border-base-content/10 pt-4">
+				<div id="settings-two-factor" class="mt-6 border-t border-base-content/10 pt-4">
 					<div>
 						<h4 class="font-semibold">{t('security.twoFactorTitle')}</h4>
 						<p class="mt-1 text-sm text-base-content/60">{t('security.twoFactorHint')}</p>

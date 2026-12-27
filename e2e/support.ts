@@ -43,8 +43,10 @@ function browserCookie(name: string, value: string) {
 export const ENGLISH_COOKIE = browserCookie('locale', 'en');
 /** The cookie notice is dismissed, so it doesn't cover buttons at the bottom of the screen. */
 export const COOKIE_NOTICE_DISMISSED = browserCookie('cookie-notice', 'dismissed');
+/** The one-time 2FA notice is dismissed, so tests unrelated to it start without the banner. */
+export const TWO_FACTOR_NOTICE_DISMISSED = browserCookie('two-factor-notice', 'dismissed');
 /** What global-setup.ts puts in the shared storage state besides the session. Tests about these drop them. */
-export const PREFERENCE_COOKIES = [ENGLISH_COOKIE, COOKIE_NOTICE_DISMISSED];
+export const PREFERENCE_COOKIES = [ENGLISH_COOKIE, COOKIE_NOTICE_DISMISSED, TWO_FACTOR_NOTICE_DISMISSED];
 
 /** Top bar (64px) + sticky search bar (56px): group headings stick and jumps stop just below this. */
 export const LIST_STICKY_TOP = 120;

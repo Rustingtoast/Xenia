@@ -21,7 +21,8 @@ test('logging in checks for updates; download shows progress, and Settings offer
 	await context.clearCookies(); // drop the shared session that the config's storageState sets
 	await context.addCookies([
 		{ name: 'locale', value: 'en', url: 'http://127.0.0.1:4173/' },
-		{ name: 'cookie-notice', value: 'dismissed', url: 'http://127.0.0.1:4173/' }
+		{ name: 'cookie-notice', value: 'dismissed', url: 'http://127.0.0.1:4173/' },
+		{ name: 'two-factor-notice', value: 'dismissed', url: 'http://127.0.0.1:4173/' }
 	]);
 	const page = await context.newPage();
 	await page.goto('/login');

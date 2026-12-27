@@ -106,6 +106,12 @@ export const fi: Dictionary = {
 		'Xenia käyttää vain toiminnallisia evästeitä: yksi pitää sinut kirjautuneena, yksi muistaa kielesi ja yksi muistaa, että olet nähnyt tämän ilmoituksen. Ne ovat olemassa vain sovelluksen toimintaa ja sinun mukavuuttasi varten. Ei seurantaa, ei mainontaa.',
 	'cookies.dismiss': 'OK',
 
+	'twoFactorNotice.title': 'Kaksivaiheinen tunnistautuminen on nyt saatavilla',
+	'twoFactorNotice.text':
+		'Kaksivaiheinen tunnistautuminen on nyt saatavilla ja suositeltavaa tilisi suojaamiseksi. Ota se käyttöön kohdasta Asetukset → Tietoturva → Kaksivaiheinen tunnistautuminen.',
+	'twoFactorNotice.openSettings': 'Avaa asetukset',
+	'twoFactorNotice.dismiss': 'Piilota',
+
 	'error.notFound': 'Tätä sivua ei ole olemassa.',
 	'error.generic': 'Jokin meni vikaan. Yritä uudelleen.',
 	'error.backHome': 'Takaisin Xeniaan',
