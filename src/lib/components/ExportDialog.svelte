@@ -4,9 +4,7 @@
 	import {
 		ALL_SEARCH_FIELDS,
 		SEARCH_FIELDS,
-		SEARCH_MAX_LENGTH,
 		formatSearchFields,
-		normalizeSearch,
 		normalizeSearchFields,
 		type SearchField
 	} from '#lib/contacts.js';
@@ -15,17 +13,14 @@
 	import { t } from '#lib/i18n/t.js';
 
 	let {
-		search = '',
 		searchFields = ALL_SEARCH_FIELDS
 	}: {
-		/** The list page's current search and field filter, used when the dialog opens. */
-		search?: string;
+		/** The list page's current field filter, used when the dialog opens. */
 		searchFields?: readonly SearchField[];
 	} = $props();
 
 	let dialog: HTMLDialogElement;
 	let format = $state<ExportFormat>(ExportFormat.Excel);
-	let searchText = $state('');
 	let selectedFields = $state<SearchField[]>([...ALL_SEARCH_FIELDS]);
 	let exporting = $state(false);
 	let failed = $state(false);
@@ -40,8 +35,7 @@
 
 	export function open() {
 		failed = false;
-		// Start from the list's current search/filter; the user can still change or clear it here.
-		searchText = search;
+		// Start from the list's current field filter; the user can still change or clear it here.
 		selectedFields = [...searchFields];
 		dialog.showModal();
 	}
@@ -71,9 +65,7 @@
 			const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 			const query = new URLSearchParams({ format });
 			if (timeZone) query.set('tz', timeZone);
-			// Same filter parameters as the list page: ?q=… and ?f=… (omitted for all fields).
-			const text = normalizeSearch(searchText);
-			if (text) query.set('q', text);
+			// The field filter (?f=…), omitted for all fields.
 			const fields = formatSearchFields(selectedFields);
 			if (fields) query.set('f', fields);
 			const response = await fetch(`/contacts/export?${query}`, {
@@ -120,31 +112,13 @@
 			{/each}
 		</fieldset>
 
-		<!-- Same filter as the list page: a search text and the fields it matches; all contacts when empty. -->
+		<!-- Field filter for the export; all fields when none are narrowed. -->
 		<details class="collapse collapse-arrow mt-4 rounded-box border border-base-content/10 bg-base-200/40">
 			<summary class="collapse-title text-sm font-medium">{t('export.advancedOptions')}</summary>
 			<div class="collapse-content">
 				<fieldset class="fieldset">
 					<legend class="fieldset-legend">{t('phonebook.searchFilter')}</legend>
-					<label class="input w-full border-base-content/20 bg-base-100">
-						<svg class="h-5 w-5 opacity-60" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
-							stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-							<circle cx="11" cy="11" r="7"></circle>
-							<path d="m20 20-3.5-3.5"></path>
-						</svg>
-						<input
-							bind:value={searchText}
-							type="search"
-							placeholder={t('phonebook.search')}
-							aria-label={t('phonebook.search')}
-							maxlength={SEARCH_MAX_LENGTH}
-							autocomplete="off"
-							onkeydown={(event) => {
-								if (event.key === 'Enter') void exportFile();
-							}}
-						/>
-					</label>
-					<div class="mt-2 flex flex-col">
+					<div class="flex flex-col">
 						{#each SEARCH_FIELDS as field (field)}
 							<label class="flex cursor-pointer items-center gap-2 rounded-field px-2 py-1.5 text-sm hover:bg-base-200">
 								<input
