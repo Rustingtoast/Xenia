@@ -269,6 +269,17 @@
 		];
 	}
 
+	// Arrow keys move through the appearance choices, like a native radio group.
+	function handleAppearanceKey(event: KeyboardEvent, index: number) {
+		const count = APPEARANCES.length;
+		let next: number | null = null;
+		if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (index - 1 + count) % count;
+		else if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % count;
+		if (next === null) return;
+		event.preventDefault();
+		setThemePreference(APPEARANCES[next]);
+	}
+
 	function changeColorScheme(event: Event & { currentTarget: HTMLSelectElement }) {
 		if (isColorScheme(event.currentTarget.value)) setColorScheme(event.currentTarget.value);
 	}
@@ -335,13 +346,15 @@
 								aria-labelledby="settings-appearance-label"
 								class="flex w-full shrink-0 gap-1 rounded-box border border-base-content/10 bg-base-300/60 p-1 sm:w-auto"
 							>
-								{#each APPEARANCES as option (option)}
+								{#each APPEARANCES as option, index (option)}
 									<button
 										type="button"
 										role="radio"
 										aria-checked={appearance === option}
+										tabindex={appearance === option ? 0 : -1}
 										class={appearanceClass(appearance === option)}
 										onclick={() => setThemePreference(option)}
+										onkeydown={(event) => handleAppearanceKey(event, index)}
 									>
 										{t(APPEARANCE_KEYS[option])}
 									</button>
