@@ -74,6 +74,8 @@
 	let selectedFields = $state<SearchField[]>([...data.searchFields]);
 	/** Whether the search filter menu is open. */
 	let filterOpen = $state(false);
+	/** The filter menu's summary button, to return focus to after closing it. */
+	let filterSummary: HTMLElement;
 	let searchInput: HTMLInputElement;
 	let searchBar: HTMLElement;
 	let results: HTMLElement;
@@ -163,6 +165,7 @@
 		selectedFields = [...ALL_SEARCH_FIELDS];
 		applySearch(searchText, selectedFields);
 		filterOpen = false;
+		filterSummary?.focus(); // the menu closes under the button, so restore focus to the summary
 	}
 
 	/** After a new search, scroll the list's start just below the search bar so results begin at the first match. */
@@ -296,6 +299,7 @@
 			}}
 		>
 			<summary
+				bind:this={filterSummary}
 				class={[
 					'btn btn-square border-base-content/20 bg-base-100',
 					filterActive && 'border-primary text-primary'

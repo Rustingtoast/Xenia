@@ -238,7 +238,9 @@
 	</h2>
 	{#each subgroups as subgroup (subgroup.key)}
 		{#if subgroup.subgroup}
-			<h3 class="px-4 py-1 text-xs font-semibold tracking-wide text-base-content/50 uppercase">{subgroup.subgroup}</h3>
+			<h3 class="px-4 py-1 text-xs font-semibold tracking-wide text-base-content/50 uppercase">
+				<Highlight text={subgroup.subgroup} {search} field="subgroup" fields={searchFields} />
+			</h3>
 		{/if}
 		<ul ondragleave={leaveList}>
 			{#each subgroup.contacts as contact (contact.id)}
