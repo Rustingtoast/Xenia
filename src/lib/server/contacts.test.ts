@@ -246,6 +246,12 @@ describe('sectionChunk', () => {
 		expect(sectionChunk(db, TEST_USER_ID, 'Family').contacts.map((c) => c.id)).toEqual([kid1.id, kid2.id, parent.id]);
 	});
 
+	test('treats "Kids" and "kids" as one subgroup (NOCASE)', () => {
+		const a = addContact(db, { groupName: 'Family', subgroup: 'Kids', label: 'A' });
+		const b = addContact(db, { groupName: 'Family', subgroup: 'kids', label: 'B' });
+		expect(sectionChunk(db, TEST_USER_ID, 'Family').contacts.map((c) => c.id)).toEqual([a.id, b.id]);
+	});
+
 	test('pages through a group in list order', () => {
 		const family = Array.from({ length: 7 }, (_, i) => addContact(db, { groupName: 'Family', label: `City ${i}` }));
 
@@ -292,6 +298,13 @@ test('reorderContacts rewrites positions in the given order', () => {
 	const c = addContact(db, { groupName: 'Family', label: 'C' });
 	reorderContacts(db, TEST_USER_ID, 'Family', '', [c.id, a.id, b.id]);
 	expect(sectionChunk(db, TEST_USER_ID, 'Family').contacts.map((contact) => contact.id)).toEqual([c.id, a.id, b.id]);
+});
+
+test('reorderContacts rejects duplicate or foreign ids', () => {
+	const a = addContact(db, { groupName: 'Family', label: 'A' });
+	const other = addContact(db, { groupName: 'Other', label: 'B' });
+	expect(reorderContacts(db, TEST_USER_ID, 'Family', '', [a.id, a.id])).toBe(false); // duplicate
+	expect(reorderContacts(db, TEST_USER_ID, 'Family', '', [a.id, other.id])).toBe(false); // foreign group
 });
 
 test('list positions survive the round trip through a URL, and junk is rejected', () => {

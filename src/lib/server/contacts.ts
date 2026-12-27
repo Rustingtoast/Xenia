@@ -239,32 +239,36 @@ export function createContact(
 	db: Database,
 	userId: number,
 	input: ContactInput,
-	restore: { id?: number; createdAt?: string } = {}
+	restore: { id?: number; createdAt?: string; position?: number } = {}
 ): Contact {
 	const { values, errors } = validateContact(input);
 	if (Object.keys(errors).length > 0) throw new ContactValidationError(errors);
 
 	const now = new Date().toISOString();
-	const position = nextPosition(db, userId, values.groupName, values.subgroup);
-	const row = db
-		.query<{ id: number }, (string | number | null)[]>(
-			`INSERT INTO contacts (id, user_id, group_name, subgroup, label, phone_number, description, position, created_at, updated_at)
-			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`
-		)
-		.get(
-			restore.id ?? null,
-			userId,
-			values.groupName,
-			values.subgroup,
-			values.label,
-			values.phoneNumber,
-			values.description,
-			position,
-			restore.createdAt ?? now,
-			now
-		)!;
-	saveFields(db, row.id, values.fields);
-	return findContact(db, userId, row.id)!;
+	const position = restore.position ?? nextPosition(db, userId, values.groupName, values.subgroup);
+	// The row and its custom fields are written together, so a crash can't leave one without the other.
+	const id = db.transaction(() => {
+		const row = db
+			.query<{ id: number }, (string | number | null)[]>(
+				`INSERT INTO contacts (id, user_id, group_name, subgroup, label, phone_number, description, position, created_at, updated_at)
+				 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`
+			)
+			.get(
+				restore.id ?? null,
+				userId,
+				values.groupName,
+				values.subgroup,
+				values.label,
+				values.phoneNumber,
+				values.description,
+				position,
+				restore.createdAt ?? now,
+				now
+			)!;
+		saveFields(db, row.id, values.fields);
+		return row.id;
+	})();
+	return findContact(db, userId, id)!;
 }
 
 export function findContact(db: Database, userId: number, id: number): Contact | null {
@@ -294,15 +298,20 @@ export function updateContact(db: Database, userId: number, id: number, input: C
 		? nextPosition(db, userId, values.groupName, values.subgroup)
 		: db.query<{ position: number }, [number, number]>('SELECT position FROM contacts WHERE id = ? AND user_id = ?').get(id, userId)!.position;
 
-	const updated = db
-		.query<{ id: number }, (string | number)[]>(
-			`UPDATE contacts SET group_name = ?, subgroup = ?, label = ?, phone_number = ?, description = ?, position = ?, updated_at = ?
-			 WHERE id = ? AND user_id = ? RETURNING id`
-		)
-		.get(values.groupName, values.subgroup, values.label, values.phoneNumber, values.description, position, now, id, userId);
-	if (!updated) return null;
-	saveFields(db, updated.id, values.fields);
-	return findContact(db, userId, updated.id);
+	// The row and its custom fields are written together, so a crash can't leave one without the other.
+	const result = db.transaction((): number | null => {
+		const updated = db
+			.query<{ id: number }, (string | number)[]>(
+				`UPDATE contacts SET group_name = ?, subgroup = ?, label = ?, phone_number = ?, description = ?, position = ?, updated_at = ?
+				 WHERE id = ? AND user_id = ? RETURNING id`
+			)
+			.get(values.groupName, values.subgroup, values.label, values.phoneNumber, values.description, position, now, id, userId);
+		if (!updated) return null;
+		saveFields(db, updated.id, values.fields);
+		return updated.id;
+	})();
+	if (result === null) return null;
+	return findContact(db, userId, result);
 }
 
 /** Deletes a contact (and its custom fields). Returns it, or null if it didn't exist. */
@@ -382,9 +391,22 @@ export function countInGroup(db: Database, userId: number, groupName: string, af
 
 /**
  * Rewrites positions 1..N in the given order, for one group + subgroup of a user (the drag-and-drop
- * reorder). Only the listed contacts move; the rest keep their positions.
+ * reorder). Returns false if `orderedIds` is not a valid reordering of that subgroup (duplicate or
+ * foreign ids), leaving the database untouched. Only the listed contacts move; the rest keep their
+ * positions.
  */
-export function reorderContacts(db: Database, userId: number, groupName: string, subgroup: string, orderedIds: number[]): void {
+export function reorderContacts(db: Database, userId: number, groupName: string, subgroup: string, orderedIds: number[]): boolean {
+	if (orderedIds.length === 0) return true;
+	if (new Set(orderedIds).size !== orderedIds.length) return false;
+	// Every listed id must belong to this user's group + subgroup.
+	const placeholders = orderedIds.map(() => '?').join(',');
+	const found = db
+		.query<{ n: number }, (number | string)[]>(
+			`SELECT COUNT(*) AS n FROM contacts WHERE id IN (${placeholders}) AND user_id = ? AND group_name = ? AND subgroup = ?`
+		)
+		.get(...orderedIds, userId, groupName, subgroup)!.n;
+	if (found !== orderedIds.length) return false;
+
 	const now = new Date().toISOString();
 	const apply = db.transaction(() => {
 		orderedIds.forEach((id, index) => {
@@ -395,6 +417,7 @@ export function reorderContacts(db: Database, userId: number, groupName: string,
 		});
 	});
 	apply();
+	return true;
 }
 
 /** URL-safe string for a list position (used as the `after` query parameter). */

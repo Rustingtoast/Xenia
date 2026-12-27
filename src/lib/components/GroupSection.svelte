@@ -2,7 +2,7 @@
 	// One group: sticky heading plus its contacts, grouped into subgroups and lazy-loaded in chunks as the
 	// placeholder below scrolls into view. The placeholder reserves the height still to come, so the page
 	// doesn't jump. Rows are draggable within their subgroup to set a manual priority order.
-	import { SectionLoadState, sectionId, type Contact, type ContactChange, type SectionChunkResponse } from '#lib/contacts.js';
+	import { SectionLoadState, groupKey, sectionId, type Contact, type ContactChange, type SectionChunkResponse } from '#lib/contacts.js';
 	import { t } from '#lib/i18n/t.js';
 	import ContactRow from './ContactRow.svelte';
 	import Highlight from './Highlight.svelte';
@@ -41,13 +41,15 @@
 
 	const placeholderRows = $derived(loadState === SectionLoadState.NotStarted ? count : remaining);
 
-	// The loaded contacts grouped by their subgroup, in list order.
+	// The loaded contacts grouped by their subgroup, in list order. Grouped by a case-insensitive key so
+	// "Kids" and "kids" are one subgroup, like the NOCASE column orders them.
 	const subgroups = $derived.by(() => {
-		const list: { subgroup: string; contacts: Contact[] }[] = [];
+		const list: { key: string; subgroup: string; contacts: Contact[] }[] = [];
 		for (const contact of contacts) {
+			const key = groupKey(contact.subgroup);
 			const last = list[list.length - 1];
-			if (last && last.subgroup === contact.subgroup) last.contacts.push(contact);
-			else list.push({ subgroup: contact.subgroup, contacts: [contact] });
+			if (last && last.key === key) last.contacts.push(contact);
+			else list.push({ key, subgroup: contact.subgroup, contacts: [contact] });
 		}
 		return list;
 	});
@@ -129,13 +131,23 @@
 		const target = contacts.find((contact) => contact.id === targetId);
 		if (from === -1 || !target) return;
 		const dragged = contacts[from];
-		if (dragged.subgroup !== target.subgroup) return; // only reorder within the same subgroup
+		if (groupKey(dragged.subgroup) !== groupKey(target.subgroup)) return; // only reorder within the same subgroup
+
+		// Drop in the lower half of the target row: insert after it (so the last spot is reachable);
+		// upper half: before it.
+		const element = event.currentTarget as HTMLElement;
+		const rect = element.getBoundingClientRect();
+		const after = event.clientY > rect.top + rect.height / 2;
+
 		const reordered = [...contacts];
 		reordered.splice(from, 1);
-		const to = reordered.findIndex((contact) => contact.id === targetId);
+		const to = reordered.findIndex((contact) => contact.id === targetId) + (after ? 1 : 0);
 		reordered.splice(to, 0, dragged);
 		contacts = reordered;
-		void persistOrder(dragged.subgroup, reordered.filter((contact) => contact.subgroup === dragged.subgroup).map((contact) => contact.id));
+		void persistOrder(
+			dragged.subgroup,
+			reordered.filter((contact) => groupKey(contact.subgroup) === groupKey(dragged.subgroup)).map((contact) => contact.id)
+		);
 	}
 
 	function endDrag() {
@@ -176,7 +188,7 @@
 	>
 		<Highlight text={name} {search} />
 	</h2>
-	{#each subgroups as subgroup (subgroup.subgroup)}
+	{#each subgroups as subgroup (subgroup.key)}
 		{#if subgroup.subgroup}
 			<h3 class="px-4 py-1 text-xs font-semibold tracking-wide text-base-content/50 uppercase">{subgroup.subgroup}</h3>
 		{/if}

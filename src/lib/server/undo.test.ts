@@ -37,6 +37,25 @@ test('an undo token works only once', async () => {
 	expect(await restoreFromUndoToken(db, token, SECRET, TEST_USER_ID)).toBeNull();
 });
 
+test('a restored contact keeps its subgroup, custom fields and position', async () => {
+	const original = addContact(db, {
+		groupName: 'Family',
+		subgroup: 'Parents',
+		label: 'Mum',
+		fields: [{ name: 'Email', value: 'a@b.c' }]
+	});
+	const token = await createUndoToken(original, TEST_USER_ID, SECRET);
+	deleteContact(db, TEST_USER_ID, original.id);
+
+	const restored = await restoreFromUndoToken(db, token, SECRET, TEST_USER_ID);
+	expect(restored).toMatchObject({
+		subgroup: 'Parents',
+		label: 'Mum',
+		fields: [{ name: 'Email', value: 'a@b.c' }],
+		position: original.position
+	});
+});
+
 test('an undo token expires', async () => {
 	const contact = addContact(db);
 	const now = Date.now();

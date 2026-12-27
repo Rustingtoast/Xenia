@@ -68,7 +68,7 @@ const MIGRATIONS: { version: number; name: string; sql: string }[] = [
 		// order (by label, phone, id). contact_fields are the free-form extra fields a contact can have.
 		sql: `
 			ALTER TABLE contacts RENAME COLUMN location TO label;
-			ALTER TABLE contacts ADD COLUMN subgroup TEXT NOT NULL DEFAULT '';
+			ALTER TABLE contacts ADD COLUMN subgroup TEXT NOT NULL DEFAULT '' COLLATE NOCASE;
 			ALTER TABLE contacts ADD COLUMN position INTEGER NOT NULL DEFAULT 0;
 			UPDATE contacts SET position = (
 				SELECT rn FROM (
