@@ -42,7 +42,7 @@ export function base32Encode(bytes: Uint8Array): string {
 	return output;
 }
 
-export function base32Decode(input: string): Uint8Array | null {
+export function base32Decode(input: string): Uint8Array<ArrayBuffer> | null {
 	const cleaned = input.toUpperCase().replace(/[^A-Z2-7]/g, '');
 	let bits = 0;
 	let value = 0;
@@ -65,7 +65,7 @@ export function base32Decode(input: string): Uint8Array | null {
 // -----------------------------------------------------------------------------------------------------------
 
 /** The RFC 6238 HOTP value for a counter, as 6 digits. Exported for the RFC test vectors. */
-export async function hotp(secret: Uint8Array, counter: number): Promise<string> {
+export async function hotp(secret: Uint8Array<ArrayBuffer>, counter: number): Promise<string> {
 	const key = await crypto.subtle.importKey('raw', secret, { name: 'HMAC', hash: 'SHA-1' }, false, [
 		'sign'
 	]);
