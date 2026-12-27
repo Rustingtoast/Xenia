@@ -43,7 +43,9 @@ export const zh: Dictionary = {
 
 	'field.phoneNumber': '电话号码',
 	'field.group': '分组',
-	'field.location': '地点',
+	'field.label': '标签',
+	'field.subgroup': '子组',
+	'field.fields': '字段',
 	'field.description': '描述',
 	'field.added': '添加日期',
 
@@ -53,6 +55,7 @@ export const zh: Dictionary = {
 	'contact.detailsFor': '{phoneNumber} 的详细信息：{description}',
 	'contact.showDetails': '显示全部详细信息',
 	'contact.optionsFor': '{phoneNumber} 的选项',
+	'contact.reorder': '拖动以排序',
 	'contact.deleteTitle': '删除此联系人？',
 	'contact.deleteWarning': '此操作无法撤销。',
 	'contact.detailsTitle': '联系人详细信息',
@@ -60,7 +63,12 @@ export const zh: Dictionary = {
 	'contactForm.newTitle': '新建联系人',
 	'contactForm.editTitle': '编辑联系人',
 	'contactForm.groupPlaceholder': '例如：家人',
-	'contactForm.locationPlaceholder': '例如：苏黎世',
+	'contactForm.labelPlaceholder': '例如：妈妈',
+	'contactForm.subgroupPlaceholder': '例如：父母',
+	'contactForm.addField': '添加字段',
+	'contactForm.removeField': '删除字段',
+	'contactForm.fieldNamePlaceholder': '例如：邮箱',
+	'contactForm.fieldValuePlaceholder': '例如：a@b.c',
 	'contactForm.phonePlaceholder': '例如：+41 79 123 45 67',
 	'contactForm.descriptionPlaceholder': '可选',
 

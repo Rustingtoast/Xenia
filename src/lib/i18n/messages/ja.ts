@@ -43,7 +43,9 @@ export const ja: Dictionary = {
 
 	'field.phoneNumber': '電話番号',
 	'field.group': 'グループ',
-	'field.location': '場所',
+	'field.label': 'ラベル',
+	'field.subgroup': 'サブグループ',
+	'field.fields': '項目',
 	'field.description': '説明',
 	'field.added': '追加日',
 
@@ -53,6 +55,7 @@ export const ja: Dictionary = {
 	'contact.detailsFor': '{phoneNumber} の詳細: {description}',
 	'contact.showDetails': 'すべての詳細を表示',
 	'contact.optionsFor': '{phoneNumber} のオプション',
+	'contact.reorder': 'ドラッグして並べ替え',
 	'contact.deleteTitle': 'この連絡先を削除しますか？',
 	'contact.deleteWarning': 'この操作は元に戻せません。',
 	'contact.detailsTitle': '連絡先の詳細',
@@ -60,7 +63,12 @@ export const ja: Dictionary = {
 	'contactForm.newTitle': '新しい連絡先',
 	'contactForm.editTitle': '連絡先を編集',
 	'contactForm.groupPlaceholder': '例: 家族',
-	'contactForm.locationPlaceholder': '例: チューリッヒ',
+	'contactForm.labelPlaceholder': '例: 母',
+	'contactForm.subgroupPlaceholder': '例: 両親',
+	'contactForm.addField': '項目を追加',
+	'contactForm.removeField': '項目を削除',
+	'contactForm.fieldNamePlaceholder': '例: メール',
+	'contactForm.fieldValuePlaceholder': '例: a@b.c',
 	'contactForm.phonePlaceholder': '例: +41 79 123 45 67',
 	'contactForm.descriptionPlaceholder': '任意',
 

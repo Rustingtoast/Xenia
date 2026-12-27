@@ -3,7 +3,7 @@ import { STANDARD_CONTACTS, groupListEntries, rowSelector, setContacts } from '.
 
 test('delete a contact from its options menu after confirming, then undo it', async ({ page }) => {
 	// Two Family contacts, so deleting one keeps the Family section.
-	const [family] = setContacts([...STANDARD_CONTACTS, { groupName: 'Family', location: 'Bern', phoneNumber: '555 0160' }]);
+	const [family] = setContacts([...STANDARD_CONTACTS, { groupName: 'Family', label: 'Bern', phoneNumber: '555 0160' }]);
 	await page.goto('/');
 	const row = page.locator(rowSelector(family));
 	const dialog = page.getByRole('dialog');
@@ -51,7 +51,7 @@ test('deleting the last contact of a group removes its section and Group list en
 });
 
 test('double-tapping Undo restores once and still says "Contact restored."', async ({ page }) => {
-	const [family] = setContacts([...STANDARD_CONTACTS, { groupName: 'Family', location: 'Bern', phoneNumber: '555 0160' }]);
+	const [family] = setContacts([...STANDARD_CONTACTS, { groupName: 'Family', label: 'Bern', phoneNumber: '555 0160' }]);
 	await page.goto('/');
 	const row = page.locator(rowSelector(family));
 	await row.getByRole('button', { name: /^Options for/ }).click();
@@ -69,7 +69,7 @@ test('double-tapping Undo restores once and still says "Contact restored."', asy
 });
 
 test('an Undo that can no longer work shows a warning', async ({ page }) => {
-	const [family] = setContacts([...STANDARD_CONTACTS, { groupName: 'Family', location: 'Bern', phoneNumber: '555 0160' }]);
+	const [family] = setContacts([...STANDARD_CONTACTS, { groupName: 'Family', label: 'Bern', phoneNumber: '555 0160' }]);
 	await page.goto('/');
 	const row = page.locator(rowSelector(family));
 	await row.getByRole('button', { name: /^Options for/ }).click();

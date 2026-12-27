@@ -6,8 +6,8 @@ import { LIST_STICKY_TOP, STANDARD_CONTACTS, setContacts } from './support.ts';
 const contactsAroundWork = () =>
 	setContacts([
 		...STANDARD_CONTACTS,
-		...Array.from({ length: 30 }, (_, i) => ({ groupName: 'Club', location: `City ${i}`, phoneNumber: `555 ${1000 + i}` })),
-		...Array.from({ length: 30 }, (_, i) => ({ groupName: 'Zoo', location: `City ${i}`, phoneNumber: `555 ${2000 + i}` }))
+		...Array.from({ length: 30 }, (_, i) => ({ groupName: 'Club', label: `City ${i}`, phoneNumber: `555 ${1000 + i}` })),
+		...Array.from({ length: 30 }, (_, i) => ({ groupName: 'Zoo', label: `City ${i}`, phoneNumber: `555 ${2000 + i}` }))
 	]);
 
 const mainPosition = (page: Page) =>
@@ -17,7 +17,7 @@ const mainPosition = (page: Page) =>
 	});
 
 test('on wide screens the Group list is shown, with counts, and the hamburger hides and shows it', async ({ page }) => {
-	setContacts([...STANDARD_CONTACTS, { groupName: 'family', location: 'Bern', phoneNumber: '555 0160' }]);
+	setContacts([...STANDARD_CONTACTS, { groupName: 'family', label: 'Bern', phoneNumber: '555 0160' }]);
 	await page.goto('/');
 	const groupList = page.getByRole('complementary', { name: 'Group list' });
 

@@ -5,10 +5,10 @@ import { E2E_DATABASE_PATH } from '../playwright.config.ts';
 
 /** The standard test contacts: four groups, one contact each. */
 export const STANDARD_CONTACTS: ContactInput[] = [
-	{ groupName: 'Family', location: 'Zurich', phoneNumber: '+1 555-0101' },
-	{ groupName: 'Work', location: 'Bern', phoneNumber: '(555) 010-0113' },
-	{ groupName: 'Ärzte', location: 'Basel', phoneNumber: '555 0130' },
-	{ groupName: '112 Emergency', location: 'Zurich', phoneNumber: '112' }
+	{ groupName: 'Family', label: 'Zurich', phoneNumber: '+1 555-0101' },
+	{ groupName: 'Work', label: 'Bern', phoneNumber: '(555) 010-0113' },
+	{ groupName: 'Ärzte', label: 'Basel', phoneNumber: '555 0130' },
+	{ groupName: '112 Emergency', label: 'Zurich', phoneNumber: '112' }
 ];
 
 /** Replaces every contact in the e2e database. Returns the created contacts. */
@@ -26,7 +26,7 @@ export function rowSelector(contact: Contact): string {
 }
 
 /** A field as shown in the list row itself (not in the row's details dialog). */
-export function rowField(field: 'phone-number' | 'location'): string {
+export function rowField(field: 'phone-number' | 'label'): string {
 	return `:scope > div > [data-field="${field}"]`;
 }
 

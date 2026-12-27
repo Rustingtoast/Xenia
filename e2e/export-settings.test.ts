@@ -25,7 +25,7 @@ test('Export downloads the phone book as Excel, CSV or PDF', async ({ page }) =>
 	expect(readFileSync(path!).subarray(0, 2).toString()).toBe('PK');
 	// The sheet has the header row in order and all four test contacts (including the Ärzte number).
 	const sheet = execFileSync('unzip', ['-p', path!, 'xl/worksheets/sheet1.xml'], { encoding: 'utf8' });
-	const headers = ['Phone number', 'Group', 'Location', 'Description', 'Added'];
+	const headers = ['Group', 'Label', 'Subgroup', 'Phone number', 'Description', 'Fields', 'Added'];
 	const headerPositions = headers.map((header) => sheet.indexOf(`>${header}</t>`));
 	expect(headerPositions.every((position) => position >= 0)).toBe(true);
 	expect([...headerPositions].sort((a, b) => a - b)).toEqual(headerPositions);
@@ -46,7 +46,7 @@ test('Export downloads the phone book as Excel, CSV or PDF', async ({ page }) =>
 	const csvPath = await csvDownload.path();
 	expect(csvPath).toBeTruthy();
 	const csv = readFileSync(csvPath!, 'utf8');
-	expect(csv.startsWith('\uFEFFPhone number,Group,Location,Description,Added\r\n')).toBe(true);
+	expect(csv.startsWith('\uFEFFGroup,Label,Subgroup,Phone number,Description,Fields,Added\r\n')).toBe(true);
 	expect(csv.split('\r\n').filter(Boolean)).toHaveLength(5); // header + 4 contacts
 	for (const value of ['+1 555-0101', '(555) 010-0113', '555 0130', '112', 'Family', 'Work', 'Ärzte']) {
 		expect(csv).toContain(value);

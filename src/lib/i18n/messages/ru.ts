@@ -53,7 +53,9 @@ export const ru: Dictionary = {
 
 	'field.phoneNumber': 'Номер телефона',
 	'field.group': 'Группа',
-	'field.location': 'Место',
+	'field.label': 'Метка',
+	'field.subgroup': 'Подгруппа',
+	'field.fields': 'Поля',
 	'field.description': 'Описание',
 	'field.added': 'Добавлен',
 
@@ -63,6 +65,7 @@ export const ru: Dictionary = {
 	'contact.detailsFor': 'Подробности о {phoneNumber}: {description}',
 	'contact.showDetails': 'Показать все подробности',
 	'contact.optionsFor': 'Действия для {phoneNumber}',
+	'contact.reorder': 'Перетащите для сортировки',
 	'contact.deleteTitle': 'Удалить этот контакт?',
 	'contact.deleteWarning': 'Это действие нельзя отменить.',
 	'contact.detailsTitle': 'Сведения о контакте',
@@ -70,7 +73,12 @@ export const ru: Dictionary = {
 	'contactForm.newTitle': 'Новый контакт',
 	'contactForm.editTitle': 'Изменить контакт',
 	'contactForm.groupPlaceholder': 'например, Семья',
-	'contactForm.locationPlaceholder': 'например, Цюрих',
+	'contactForm.labelPlaceholder': 'например, Мама',
+	'contactForm.subgroupPlaceholder': 'например, Родители',
+	'contactForm.addField': 'Добавить поле',
+	'contactForm.removeField': 'Удалить поле',
+	'contactForm.fieldNamePlaceholder': 'например, Email',
+	'contactForm.fieldValuePlaceholder': 'например, a@b.c',
 	'contactForm.phonePlaceholder': 'например, +41 79 123 45 67',
 	'contactForm.descriptionPlaceholder': 'Необязательно',
 

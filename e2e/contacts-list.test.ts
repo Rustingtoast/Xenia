@@ -36,8 +36,8 @@ test('tapping a group in the Group list jumps to it', async ({ page }) => {
 	// Enough contacts before and after "Work" that the page has to scroll for it.
 	const contacts = setContacts([
 		...STANDARD_CONTACTS,
-		...Array.from({ length: 40 }, (_, i) => ({ groupName: `Club ${i}`, location: 'Bern', phoneNumber: `555 ${1000 + i}` })),
-		...Array.from({ length: 40 }, (_, i) => ({ groupName: `Zoo ${i}`, location: 'Bern', phoneNumber: `555 ${2000 + i}` }))
+		...Array.from({ length: 40 }, (_, i) => ({ groupName: `Club ${i}`, label: 'Bern', phoneNumber: `555 ${1000 + i}` })),
+		...Array.from({ length: 40 }, (_, i) => ({ groupName: `Zoo ${i}`, label: 'Bern', phoneNumber: `555 ${2000 + i}` }))
 	]);
 	await page.goto('/');
 	expect(await sectionTop(page, sectionId('Work'))).toBeGreaterThan(1000);
@@ -61,7 +61,7 @@ for (const [screen, viewport] of [
 			...STANDARD_CONTACTS,
 			...Array.from({ length: count }, (_, i) => ({
 				groupName: 'Family',
-				location: `City ${String(i).padStart(3, '0')}`,
+				label: `City ${String(i).padStart(3, '0')}`,
 				phoneNumber: `555 ${1000 + i}`
 			}))
 		]);
@@ -90,7 +90,7 @@ for (const [screen, viewport] of [
 	test(`the search bar stays visible above the list while scrolling, on ${screen}`, async ({ page }) => {
 		setContacts([
 			...STANDARD_CONTACTS,
-			...Array.from({ length: 60 }, (_, i) => ({ groupName: 'Club', location: `City ${i}`, phoneNumber: `555 ${1000 + i}` }))
+			...Array.from({ length: 60 }, (_, i) => ({ groupName: 'Club', label: `City ${i}`, phoneNumber: `555 ${1000 + i}` }))
 		]);
 		await page.setViewportSize(viewport);
 		await page.goto('/');
@@ -108,7 +108,7 @@ for (const [screen, viewport] of [
 
 test('long phone numbers are never cut off on wide screens', async ({ page }) => {
 	const [contact] = setContacts([
-		{ groupName: 'Friends', location: 'Lausanne', phoneNumber: '+1 (555) 010-0108', description: 'A rather long description that fills its column' }
+		{ groupName: 'Friends', label: 'Lausanne', phoneNumber: '+1 (555) 010-0108', description: 'A rather long description that fills its column' }
 	]);
 	await page.goto('/');
 	const number = page.locator(rowSelector(contact)).locator(rowField('phone-number'));
@@ -116,7 +116,7 @@ test('long phone numbers are never cut off on wide screens', async ({ page }) =>
 });
 
 test('the phone layout is a centered, phone-wide column with the number first and largest', async ({ page }) => {
-	const [contact] = setContacts([{ groupName: 'Doctors', location: 'Bern', phoneNumber: '(555) 010-0116', description: 'Dentist' }]);
+	const [contact] = setContacts([{ groupName: 'Doctors', label: 'Bern', phoneNumber: '(555) 010-0116', description: 'Dentist' }]);
 
 	await page.setViewportSize({ width: 767, height: 800 });
 	await page.goto('/');
@@ -126,8 +126,8 @@ test('the phone layout is a centered, phone-wide column with the number first an
 
 	const row = page.locator(rowSelector(contact));
 	const fontSize = (selector: string) => row.locator(selector).first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
-	expect(await fontSize(rowField('phone-number'))).toBeGreaterThan(await fontSize(rowField('location'))); // number > location
-	expect(await fontSize(rowField('location'))).toBeGreaterThan(await fontSize(':scope > div > button')); // location > description
+	expect(await fontSize(rowField('phone-number'))).toBeGreaterThan(await fontSize(rowField('label'))); // number > label
+	expect(await fontSize(rowField('label'))).toBeGreaterThan(await fontSize(':scope > div > button')); // label > description
 	await expect(row.locator(':scope > div .badge')).toBeHidden(); // the group is in the section heading, not repeated per entry
 
 	await page.setViewportSize({ width: 1400, height: 900 });
