@@ -32,14 +32,14 @@ describe('detectRestartMethod', () => {
 describe('canRestart', () => {
 	test('requires the helper and settings for a manually started server', () => {
 		const dir = tempAppDir();
-		expect(canRestart(dir)).toBe(false);
+		expect(canRestart(dir, {})).toBe(false);
 
 		mkdirSync(join(dir, 'scripts'), { recursive: true });
 		mkdirSync(join(dir, 'storage'), { recursive: true });
 		writeFileSync(join(dir, 'scripts', 'restart.sh'), '#!/bin/sh\nexit 0\n');
 		writeFileSync(join(dir, 'storage', 'server.env'), 'PORT=3000\n');
 
-		expect(canRestart(dir)).toBe(true);
+		expect(canRestart(dir, {})).toBe(true);
 	});
 });
 
@@ -48,7 +48,7 @@ describe('triggerRestart', () => {
 		const dir = tempAppDir();
 		let caught: Error | null = null;
 		try {
-			await triggerRestart(dir);
+			await triggerRestart(dir, {});
 		} catch (error) {
 			caught = error as Error;
 		}

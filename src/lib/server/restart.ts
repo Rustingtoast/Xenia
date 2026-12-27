@@ -52,9 +52,9 @@ export function detectRestartMethod(
 }
 
 /** Whether an update can be applied here: manual restarts need the installed server's start script/settings. */
-export function canRestart(appDir: string): boolean {
+export function canRestart(appDir: string, env: Record<string, string | undefined> = process.env): boolean {
 	const dir = resolve(appDir);
-	const method = detectRestartMethod(dir);
+	const method = detectRestartMethod(dir, env);
 	if (method !== RestartMethod.Manual) return true;
 	return existsSync(join(dir, 'scripts', 'restart.sh')) && existsSync(join(dir, 'storage', 'server.env'));
 }
@@ -63,9 +63,9 @@ export function canRestart(appDir: string): boolean {
  * Restarts Xenia so scripts/start.sh swaps in the downloaded build. Called after the HTTP response has
  * been sent (the old process may be stopped right away).
  */
-export async function triggerRestart(appDir: string): Promise<void> {
+export async function triggerRestart(appDir: string, env: Record<string, string | undefined> = process.env): Promise<void> {
 	const dir = resolve(appDir);
-	const method = detectRestartMethod(dir);
+	const method = detectRestartMethod(dir, env);
 	if (method === RestartMethod.Systemd) {
 		const child = Bun.spawn(['systemctl', '--user', 'restart', '--no-block', SYSTEMD_SERVICE], {
 			stdio: ['ignore', 'ignore', 'ignore']
