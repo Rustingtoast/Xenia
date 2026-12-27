@@ -18,8 +18,8 @@ import type { Actions, PageServerLoad } from './$types';
 
 // The list page loads only the groups and their counts; each group's contacts are fetched lazily in chunks
 // by its section (see routes/contacts/group/+server.ts). Everything is scoped to the signed-in user.
-// ?q=… searches group, location, phone number and description; only matching groups are returned, counting
-// the matches.
+// ?q=… searches group, label, subgroup, phone number and description; only matching groups are returned,
+// counting the matches.
 export const load: PageServerLoad = ({ url, locals }) => {
 	if (!locals.user) redirect(307, '/login');
 	const db = getDb();
@@ -32,9 +32,25 @@ export const load: PageServerLoad = ({ url, locals }) => {
 		/** Contacts in the whole phone book. */
 		total: countContacts(db, userId),
 		/** Contacts shown: all, or those matching the search. */
-		matches: groups.reduce((sum, group) => sum + group.count, 0)
+		matches: groups.reduce((sum, group) => sum + group.count, 0),
+		/** Every group name (unfiltered), for the group suggestions in the contact form. */
+		groupNames: groupCounts(db, userId).map((group) => group.name)
 	};
 };
+
+/** Reads a create/edit form into a ContactInput (custom fields arrive as repeated fieldName/fieldValue). */
+function readContactInput(data: FormData): ContactInput {
+	const names = data.getAll('fieldName').map((value) => String(value));
+	const values = data.getAll('fieldValue').map((value) => String(value));
+	return {
+		groupName: String(data.get('groupName') ?? ''),
+		subgroup: String(data.get('subgroup') ?? ''),
+		label: String(data.get('label') ?? ''),
+		phoneNumber: String(data.get('phoneNumber') ?? ''),
+		description: String(data.get('description') ?? ''),
+		fields: names.map((name, index) => ({ name, value: values[index] ?? '' }))
+	};
+}
 
 export const actions: Actions = {
 	delete: async ({ request, locals }) => {
@@ -63,13 +79,7 @@ export const actions: Actions = {
 	// The "New contact" dialog. Creates a contact and tells the page where it landed.
 	create: async ({ request, locals }) => {
 		if (!locals.user) redirect(303, '/login');
-		const data = await request.formData();
-		const input: ContactInput = {
-			groupName: String(data.get('groupName') ?? ''),
-			location: String(data.get('location') ?? ''),
-			phoneNumber: String(data.get('phoneNumber') ?? ''),
-			description: String(data.get('description') ?? '')
-		};
+		const input = readContactInput(await request.formData());
 		const { values, errors } = validateContact(input);
 		if (Object.keys(errors).length > 0) return fail(400, { errors });
 
@@ -87,12 +97,7 @@ export const actions: Actions = {
 		const id = Number(data.get('id'));
 		if (!Number.isInteger(id)) return fail(404, { outcome: ActionOutcome.NotFound as const });
 
-		const input: ContactInput = {
-			groupName: String(data.get('groupName') ?? ''),
-			location: String(data.get('location') ?? ''),
-			phoneNumber: String(data.get('phoneNumber') ?? ''),
-			description: String(data.get('description') ?? '')
-		};
+		const input = readContactInput(data);
 		const { values, errors } = validateContact(input);
 		if (Object.keys(errors).length > 0) return fail(400, { errors });
 

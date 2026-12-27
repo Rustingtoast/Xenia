@@ -1,6 +1,6 @@
 <script lang="ts">
-	// One phonebook row with its ⋮ menu and dialogs. Every line truncates to a fixed height, matching
-	// --contact-row-height in app.css (lazy-loading placeholders rely on it).
+	// One phonebook row with its ⋮ menu, dialogs and drag handle. Every line truncates to a fixed height,
+	// matching --contact-row-height in app.css (lazy-loading placeholders rely on it).
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
 	import type { Contact, ContactChange } from '#lib/contacts.js';
@@ -13,13 +13,23 @@
 	let {
 		contact,
 		search = '',
+		groupNames = [],
 		ondeleted,
-		onchanged
+		onchanged,
+		ondragstart,
+		ondragover,
+		ondrop,
+		ondragend
 	}: {
 		contact: Contact;
 		search?: string;
+		groupNames?: string[];
 		ondeleted: (id: number) => void;
 		onchanged: (change: ContactChange) => void;
+		ondragstart: (event: DragEvent) => void;
+		ondragover: (event: DragEvent) => void;
+		ondrop: (event: DragEvent) => void;
+		ondragend: () => void;
 	} = $props();
 
 	let dropdown: HTMLDivElement;
@@ -30,9 +40,9 @@
 	let editDialog: ContactFormDialog;
 
 	// A click anywhere on the entry opens the details, unless it was on something with its own job:
-	// the ⋮ menu, a button, or inside one of the row's dialogs.
+	// the ⋮ menu, a button, the drag handle, or inside one of the row's dialogs.
 	function openDetailsFromRow(event: MouseEvent) {
-		if ((event.target as Element).closest('a, button, [role="button"], .dropdown, dialog')) return;
+		if ((event.target as Element).closest('a, button, [role="button"], [draggable="true"], .dropdown, dialog')) return;
 		detailsDialog.open();
 	}
 
@@ -72,27 +82,42 @@
 <li
 	id="contact_{contact.id}"
 	bind:this={el}
-	class="flex cursor-pointer items-center gap-2 border-t border-base-content/5 px-4 py-3 transition-colors hover:bg-base-200/50 md:grid md:grid-cols-[1fr_1fr_minmax(11rem,1fr)_1.5fr_2rem] md:gap-4"
+	class="flex cursor-pointer items-center gap-2 border-t border-base-content/5 px-2 py-3 transition-colors hover:bg-base-200/50 md:grid md:grid-cols-[2rem_1.5fr_minmax(11rem,1fr)_1.5fr_2rem] md:gap-4 md:px-4"
 	onclick={openDetailsFromRow}
+	ondragover={ondragover}
+	ondrop={ondrop}
 >
-	<!-- md+ turns these into the Group | Location | Phone | Description columns. -->
+	<!-- Drag handle: reorders rows within their subgroup. -->
+	<span
+		draggable="true"
+		class="cursor-grab touch-none text-base-content/30 select-none hover:text-base-content/60"
+		title={t('contact.reorder')}
+		aria-label={t('contact.reorder')}
+		ondragstart={ondragstart}
+		ondragend={ondragend}
+	>
+		<svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+			<circle cx="9" cy="5" r="1.5"></circle><circle cx="15" cy="5" r="1.5"></circle>
+			<circle cx="9" cy="12" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle>
+			<circle cx="9" cy="19" r="1.5"></circle><circle cx="15" cy="19" r="1.5"></circle>
+		</svg>
+	</span>
+
+	<!-- md+ turns these into the Label | Phone | Description columns. -->
 	<div class="flex min-w-0 flex-1 flex-col md:contents">
 		<span
-			class="truncate text-lg leading-7 font-semibold tabular-nums md:order-3 md:font-mono md:text-base md:font-normal"
+			class="truncate text-lg leading-7 font-semibold tabular-nums md:order-2 md:font-mono md:text-base md:font-normal"
 			data-field="phone-number"><Highlight text={contact.phoneNumber} {search} phoneNumber /></span
 		>
-		<span class="hidden min-w-0 md:order-1 md:block"
-			><span class="badge max-w-full badge-soft badge-md badge-primary"><span class="truncate"><Highlight text={contact.groupName} {search} /></span></span></span
-		>
 		<span
-			class="min-w-0 truncate text-sm leading-6 text-base-content/70 md:order-2 md:text-base md:text-base-content"
-			data-field="location"><Highlight text={contact.location} {search} /></span
+			class="min-w-0 truncate text-sm leading-6 text-base-content/70 md:order-1 md:text-base md:font-semibold md:text-base-content"
+			data-field="label"><Highlight text={contact.label} {search} /></span
 		>
 		<!-- Also the details button for keyboard/screen-reader users. -->
 		<button
 			type="button"
 			class={[
-				'block w-full min-w-0 cursor-pointer truncate text-left text-xs leading-5 md:order-4 md:text-sm',
+				'block w-full min-w-0 cursor-pointer truncate text-left text-xs leading-5 md:order-3 md:text-sm',
 				contact.description ? 'text-base-content/55' : 'text-base-content/35 italic'
 			]}
 			aria-haspopup="dialog"
@@ -107,7 +132,7 @@
 	</div>
 
 	<!-- Focus dropdown: a div (not <button>) because Safari doesn't focus buttons on click. -->
-	<div class="dropdown dropdown-end focus-within:z-40 md:order-5" bind:this={dropdown}>
+	<div class="dropdown dropdown-end focus-within:z-40 md:order-4" bind:this={dropdown}>
 		<div
 			tabindex="0"
 			role="button"
@@ -152,7 +177,7 @@
 			<h3 id="contact_{contact.id}_delete_title" class="text-lg font-bold">{t('contact.deleteTitle')}</h3>
 			<p class="py-4">
 				<span class="font-medium">{contact.phoneNumber}</span>
-				<span class="text-base-content/60">· {contact.groupName} · {contact.location}</span>
+				<span class="text-base-content/60">· {contact.groupName} · {contact.label}</span>
 				<br />
 				<span class="text-sm text-base-content/60">{t('contact.deleteWarning')}</span>
 			</p>
@@ -181,5 +206,5 @@
 	</dialog>
 
 	<ContactDetailsDialog bind:this={detailsDialog} {contact} {search} onedit={editFromDetails} />
-	<ContactFormDialog bind:this={editDialog} {contact} {onchanged} />
+	<ContactFormDialog bind:this={editDialog} {contact} {groupNames} {onchanged} />
 </li>
