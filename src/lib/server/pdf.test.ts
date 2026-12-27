@@ -132,10 +132,10 @@ describe('buildContactsPdf', () => {
 		updatedAt: '2026-12-22T23:30:00.000Z'
 	};
 
-	test('uses all contact fields, localized headers and the browser timezone', () => {
+	test('uses all contact fields and localized headers', () => {
 		const pdf = buildContactsPdf([contact], Locale.English, { now, timeZone: 'Pacific/Kiritimati' });
 		const content = contentStreams(pdf).join('\n');
-		for (const header of ['Group', 'Label', 'Subgroup', 'Phone number', 'Description', 'Fields', 'Added']) {
+		for (const header of ['Group', 'Label', 'Subgroup', 'Phone number', 'Description', 'Fields']) {
 			expect(content).toContain(`(${header}) Tj`);
 		}
 		expect(content).toContain('(+41 79 123 45 67) Tj');
@@ -143,7 +143,6 @@ describe('buildContactsPdf', () => {
 		expect(content).toContain('(Zurich) Tj');
 		expect(content).toContain('(Mum) Tj');
 		expect(content).toContain('(Call evenings) Tj');
-		expect(content).toContain('(December 23, 2026) Tj');
 		expect(content).toContain('(Xenia \\227 Phonebook) Tj');
 	});
 

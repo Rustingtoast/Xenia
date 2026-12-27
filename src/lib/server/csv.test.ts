@@ -38,9 +38,9 @@ describe('buildContactsCsv', () => {
 		const bytes = buildContactsCsv(contacts, Locale.English, { now, timeZone: 'UTC' });
 		expect([...bytes.subarray(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
 		const csv = decoder.decode(bytes);
-		expect(csv.startsWith('\uFEFFGroup,Label,Subgroup,Phone number,Description,Fields,Added\r\n')).toBe(true);
-		expect(csv).toContain('Family,Zurich,,+41 79 123 45 67,"Mum, ""call""\nEvenings",,"December 22, 2026"\r\n');
-		expect(csv).toContain('Ärzte,Bern,,555 0130,,,"December 22, 2026"\r\n');
+		expect(csv.startsWith('\uFEFFGroup,Label,Subgroup,Phone number,Description,Fields\r\n')).toBe(true);
+		expect(csv).toContain('Family,Zurich,,+41 79 123 45 67,"Mum, ""call""\nEvenings",\r\n');
+		expect(csv).toContain('Ärzte,Bern,,555 0130,,\r\n');
 		expect(csv.endsWith('\r\n')).toBe(true);
 		expect(csv.split('\r\n').filter(Boolean)).toHaveLength(3); // header + 2 contacts
 	});
@@ -62,15 +62,14 @@ describe('buildContactsCsv', () => {
 		expect(csv).toContain('" padded ","Bern, CH",,+41 79 123 45 67,plain,');
 	});
 
-	test('translates headers and formats dates in the browser timezone', () => {
+	test('translates headers in the page language', () => {
 		const csv = decoder.decode(buildContactsCsv(contacts, Locale.German, { now, timeZone: 'Pacific/Kiritimati' }));
-		expect(csv.startsWith('\uFEFFGruppe,Label,Untergruppe,Telefonnummer,Beschreibung,Felder,Hinzugefügt\r\n')).toBe(true);
-		expect(csv).toContain(',23. Dezember 2026\r\n'); // no comma in the German date, so no quotes needed
+		expect(csv.startsWith('\uFEFFGruppe,Label,Untergruppe,Telefonnummer,Beschreibung,Felder\r\n')).toBe(true);
 	});
 
 	test('exports only the header row when there are no contacts', () => {
 		const csv = decoder.decode(buildContactsCsv([], Locale.English, { now, timeZone: 'UTC' }));
-		expect(csv).toBe('\uFEFFGroup,Label,Subgroup,Phone number,Description,Fields,Added\r\n');
+		expect(csv).toBe('\uFEFFGroup,Label,Subgroup,Phone number,Description,Fields\r\n');
 	});
 
 	test('exports custom fields joined by line breaks, quoting the cell', () => {

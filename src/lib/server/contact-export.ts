@@ -1,6 +1,7 @@
 // Export a user's phone book as Excel (.xlsx) or CSV. Columns come from ContactField, so a new
 // contact field automatically appears in exports (header translated, value formatted like the
-// details dialog).
+// details dialog). "Added" (the date a contact was added) is shown in the details dialog but left out
+// of exports: it's bookkeeping, not phone-book data.
 import { CONTACT_FIELD_LABELS, ContactField, contactFieldText } from '../contact-fields.js';
 import type { Contact } from '../contacts.js';
 import { ExportFormat } from '../export.js';
@@ -8,6 +9,9 @@ import { translate, type Locale } from '../i18n/index.js';
 import { MESSAGES } from './messages.js';
 import { createPdf } from './pdf.js';
 import { createXlsx, type XlsxColumn } from './xlsx.js';
+
+/** The contact fields exported as columns, in order (everything except the "Added" date). */
+const EXPORT_FIELDS = Object.values(ContactField).filter((field) => field !== ContactField.Added);
 
 const COLUMN_WIDTHS: Record<ContactField, number> = {
 	[ContactField.Group]: 20,
@@ -65,9 +69,9 @@ export function contactsExportFilename(format: ExportFormat, options: ContactExp
 	return `xenia-phonebook-${dateStamp(now, options.timeZone)}.${format}`;
 }
 
-/** The shared table behind Excel and CSV: one column per ContactField, header row plus one row per contact. */
+/** The shared table behind Excel and CSV: one column per exported field, header row plus one row per contact. */
 function buildContactTable(contacts: Contact[], locale: Locale, options: ContactExportOptions) {
-	const fields = Object.values(ContactField);
+	const fields = EXPORT_FIELDS;
 	const headers = fields.map((field) => translate(MESSAGES[locale], locale, CONTACT_FIELD_LABELS[field]));
 	const rows = contacts.map((contact) =>
 		fields.map((field) => contactFieldText(contact, field, locale, options.timeZone))

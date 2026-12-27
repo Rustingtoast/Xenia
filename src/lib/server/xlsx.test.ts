@@ -138,26 +138,12 @@ describe('buildContactsWorkbook', () => {
 			expect(sheet).toContain('Phone number');
 			expect(sheet).toContain('Description');
 			expect(sheet).toContain('Fields');
-			expect(sheet).toContain('Added');
 			expect(sheet).toContain('+41 79 123 45 67');
 			expect(sheet).toContain('Family');
 			expect(sheet).toContain('Zurich');
 			expect(sheet).toContain('Mum\nCall evenings');
-			expect(sheet).toContain('December 22, 2026');
 			expect(sheet).toContain('<row r="2">');
 			expect(sheet).not.toContain('<row r="3">');
-		} finally {
-			rmSync(dirname(file), { recursive: true, force: true });
-		}
-	});
-
-	test('formats the Added date in the browser timezone', () => {
-		const file = workbookFile(
-			buildContactsWorkbook([contact], Locale.English, { now, timeZone: 'Pacific/Kiritimati' })
-		);
-		try {
-			const sheet = unzip(file, 'xl/worksheets/sheet1.xml');
-			expect(sheet).toContain('December 23, 2026'); // UTC+14: 23:30 UTC is already the next day
 		} finally {
 			rmSync(dirname(file), { recursive: true, force: true });
 		}
