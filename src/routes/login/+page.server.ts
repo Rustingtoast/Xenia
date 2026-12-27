@@ -36,7 +36,11 @@ export const actions: Actions = {
 
 		const key = `login:${getClientAddress()}`;
 		if (isRateLimited(key, LOGIN_ATTEMPT_LIMIT, LOGIN_WINDOW_MS)) {
-			return fail(429, { error: message('login.tooManyAttempts') } as LoginForm);
+			return fail(429, {
+				error: message('login.tooManyAttempts'),
+				pending: pending || undefined,
+				email: email || undefined
+			} as LoginForm);
 		}
 
 		const db = getDb();
