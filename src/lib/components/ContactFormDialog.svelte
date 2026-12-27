@@ -4,7 +4,7 @@
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
 	import { tick } from 'svelte';
-	import type { Contact, ContactChange } from '#lib/contacts.js';
+	import type { Contact, ContactChange, CustomField } from '#lib/contacts.js';
 	import { pageAction } from '#lib/forms.js';
 	import type { Translatable } from '#lib/i18n/index.js';
 	import { t } from '#lib/i18n/t.js';
@@ -12,17 +12,20 @@
 
 	let {
 		contact = null,
+		groupNames = [],
 		onchanged
-	}: { contact?: Contact | null; onchanged: (change: ContactChange) => void } = $props();
+	}: { contact?: Contact | null; groupNames?: string[]; onchanged: (change: ContactChange) => void } = $props();
 
 	let dialog: HTMLDialogElement;
 	let opened = $state(false);
 	let saving = $state(false);
 
 	let groupName = $state('');
-	let location = $state('');
+	let subgroup = $state('');
+	let label = $state('');
 	let phoneNumber = $state('');
 	let description = $state('');
+	let fields = $state<CustomField[]>([]);
 	let errors = $state<ValidationErrors>({});
 
 	// Every field id is unique per dialog, so the create dialog and each row's edit dialog never collide.
@@ -30,13 +33,23 @@
 
 	export async function open() {
 		groupName = contact?.groupName ?? '';
-		location = contact?.location ?? '';
+		subgroup = contact?.subgroup ?? '';
+		label = contact?.label ?? '';
 		phoneNumber = contact?.phoneNumber ?? '';
 		description = contact?.description ?? '';
+		fields = contact ? contact.fields.map((field) => ({ ...field })) : [];
 		errors = {};
 		opened = true;
 		await tick(); // the form must be there first: showModal() focuses the first input
 		dialog.showModal();
+	}
+
+	function addField() {
+		fields = [...fields, { name: '', value: '' }];
+	}
+
+	function removeField(index: number) {
+		fields = fields.filter((_, i) => i !== index);
 	}
 
 	function messages(field: keyof ContactInput): Translatable[] {
@@ -86,27 +99,48 @@
 						name="groupName"
 						type="text"
 						class="input w-full"
+						list={`${idPrefix}-groups`}
 						bind:value={groupName}
 						maxlength="100"
 						placeholder={t('contactForm.groupPlaceholder')}
 						aria-invalid={messages('groupName').length > 0}
 					/>
+					<datalist id={`${idPrefix}-groups`}>
+						{#each groupNames as suggestion (suggestion)}
+							<option value={suggestion}></option>
+						{/each}
+					</datalist>
 					{#each messages('groupName') as message}<p class="text-sm text-error">{t(message)}</p>{/each}
 				</div>
 
 				<div class="flex flex-col gap-1">
-					<label for={`${idPrefix}-location`} class="text-sm font-medium">{t('field.location')}</label>
+					<label for={`${idPrefix}-subgroup`} class="text-sm font-medium">{t('field.subgroup')}</label>
 					<input
-						id={`${idPrefix}-location`}
-						name="location"
+						id={`${idPrefix}-subgroup`}
+						name="subgroup"
 						type="text"
 						class="input w-full"
-						bind:value={location}
+						bind:value={subgroup}
 						maxlength="100"
-						placeholder={t('contactForm.locationPlaceholder')}
-						aria-invalid={messages('location').length > 0}
+						placeholder={t('contactForm.subgroupPlaceholder')}
+						aria-invalid={messages('subgroup').length > 0}
 					/>
-					{#each messages('location') as message}<p class="text-sm text-error">{t(message)}</p>{/each}
+					{#each messages('subgroup') as message}<p class="text-sm text-error">{t(message)}</p>{/each}
+				</div>
+
+				<div class="flex flex-col gap-1">
+					<label for={`${idPrefix}-label`} class="text-sm font-medium">{t('field.label')}</label>
+					<input
+						id={`${idPrefix}-label`}
+						name="label"
+						type="text"
+						class="input w-full"
+						bind:value={label}
+						maxlength="100"
+						placeholder={t('contactForm.labelPlaceholder')}
+						aria-invalid={messages('label').length > 0}
+					/>
+					{#each messages('label') as message}<p class="text-sm text-error">{t(message)}</p>{/each}
 				</div>
 
 				<div class="flex flex-col gap-1">
@@ -136,6 +170,48 @@
 						aria-invalid={messages('description').length > 0}
 					></textarea>
 					{#each messages('description') as message}<p class="text-sm text-error">{t(message)}</p>{/each}
+				</div>
+
+				<div class="flex flex-col gap-2">
+					<div class="flex items-center justify-between">
+						<span class="text-sm font-medium">{t('field.fields')}</span>
+						<button type="button" class="btn btn-ghost btn-xs" onclick={addField}>{t('contactForm.addField')}</button>
+					</div>
+					{#each fields as field, i}
+						<div class="flex items-center gap-2">
+							<input
+								type="text"
+								name="fieldName"
+								class="input w-2/5"
+								bind:value={field.name}
+								maxlength="100"
+								placeholder={t('contactForm.fieldNamePlaceholder')}
+								aria-label={t('contactForm.fieldNamePlaceholder')}
+							/>
+							<input
+								type="text"
+								name="fieldValue"
+								class="input min-w-0 flex-1"
+								bind:value={field.value}
+								maxlength="500"
+								placeholder={t('contactForm.fieldValuePlaceholder')}
+								aria-label={t('contactForm.fieldValuePlaceholder')}
+							/>
+							<button
+								type="button"
+								class="btn btn-ghost btn-square btn-xs text-error"
+								aria-label={t('contactForm.removeField')}
+								title={t('contactForm.removeField')}
+								onclick={() => removeField(i)}
+							>
+								<svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+									stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+									<path d="M6 6l12 12M18 6L6 18"></path>
+								</svg>
+							</button>
+						</div>
+					{/each}
+					{#each messages('fields') as message}<p class="text-sm text-error">{t(message)}</p>{/each}
 				</div>
 			</div>
 

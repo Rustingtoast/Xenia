@@ -17,6 +17,15 @@
 	// Every row has its own dialog and most are never opened: the content is only rendered once it is.
 	let opened = $state(false);
 
+	// Hidden when empty: a subgroup or custom fields row with nothing in it would only add noise.
+	const visibleFields = $derived(
+		Object.values(ContactField).filter((field) => {
+			if (field === ContactField.Subgroup) return contact.subgroup !== '';
+			if (field === ContactField.Fields) return contact.fields.length > 0;
+			return true;
+		})
+	);
+
 	export async function open() {
 		opened = true;
 		await tick(); // the content must be there first: the dialog focuses its Close button when it opens
@@ -49,7 +58,7 @@
 			</div>
 
 			<dl class="mt-4 divide-y divide-base-content/10">
-				{#each Object.values(ContactField) as field (field)}
+				{#each visibleFields as field (field)}
 					<div class="grid gap-1 py-3 sm:grid-cols-[8rem_1fr] sm:gap-4">
 						<dt class="text-sm text-base-content/60">{t(CONTACT_FIELD_LABELS[field])}</dt>
 						<dd class="min-w-0 break-words" data-field={field}>
@@ -59,7 +68,7 @@
 								<span class="badge badge-soft badge-primary"><Highlight text={contact.groupName} {search} /></span>
 							{:else if field === ContactField.Description && !contact.description}
 								<span class="text-base-content/40 italic">{t('contact.noDescription')}</span>
-							{:else if field === ContactField.Location || field === ContactField.Description}
+							{:else if field === ContactField.Label || field === ContactField.Description}
 								<!-- pre-wrap keeps line breaks in descriptions. -->
 								<span class="whitespace-pre-wrap"><Highlight text={contactFieldText(contact, field, locale())} {search} /></span>
 							{:else}

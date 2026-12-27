@@ -19,7 +19,7 @@
 
 /* One contact row's height; lazy-loading placeholders reserve rows × this, so keep it in sync. */
 :root {
-	--contact-row-height: 6.0625rem; /* 97px, measured (3 lines: number, location, description) */
+	--contact-row-height: 6.0625rem; /* 97px, measured (3 lines: label, number, description) */
 	@media (width >= 48rem) {
 		--contact-row-height: 3.5625rem; /* 57px, measured */
 	}

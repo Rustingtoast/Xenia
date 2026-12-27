@@ -49,7 +49,9 @@ export const fr: Dictionary = {
 
 	'field.phoneNumber': 'Numéro de téléphone',
 	'field.group': 'Groupe',
-	'field.location': 'Lieu',
+	'field.label': 'Libellé',
+	'field.subgroup': 'Sous-groupe',
+	'field.fields': 'Champs',
 	'field.description': 'Description',
 	'field.added': 'Ajouté le',
 
@@ -59,6 +61,7 @@ export const fr: Dictionary = {
 	'contact.detailsFor': 'Détails de {phoneNumber} : {description}',
 	'contact.showDetails': 'Afficher tous les détails',
 	'contact.optionsFor': 'Options pour {phoneNumber}',
+	'contact.reorder': 'Glisser pour réorganiser',
 	'contact.deleteTitle': 'Supprimer ce contact ?',
 	'contact.deleteWarning': 'Cette action est irréversible.',
 	'contact.detailsTitle': 'Détails du contact',
@@ -66,7 +69,12 @@ export const fr: Dictionary = {
 	'contactForm.newTitle': 'Nouveau contact',
 	'contactForm.editTitle': 'Modifier le contact',
 	'contactForm.groupPlaceholder': 'p. ex. Famille',
-	'contactForm.locationPlaceholder': 'p. ex. Zurich',
+	'contactForm.labelPlaceholder': 'p. ex. Maman',
+	'contactForm.subgroupPlaceholder': 'p. ex. Parents',
+	'contactForm.addField': 'Ajouter un champ',
+	'contactForm.removeField': 'Supprimer le champ',
+	'contactForm.fieldNamePlaceholder': 'p. ex. E-mail',
+	'contactForm.fieldValuePlaceholder': 'p. ex. a@b.c',
 	'contactForm.phonePlaceholder': 'p. ex. +41 79 123 45 67',
 	'contactForm.descriptionPlaceholder': 'Facultatif',
 

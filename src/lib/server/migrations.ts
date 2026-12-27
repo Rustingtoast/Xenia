@@ -59,6 +59,36 @@ const MIGRATIONS: { version: number; name: string; sql: string }[] = [
 			DROP INDEX contacts_group_order;
 			CREATE INDEX contacts_group_order ON contacts (user_id, group_name, location, phone_number);
 		`
+	},
+	{
+		version: 5,
+		name: 'label, subgroup, order and custom fields',
+		// "location" becomes "label" (the entry's name). subgroup is one optional level below a group.
+		// position is the manual, draggable order within a group + subgroup; existing rows keep their old
+		// order (by label, phone, id). contact_fields are the free-form extra fields a contact can have.
+		sql: `
+			ALTER TABLE contacts RENAME COLUMN location TO label;
+			ALTER TABLE contacts ADD COLUMN subgroup TEXT NOT NULL DEFAULT '' COLLATE NOCASE;
+			ALTER TABLE contacts ADD COLUMN position INTEGER NOT NULL DEFAULT 0;
+			UPDATE contacts SET position = (
+				SELECT rn FROM (
+					SELECT id, ROW_NUMBER() OVER (
+						PARTITION BY user_id, group_name ORDER BY label, phone_number, id
+					) AS rn
+					FROM contacts
+				) AS numbered WHERE numbered.id = contacts.id
+			);
+			DROP INDEX contacts_group_order;
+			CREATE INDEX contacts_group_order ON contacts (user_id, group_name, subgroup, position, id);
+			CREATE TABLE contact_fields (
+				id INTEGER PRIMARY KEY AUTOINCREMENT,
+				contact_id INTEGER NOT NULL REFERENCES contacts(id) ON DELETE CASCADE,
+				name TEXT NOT NULL,
+				value TEXT NOT NULL,
+				position INTEGER NOT NULL DEFAULT 0
+			);
+			CREATE INDEX contact_fields_contact ON contact_fields (contact_id, position, id);
+		`
 	}
 ];
 

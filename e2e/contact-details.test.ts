@@ -13,7 +13,7 @@ for (const [screen, viewport] of [
 ] as const) {
 	test(`tapping a contact opens all its details in one view, on ${screen}`, async ({ page }) => {
 		const [contact] = setContacts([
-			{ groupName: 'Doctors', location: 'Zurich', phoneNumber: '555-0115', description: LONG_DESCRIPTION }
+			{ groupName: 'Doctors', label: 'Zurich', phoneNumber: '555-0115', description: LONG_DESCRIPTION }
 		]);
 		await page.setViewportSize(viewport);
 		await page.goto('/');
@@ -29,11 +29,20 @@ for (const [screen, viewport] of [
 		const dialog = page.getByRole('dialog', { name: 'Contact details' });
 		await expect(dialog).toBeVisible();
 		await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused();
-		for (const field of Object.values(ContactField)) {
+		// Every field that has a value is shown; subgroup and custom fields are hidden when empty.
+		for (const field of [
+			ContactField.Group,
+			ContactField.Label,
+			ContactField.PhoneNumber,
+			ContactField.Description,
+			ContactField.Added
+		]) {
 			const label = translate(en, Locale.English, CONTACT_FIELD_LABELS[field]);
 			await expect(dialog.getByText(label, { exact: true })).toBeVisible();
 		}
-		await expect(dialog.locator(`[data-field="${ContactField.Location}"]`)).toHaveText('Zurich');
+		await expect(dialog.getByText(translate(en, Locale.English, CONTACT_FIELD_LABELS[ContactField.Subgroup]), { exact: true })).toHaveCount(0);
+		await expect(dialog.getByText(translate(en, Locale.English, CONTACT_FIELD_LABELS[ContactField.Fields]), { exact: true })).toHaveCount(0);
+		await expect(dialog.locator(`[data-field="${ContactField.Label}"]`)).toHaveText('Zurich');
 		await expect(dialog.locator(`[data-field="${ContactField.Group}"]`)).toHaveText('Doctors');
 		await expect(dialog.locator(`[data-field="${ContactField.Description}"]`)).toHaveText(LONG_DESCRIPTION);
 		await expect(dialog.getByRole('link')).toHaveCount(0); // no "Call": Xenia doesn't dial numbers
@@ -61,7 +70,7 @@ test('the ⋮ menu opens the menu, not the details', async ({ page }) => {
 });
 
 test('a contact without description shows "No description" in the list and the details', async ({ page }) => {
-	const [contact] = setContacts([{ groupName: 'Doctors', location: 'Bern', phoneNumber: '555-0116' }]);
+	const [contact] = setContacts([{ groupName: 'Doctors', label: 'Bern', phoneNumber: '555-0116' }]);
 	await page.goto('/');
 	const row = page.locator(rowSelector(contact));
 
@@ -74,7 +83,7 @@ test('a contact without description shows "No description" in the list and the d
 test('a restored contact keeps its description', async ({ page }) => {
 	// Two Family contacts, so the section stays while one is deleted.
 	const [contact] = setContacts([
-		{ groupName: 'Family', location: 'Bern', phoneNumber: '555 0160', description: 'Mum' },
+		{ groupName: 'Family', label: 'Bern', phoneNumber: '555 0160', description: 'Mum' },
 		STANDARD_CONTACTS[0]
 	]);
 	await page.goto('/');

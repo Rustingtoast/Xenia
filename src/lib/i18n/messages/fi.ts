@@ -43,7 +43,9 @@ export const fi: Dictionary = {
 
 	'field.phoneNumber': 'Puhelinnumero',
 	'field.group': 'Ryhmä',
-	'field.location': 'Sijainti',
+	'field.label': 'Nimi',
+	'field.subgroup': 'Alaryhmä',
+	'field.fields': 'Kentät',
 	'field.description': 'Kuvaus',
 	'field.added': 'Lisätty',
 
@@ -53,6 +55,7 @@ export const fi: Dictionary = {
 	'contact.detailsFor': 'Numeron {phoneNumber} tiedot: {description}',
 	'contact.showDetails': 'Näytä kaikki tiedot',
 	'contact.optionsFor': 'Numeron {phoneNumber} toiminnot',
+	'contact.reorder': 'Vedä järjestääksesi',
 	'contact.deleteTitle': 'Poistetaanko tämä yhteystieto?',
 	'contact.deleteWarning': 'Tätä ei voi kumota.',
 	'contact.detailsTitle': 'Yhteystiedon tiedot',
@@ -60,7 +63,12 @@ export const fi: Dictionary = {
 	'contactForm.newTitle': 'Uusi yhteystieto',
 	'contactForm.editTitle': 'Muokkaa yhteystietoa',
 	'contactForm.groupPlaceholder': 'esim. Perhe',
-	'contactForm.locationPlaceholder': 'esim. Zürich',
+	'contactForm.labelPlaceholder': 'esim. Äiti',
+	'contactForm.subgroupPlaceholder': 'esim. Vanhemmat',
+	'contactForm.addField': 'Lisää kenttä',
+	'contactForm.removeField': 'Poista kenttä',
+	'contactForm.fieldNamePlaceholder': 'esim. Sähköposti',
+	'contactForm.fieldValuePlaceholder': 'esim. a@b.c',
 	'contactForm.phonePlaceholder': 'esim. +41 79 123 45 67',
 	'contactForm.descriptionPlaceholder': 'Valinnainen',
 

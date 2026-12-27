@@ -195,7 +195,7 @@
 		<div role="status" class="mb-4 alert alert-soft alert-success">{t('notice.updated')}</div>
 	{/if}
 
-	<!-- Searches group, location, phone (separator-insensitive) and description. -->
+	<!-- Searches group, label, subgroup, phone (separator-insensitive) and description. -->
 	<div bind:this={searchBar} class="sticky top-16 z-20 -mx-1 bg-base-200 px-1 py-2">
 		<label class="input w-full border-base-content/20 bg-base-100">
 			<svg class="h-5 w-5 opacity-60" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
@@ -243,8 +243,8 @@
 		{:else}
 			<!-- No overflow clipping: row menus must stick out. -->
 			<div class="rounded-box bg-base-100 shadow-sm">
-				<div class="hidden grid-cols-[1fr_1fr_minmax(11rem,1fr)_1.5fr_2rem] gap-4 border-b border-base-content/10 px-4 py-3 text-sm font-semibold text-base-content/60 md:grid">
-					<span>{t('field.group')}</span><span>{t('field.location')}</span><span>{t('field.phoneNumber')}</span
+				<div class="hidden grid-cols-[2rem_1.5fr_minmax(11rem,1fr)_1.5fr_2rem] gap-4 border-b border-base-content/10 px-4 py-3 text-sm font-semibold text-base-content/60 md:grid">
+					<span></span><span>{t('field.label')}</span><span>{t('field.phoneNumber')}</span
 					><span>{t('field.description')}</span><span class="sr-only">{t('phonebook.options')}</span>
 				</div>
 
@@ -256,6 +256,7 @@
 						count={group.count}
 						first={i === 0}
 						search={data.search}
+						groupNames={data.groupNames}
 						onchanged={onContactChanged}
 					/>
 				{/each}
@@ -266,6 +267,7 @@
 
 <ContactFormDialog
 	bind:this={newContactDialog}
+	groupNames={data.groupNames}
 	onchanged={(change) => {
 		created = change;
 		onContactChanged(change);

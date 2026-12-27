@@ -11,7 +11,7 @@ beforeEach(() => {
 });
 
 test('a deleted contact can be restored from its undo token, with the same id and data', async () => {
-	const original = addContact(db, { groupName: 'Family', location: 'Zurich', phoneNumber: '+1 555-0101', description: 'Mum' });
+	const original = addContact(db, { groupName: 'Family', label: 'Zurich', phoneNumber: '+1 555-0101', description: 'Mum' });
 	const token = await createUndoToken(original, TEST_USER_ID, SECRET);
 	deleteContact(db, TEST_USER_ID, original.id);
 
@@ -20,7 +20,7 @@ test('a deleted contact can be restored from its undo token, with the same id an
 	expect(restored).toMatchObject({
 		id: original.id,
 		groupName: 'Family',
-		location: 'Zurich',
+		label: 'Zurich',
 		phoneNumber: '+1 555-0101',
 		description: 'Mum',
 		createdAt: original.createdAt
@@ -35,6 +35,25 @@ test('an undo token works only once', async () => {
 
 	expect(await restoreFromUndoToken(db, token, SECRET, TEST_USER_ID)).not.toBeNull();
 	expect(await restoreFromUndoToken(db, token, SECRET, TEST_USER_ID)).toBeNull();
+});
+
+test('a restored contact keeps its subgroup, custom fields and position', async () => {
+	const original = addContact(db, {
+		groupName: 'Family',
+		subgroup: 'Parents',
+		label: 'Mum',
+		fields: [{ name: 'Email', value: 'a@b.c' }]
+	});
+	const token = await createUndoToken(original, TEST_USER_ID, SECRET);
+	deleteContact(db, TEST_USER_ID, original.id);
+
+	const restored = await restoreFromUndoToken(db, token, SECRET, TEST_USER_ID);
+	expect(restored).toMatchObject({
+		subgroup: 'Parents',
+		label: 'Mum',
+		fields: [{ name: 'Email', value: 'a@b.c' }],
+		position: original.position
+	});
 });
 
 test('an undo token expires', async () => {

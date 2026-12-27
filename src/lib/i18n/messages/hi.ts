@@ -43,7 +43,9 @@ export const hi: Dictionary = {
 
 	'field.phoneNumber': 'फ़ोन नंबर',
 	'field.group': 'समूह',
-	'field.location': 'स्थान',
+	'field.label': 'लेबल',
+	'field.subgroup': 'उपसमूह',
+	'field.fields': 'फ़ील्ड',
 	'field.description': 'विवरण',
 	'field.added': 'जोड़ा गया',
 
@@ -53,6 +55,7 @@ export const hi: Dictionary = {
 	'contact.detailsFor': '{phoneNumber} का विवरण: {description}',
 	'contact.showDetails': 'पूरा विवरण दिखाएँ',
 	'contact.optionsFor': '{phoneNumber} के विकल्प',
+	'contact.reorder': 'क्रमबद्ध करने के लिए खींचें',
 	'contact.deleteTitle': 'क्या यह संपर्क हटाएँ?',
 	'contact.deleteWarning': 'इसे पूर्ववत नहीं किया जा सकता।',
 	'contact.detailsTitle': 'संपर्क विवरण',
@@ -60,7 +63,12 @@ export const hi: Dictionary = {
 	'contactForm.newTitle': 'नया संपर्क',
 	'contactForm.editTitle': 'संपर्क संपादित करें',
 	'contactForm.groupPlaceholder': 'जैसे परिवार',
-	'contactForm.locationPlaceholder': 'जैसे ज़्यूरिख',
+	'contactForm.labelPlaceholder': 'जैसे माँ',
+	'contactForm.subgroupPlaceholder': 'जैसे माता-पिता',
+	'contactForm.addField': 'फ़ील्ड जोड़ें',
+	'contactForm.removeField': 'फ़ील्ड हटाएँ',
+	'contactForm.fieldNamePlaceholder': 'जैसे ईमेल',
+	'contactForm.fieldValuePlaceholder': 'जैसे a@b.c',
 	'contactForm.phonePlaceholder': 'जैसे +41 79 123 45 67',
 	'contactForm.descriptionPlaceholder': 'वैकल्पिक',
 

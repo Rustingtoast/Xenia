@@ -43,7 +43,9 @@ export const is: Dictionary = {
 
 	'field.phoneNumber': 'Símanúmer',
 	'field.group': 'Hópur',
-	'field.location': 'Staðsetning',
+	'field.label': 'Merki',
+	'field.subgroup': 'Undirhópur',
+	'field.fields': 'Reitir',
 	'field.description': 'Lýsing',
 	'field.added': 'Bætt við',
 
@@ -53,6 +55,7 @@ export const is: Dictionary = {
 	'contact.detailsFor': 'Upplýsingar um {phoneNumber}: {description}',
 	'contact.showDetails': 'Sýna allar upplýsingar',
 	'contact.optionsFor': 'Valkostir fyrir {phoneNumber}',
+	'contact.reorder': 'Draga til að raða',
 	'contact.deleteTitle': 'Eyða þessum tengilið?',
 	'contact.deleteWarning': 'Ekki er hægt að afturkalla þetta.',
 	'contact.detailsTitle': 'Upplýsingar um tengilið',
@@ -60,7 +63,12 @@ export const is: Dictionary = {
 	'contactForm.newTitle': 'Nýr tengiliður',
 	'contactForm.editTitle': 'Breyta tengilið',
 	'contactForm.groupPlaceholder': 't.d. Fjölskylda',
-	'contactForm.locationPlaceholder': 't.d. Zürich',
+	'contactForm.labelPlaceholder': 't.d. Mamma',
+	'contactForm.subgroupPlaceholder': 't.d. Foreldrar',
+	'contactForm.addField': 'Bæta við reit',
+	'contactForm.removeField': 'Fjarlægja reit',
+	'contactForm.fieldNamePlaceholder': 't.d. Netfang',
+	'contactForm.fieldValuePlaceholder': 't.d. a@b.c',
 	'contactForm.phonePlaceholder': 't.d. +41 79 123 45 67',
 	'contactForm.descriptionPlaceholder': 'Valfrjálst',
 

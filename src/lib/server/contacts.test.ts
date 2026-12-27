@@ -12,6 +12,7 @@ import {
 	groupCounts,
 	listAllContacts,
 	listPosition,
+	reorderContacts,
 	sectionChunk,
 	updateContact,
 	validateContact
@@ -24,16 +25,16 @@ beforeEach(() => {
 });
 
 describe('validateContact', () => {
-	const valid = { groupName: 'Friends', location: 'Basel', phoneNumber: '+41 79 123 45 67' };
+	const valid = { groupName: 'Friends', label: 'Basel', phoneNumber: '+41 79 123 45 67' };
 
-	test('accepts group, location and phone number', () => {
+	test('accepts group, label and phone number', () => {
 		expect(validateContact(valid).errors).toEqual({});
 	});
 
 	test('requires all three fields', () => {
-		expect(validateContact({ groupName: '', location: ' ', phoneNumber: '' }).errors).toEqual({
+		expect(validateContact({ groupName: '', label: ' ', phoneNumber: '' }).errors).toEqual({
 			groupName: [{ key: 'validation.blank' }],
-			location: [{ key: 'validation.blank' }],
+			label: [{ key: 'validation.blank' }],
 			phoneNumber: [{ key: 'validation.blank' }]
 		});
 	});
@@ -63,8 +64,15 @@ describe('validateContact', () => {
 	});
 
 	test('trims and collapses whitespace', () => {
-		const { values } = validateContact({ groupName: '  Work  ', location: ' New  York ', phoneNumber: ' 555   0101 ' });
-		expect(values).toEqual({ groupName: 'Work', location: 'New York', phoneNumber: '555 0101', description: '' });
+		const { values } = validateContact({ groupName: '  Work  ', label: ' New  York ', phoneNumber: ' 555   0101 ' });
+		expect(values).toEqual({
+			groupName: 'Work',
+			subgroup: '',
+			label: 'New York',
+			phoneNumber: '555 0101',
+			description: '',
+			fields: []
+		});
 	});
 
 	test('description is optional, only trimmed (line breaks kept) and limited to 1000 characters', () => {
@@ -75,27 +83,54 @@ describe('validateContact', () => {
 			{ key: 'validation.tooLong', params: { max: 1000 } }
 		]);
 	});
+
+	test('keeps custom fields, dropping unnamed ones', () => {
+		const { values } = validateContact({
+			...valid,
+			fields: [
+				{ name: ' Email ', value: ' a@b.c ' },
+				{ name: '', value: 'no name' }
+			]
+		});
+		expect(values.fields).toEqual([{ name: 'Email', value: 'a@b.c' }]);
+	});
 });
 
 describe('createContact', () => {
 	test('stores the normalized contact', () => {
-		const contact = createContact(db, TEST_USER_ID, { groupName: ' Ärzte ', location: 'Bern', phoneNumber: '555 0150' });
-		expect(contact).toMatchObject({ groupName: 'Ärzte', location: 'Bern', phoneNumber: '555 0150', description: '' });
+		const contact = createContact(db, TEST_USER_ID, { groupName: ' Ärzte ', label: 'Bern', phoneNumber: '555 0150' });
+		expect(contact).toMatchObject({ groupName: 'Ärzte', label: 'Bern', phoneNumber: '555 0150', description: '' });
 		expect(findContact(db, TEST_USER_ID, contact.id)).toEqual(contact);
 	});
 
 	test('stores the description', () => {
 		const contact = createContact(db, TEST_USER_ID, {
 			groupName: 'Work',
-			location: 'Bern',
+			label: 'Bern',
 			phoneNumber: '555 0150',
 			description: 'Reception\nAsk for Anna'
 		});
 		expect(findContact(db, TEST_USER_ID, contact.id)!.description).toBe('Reception\nAsk for Anna');
 	});
 
+	test('stores custom fields', () => {
+		const contact = createContact(db, TEST_USER_ID, {
+			groupName: 'Work',
+			label: 'Bern',
+			phoneNumber: '555 0150',
+			fields: [
+				{ name: 'Email', value: 'a@b.c' },
+				{ name: 'Extension', value: '12' }
+			]
+		});
+		expect(findContact(db, TEST_USER_ID, contact.id)!.fields).toEqual([
+			{ name: 'Email', value: 'a@b.c' },
+			{ name: 'Extension', value: '12' }
+		]);
+	});
+
 	test('refuses invalid input', () => {
-		expect(() => createContact(db, TEST_USER_ID, { groupName: '', location: 'Bern', phoneNumber: '555 0150' })).toThrow(
+		expect(() => createContact(db, TEST_USER_ID, { groupName: '', label: 'Bern', phoneNumber: '555 0150' })).toThrow(
 			ContactValidationError
 		);
 	});
@@ -110,17 +145,17 @@ test('deleteContact returns the deleted contact, or null', () => {
 
 describe('updateContact', () => {
 	test('updates the fields, keeps created_at and bumps updated_at', () => {
-		const contact = addContact(db, { groupName: 'Family', location: 'Bern', phoneNumber: '555 0101', description: 'Old' });
+		const contact = addContact(db, { groupName: 'Family', label: 'Bern', phoneNumber: '555 0101', description: 'Old' });
 		const updated = updateContact(db, TEST_USER_ID, contact.id, {
 			groupName: 'Work',
-			location: 'Zurich',
+			label: 'Zurich',
 			phoneNumber: '555 0102',
 			description: 'New'
 		});
 		expect(updated).toMatchObject({
 			id: contact.id,
 			groupName: 'Work',
-			location: 'Zurich',
+			label: 'Zurich',
 			phoneNumber: '555 0102',
 			description: 'New',
 			createdAt: contact.createdAt
@@ -129,26 +164,32 @@ describe('updateContact', () => {
 		expect(findContact(db, TEST_USER_ID, contact.id)).toEqual(updated);
 	});
 
+	test('replaces the custom fields on update', () => {
+		const contact = addContact(db, { fields: [{ name: 'Email', value: 'a@b.c' }] });
+		updateContact(db, TEST_USER_ID, contact.id, { ...contact, fields: [{ name: 'Phone', value: 'work' }] });
+		expect(findContact(db, TEST_USER_ID, contact.id)!.fields).toEqual([{ name: 'Phone', value: 'work' }]);
+	});
+
 	test('normalizes the input like createContact', () => {
 		const contact = addContact(db);
 		const updated = updateContact(db, TEST_USER_ID, contact.id, {
 			groupName: '  Work  ',
-			location: ' New  York ',
+			label: ' New  York ',
 			phoneNumber: ' 555   0101 '
 		});
-		expect(updated).toMatchObject({ groupName: 'Work', location: 'New York', phoneNumber: '555 0101' });
+		expect(updated).toMatchObject({ groupName: 'Work', label: 'New York', phoneNumber: '555 0101' });
 	});
 
 	test('refuses invalid input and leaves the contact untouched', () => {
 		const contact = addContact(db);
-		expect(() => updateContact(db, TEST_USER_ID, contact.id, { groupName: '', location: 'Bern', phoneNumber: '555 0101' })).toThrow(
+		expect(() => updateContact(db, TEST_USER_ID, contact.id, { groupName: '', label: 'Bern', phoneNumber: '555 0101' })).toThrow(
 			ContactValidationError
 		);
 		expect(findContact(db, TEST_USER_ID, contact.id)).toEqual(contact);
 	});
 
 	test('returns null for a contact that does not exist', () => {
-		expect(updateContact(db, TEST_USER_ID, 999, { groupName: 'Work', location: 'Bern', phoneNumber: '555 0101' })).toBeNull();
+		expect(updateContact(db, TEST_USER_ID, 999, { groupName: 'Work', label: 'Bern', phoneNumber: '555 0101' })).toBeNull();
 	});
 });
 
@@ -167,39 +208,52 @@ test('groupCounts lists every group with its count in order, "family" and "Famil
 });
 
 test('listAllContacts returns only one user\'s contacts, in phone book order', () => {
-	addContact(db, { groupName: 'Work', location: 'Bern', phoneNumber: '555 0102' });
-	addContact(db, { groupName: 'Family', location: 'Zurich', phoneNumber: '555 0101' });
-	addContact(db, { groupName: 'Family', location: 'Aarau', phoneNumber: '555 0103' });
-	addContact(db, { groupName: '112 Emergency', location: 'Zurich', phoneNumber: '112' });
+	addContact(db, { groupName: 'Work', label: 'Bern', phoneNumber: '555 0102' });
+	addContact(db, { groupName: 'Family', label: 'Zurich', phoneNumber: '555 0101' });
+	addContact(db, { groupName: 'Family', label: 'Aarau', phoneNumber: '555 0103' });
+	addContact(db, { groupName: '112 Emergency', label: 'Zurich', phoneNumber: '112' });
 	db.run('INSERT INTO users (email, password_hash, created_at) VALUES (?, ?, ?)', [
 		'other@xenia.local',
 		'x',
 		new Date().toISOString()
 	]);
 	const otherId = db.query<{ id: number }, [string]>('SELECT id FROM users WHERE email = ?').get('other@xenia.local')!.id;
-	createContact(db, otherId, { groupName: 'Other', location: 'Rome', phoneNumber: '999 0101' });
+	createContact(db, otherId, { groupName: 'Other', label: 'Rome', phoneNumber: '999 0101' });
 
 	expect(listAllContacts(db, TEST_USER_ID).map((contact) => contact.phoneNumber)).toEqual([
 		'112',
-		'555 0103',
 		'555 0101',
+		'555 0103',
 		'555 0102'
 	]);
 	expect(listAllContacts(db, otherId).map((contact) => contact.phoneNumber)).toEqual(['999 0101']);
 });
 
 describe('sectionChunk', () => {
-	test('returns one group, sorted by location ignoring case, matching the group name ignoring case', () => {
-		const zurich = addContact(db, { groupName: 'Family', location: 'Zurich' });
-		const aarau = addContact(db, { groupName: 'family', location: 'Aarau' });
-		const bern = addContact(db, { groupName: 'Family', location: 'BERN' });
-		addContact(db, { groupName: 'Friends', location: 'Basel' });
-		expect(sectionChunk(db, TEST_USER_ID, 'FAMILY').contacts.map((c) => c.id)).toEqual([aarau.id, bern.id, zurich.id]);
+	test('returns one group, ordered by position, matching the group name ignoring case', () => {
+		const zurich = addContact(db, { groupName: 'Family', label: 'Zurich' });
+		const aarau = addContact(db, { groupName: 'family', label: 'Aarau' });
+		const bern = addContact(db, { groupName: 'Family', label: 'BERN' });
+		addContact(db, { groupName: 'Friends', label: 'Basel' });
+		expect(sectionChunk(db, TEST_USER_ID, 'FAMILY').contacts.map((c) => c.id)).toEqual([zurich.id, aarau.id, bern.id]);
 		expect(countInGroup(db, TEST_USER_ID, 'family')).toBe(3);
 	});
 
+	test('groups contacts by subgroup, then by position', () => {
+		const kid1 = addContact(db, { groupName: 'Family', subgroup: 'Kids', label: 'A' });
+		const parent = addContact(db, { groupName: 'Family', subgroup: 'Parents', label: 'B' });
+		const kid2 = addContact(db, { groupName: 'Family', subgroup: 'Kids', label: 'C' });
+		expect(sectionChunk(db, TEST_USER_ID, 'Family').contacts.map((c) => c.id)).toEqual([kid1.id, kid2.id, parent.id]);
+	});
+
+	test('treats "Kids" and "kids" as one subgroup (NOCASE)', () => {
+		const a = addContact(db, { groupName: 'Family', subgroup: 'Kids', label: 'A' });
+		const b = addContact(db, { groupName: 'Family', subgroup: 'kids', label: 'B' });
+		expect(sectionChunk(db, TEST_USER_ID, 'Family').contacts.map((c) => c.id)).toEqual([a.id, b.id]);
+	});
+
 	test('pages through a group in list order', () => {
-		const family = Array.from({ length: 7 }, (_, i) => addContact(db, { groupName: 'Family', location: `City ${i}` }));
+		const family = Array.from({ length: 7 }, (_, i) => addContact(db, { groupName: 'Family', label: `City ${i}` }));
 
 		const first = sectionChunk(db, TEST_USER_ID, 'Family', undefined, 3);
 		expect(first.contacts).toEqual(family.slice(0, 3));
@@ -215,7 +269,7 @@ describe('sectionChunk', () => {
 	});
 
 	test('continues correctly when contacts were deleted meanwhile', () => {
-		const family = Array.from({ length: 6 }, (_, i) => addContact(db, { groupName: 'Family', location: `City ${i}` }));
+		const family = Array.from({ length: 6 }, (_, i) => addContact(db, { groupName: 'Family', label: `City ${i}` }));
 		const first = sectionChunk(db, TEST_USER_ID, 'Family', undefined, 3);
 
 		deleteContact(db, TEST_USER_ID, family[1].id); // a row that is already shown
@@ -228,7 +282,7 @@ describe('sectionChunk', () => {
 	test('uses the group-order index instead of sorting the table', () => {
 		const plan = db
 			.query<{ detail: string }, []>(
-				"EXPLAIN QUERY PLAN SELECT * FROM contacts WHERE user_id = 1 AND group_name = 'Family' AND (location, phone_number, id) > ('b', 'c', 1) ORDER BY location, phone_number, id LIMIT 101"
+				"EXPLAIN QUERY PLAN SELECT * FROM contacts WHERE user_id = 1 AND group_name = 'Family' AND (subgroup, position, id) > ('', 3, 1) ORDER BY subgroup, position, id LIMIT 101"
 			)
 			.all()
 			.map((row) => row.detail)
@@ -236,6 +290,21 @@ describe('sectionChunk', () => {
 		expect(plan).toContain('USING INDEX contacts_group_order');
 		expect(plan).not.toContain('TEMP B-TREE');
 	});
+});
+
+test('reorderContacts rewrites positions in the given order', () => {
+	const a = addContact(db, { groupName: 'Family', label: 'A' });
+	const b = addContact(db, { groupName: 'Family', label: 'B' });
+	const c = addContact(db, { groupName: 'Family', label: 'C' });
+	reorderContacts(db, TEST_USER_ID, 'Family', '', [c.id, a.id, b.id]);
+	expect(sectionChunk(db, TEST_USER_ID, 'Family').contacts.map((contact) => contact.id)).toEqual([c.id, a.id, b.id]);
+});
+
+test('reorderContacts rejects duplicate or foreign ids', () => {
+	const a = addContact(db, { groupName: 'Family', label: 'A' });
+	const other = addContact(db, { groupName: 'Other', label: 'B' });
+	expect(reorderContacts(db, TEST_USER_ID, 'Family', '', [a.id, a.id])).toBe(false); // duplicate
+	expect(reorderContacts(db, TEST_USER_ID, 'Family', '', [a.id, other.id])).toBe(false); // foreign group
 });
 
 test('list positions survive the round trip through a URL, and junk is rejected', () => {
@@ -248,21 +317,21 @@ test('list positions survive the round trip through a URL, and junk is rejected'
 
 describe('search', () => {
 	beforeEach(() => {
-		addContact(db, { groupName: 'Family', location: 'Zurich' });
-		addContact(db, { groupName: 'Family', location: 'Bern' });
-		addContact(db, { groupName: 'Friends', location: 'Zurich West' });
-		addContact(db, { groupName: 'Work', location: 'Basel' });
-		addContact(db, { groupName: 'Bernese Club', location: 'Thun' });
+		addContact(db, { groupName: 'Family', label: 'Zurich' });
+		addContact(db, { groupName: 'Family', label: 'Bern' });
+		addContact(db, { groupName: 'Friends', label: 'Zurich West' });
+		addContact(db, { groupName: 'Work', label: 'Basel' });
+		addContact(db, { groupName: 'Bernese Club', label: 'Thun' });
 	});
 
-	test('matches the group or the location, ignoring case, and counts only matches', () => {
+	test('matches the group or the label, ignoring case, and counts only matches', () => {
 		expect(groupCounts(db, TEST_USER_ID, 'zurich')).toEqual([
 			{ name: 'Family', count: 1 },
 			{ name: 'Friends', count: 1 }
 		]);
 		expect(groupCounts(db, TEST_USER_ID, 'BERN')).toEqual([
 			{ name: 'Bernese Club', count: 1 }, // group matches
-			{ name: 'Family', count: 1 } // location matches
+			{ name: 'Family', count: 1 } // label matches
 		]);
 		expect(groupCounts(db, TEST_USER_ID, 'fam')).toEqual([{ name: 'Family', count: 2 }]); // whole group
 	});
@@ -274,15 +343,15 @@ describe('search', () => {
 	});
 
 	test('% and _ are searched literally, not as wildcards', () => {
-		addContact(db, { groupName: '100% Club', location: 'Olten' });
-		addContact(db, { groupName: 'A_B', location: 'Aarau' });
+		addContact(db, { groupName: '100% Club', label: 'Olten' });
+		addContact(db, { groupName: 'A_B', label: 'Aarau' });
 		expect(groupCounts(db, TEST_USER_ID, '%').map((group) => group.name)).toEqual(['100% Club']);
 		expect(groupCounts(db, TEST_USER_ID, '_').map((group) => group.name)).toEqual(['A_B']);
 		expect(groupCounts(db, TEST_USER_ID, '\\')).toEqual([]);
 	});
 
 	test('a group keeps its name whatever the search finds in it', () => {
-		addContact(db, { groupName: 'family', location: 'Thun' }); // the group is shown as "Family"
+		addContact(db, { groupName: 'family', label: 'Thun' }); // the group is shown as "Family"
 		expect(groupCounts(db, TEST_USER_ID).map((group) => group.name)).toContain('Family');
 		expect(groupCounts(db, TEST_USER_ID, 'thun')).toEqual([
 			{ name: 'Bernese Club', count: 1 },
@@ -291,9 +360,9 @@ describe('search', () => {
 	});
 
 	test('chunks of a group contain only matches, and remaining counts only matches', () => {
-		for (let i = 0; i < 5; i++) addContact(db, { groupName: 'Family', location: `Zurich ${i}` });
+		for (let i = 0; i < 5; i++) addContact(db, { groupName: 'Family', label: `Zurich ${i}` });
 		const first = sectionChunk(db, TEST_USER_ID, 'Family', undefined, 2, 'zurich');
-		expect(first.contacts.every((contact) => contact.location.startsWith('Zurich'))).toBe(true);
+		expect(first.contacts.every((contact) => contact.label.startsWith('Zurich'))).toBe(true);
 		expect(first).toMatchObject({ more: true, remaining: 4 }); // 6 Zurich contacts in Family, 2 shown
 		expect(countInGroup(db, TEST_USER_ID, 'Family', undefined, 'zurich')).toBe(6);
 		expect(countInGroup(db, TEST_USER_ID, 'Family')).toBe(7);
@@ -302,15 +371,15 @@ describe('search', () => {
 
 describe('search in phone numbers and descriptions', () => {
 	test('finds the description', () => {
-		addContact(db, { groupName: 'Doctors', location: 'Zurich', phoneNumber: '555-0115', description: 'Dr. Weber, family doctor' });
-		addContact(db, { groupName: 'Work', location: 'Bern', phoneNumber: '555-0113' });
+		addContact(db, { groupName: 'Doctors', label: 'Zurich', phoneNumber: '555-0115', description: 'Dr. Weber, family doctor' });
+		addContact(db, { groupName: 'Work', label: 'Bern', phoneNumber: '555-0113' });
 		expect(groupCounts(db, TEST_USER_ID, 'weber')).toEqual([{ name: 'Doctors', count: 1 }]);
 	});
 
 	test('finds phone numbers however they are written', () => {
-		addContact(db, { groupName: 'Family', location: 'Zurich', phoneNumber: '+1 555-0101' });
-		addContact(db, { groupName: 'Work', location: 'Bern', phoneNumber: '(555) 010-0113' });
-		addContact(db, { groupName: 'Friends', location: 'Basel', phoneNumber: '555.0107' });
+		addContact(db, { groupName: 'Family', label: 'Zurich', phoneNumber: '+1 555-0101' });
+		addContact(db, { groupName: 'Work', label: 'Bern', phoneNumber: '(555) 010-0113' });
+		addContact(db, { groupName: 'Friends', label: 'Basel', phoneNumber: '555.0107' });
 		const groupsFor = (search: string) => groupCounts(db, TEST_USER_ID, search).map((group) => group.name);
 
 		expect(groupsFor('555-0101')).toEqual(['Family']); // as typed
@@ -322,8 +391,8 @@ describe('search in phone numbers and descriptions', () => {
 	});
 
 	test('finds a description across its line breaks, tabs and repeated spaces', () => {
-		addContact(db, { groupName: 'Doctors', location: 'Zurich', description: 'Dr.  Weber, family doctor.\r\n\tOpen Mon–Fri.' });
-		addContact(db, { groupName: 'Work', location: 'Bern', description: 'doctor.open' });
+		addContact(db, { groupName: 'Doctors', label: 'Zurich', description: 'Dr.  Weber, family doctor.\r\n\tOpen Mon–Fri.' });
+		addContact(db, { groupName: 'Work', label: 'Bern', description: 'doctor.open' });
 		const groupsFor = (search: string) => groupCounts(db, TEST_USER_ID, search).map((group) => group.name);
 
 		expect(groupsFor('doctor. open')).toEqual(['Doctors']); // as the list shows it, on one line
@@ -334,9 +403,9 @@ describe('search in phone numbers and descriptions', () => {
 	});
 
 	test('short number-like searches match as typed only', () => {
-		addContact(db, { groupName: 'Family', location: 'Zurich', phoneNumber: '+1 555-0101' });
-		addContact(db, { groupName: 'Friends', location: 'Basel', phoneNumber: '555 0141', description: '1.5 km after the bridge' });
-		addContact(db, { groupName: 'Work', location: 'Bern', phoneNumber: '+41 79 123 45 67' });
+		addContact(db, { groupName: 'Family', label: 'Zurich', phoneNumber: '+1 555-0101' });
+		addContact(db, { groupName: 'Friends', label: 'Basel', phoneNumber: '555 0141', description: '1.5 km after the bridge' });
+		addContact(db, { groupName: 'Work', label: 'Bern', phoneNumber: '+41 79 123 45 67' });
 		const groupsFor = (search: string) => groupCounts(db, TEST_USER_ID, search).map((group) => group.name);
 
 		expect(groupsFor('1.5')).toEqual(['Friends']); // the description, not "+1 555-0101"
@@ -346,8 +415,8 @@ describe('search in phone numbers and descriptions', () => {
 	});
 
 	test('a "+" in the search only finds numbers that start with it', () => {
-		addContact(db, { groupName: 'Work', location: 'Bern', phoneNumber: '+41 79 123 45 67' });
-		addContact(db, { groupName: 'Friends', location: 'Basel', phoneNumber: '555 4179' });
+		addContact(db, { groupName: 'Work', label: 'Bern', phoneNumber: '+41 79 123 45 67' });
+		addContact(db, { groupName: 'Friends', label: 'Basel', phoneNumber: '555 4179' });
 		const groupsFor = (search: string) => groupCounts(db, TEST_USER_ID, search).map((group) => group.name);
 
 		expect(groupsFor('+4179')).toEqual(['Work']);
@@ -355,8 +424,8 @@ describe('search in phone numbers and descriptions', () => {
 	});
 
 	test('a word with a digit is not treated as a phone number', () => {
-		addContact(db, { groupName: 'Family', location: 'Zurich', phoneNumber: '+1 555-0101' });
-		addContact(db, { groupName: 'Office', location: 'Floor 1', phoneNumber: '555-0200' });
+		addContact(db, { groupName: 'Family', label: 'Zurich', phoneNumber: '+1 555-0101' });
+		addContact(db, { groupName: 'Office', label: 'Floor 1', phoneNumber: '555-0200' });
 		// "floor 1" contains letters, so its "1" doesn't match every number containing a 1.
 		expect(groupCounts(db, TEST_USER_ID, 'floor 1').map((group) => group.name)).toEqual(['Office']);
 	});

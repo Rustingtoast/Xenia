@@ -14,7 +14,7 @@ import { DEVELOPMENT_DATABASE_PATH, databasePath, openDatabase } from '../src/li
 // Fictional sample contacts for local development and manual testing.
 // Phone numbers use the 555-01xx range, which is reserved for fiction, and mix
 // formats on purpose so search and display can be tried against them.
-// [group, location, phone, description?] – some descriptions are long or multi-line on purpose,
+// [group, label, phone, description?] – some descriptions are long or multi-line on purpose,
 // to try the cropping and the "full description" dialog; some contacts have none.
 const SAMPLE_CONTACTS: [string, string, string, string?][] = [
 	['Family', 'Zurich', '+1 555-0101', 'Mum'],
@@ -73,13 +73,13 @@ async function seed() {
 	db.run('DELETE FROM contacts WHERE user_id IS NULL');
 
 	const existing = db.query<{ id: number; description: string }, [number, string, string, string]>(
-		'SELECT id, description FROM contacts WHERE user_id = ? AND group_name = ? AND location = ? AND phone_number = ?'
+		'SELECT id, description FROM contacts WHERE user_id = ? AND group_name = ? AND label = ? AND phone_number = ?'
 	);
 	let added = 0;
-	for (const [groupName, location, phoneNumber, description = ''] of SAMPLE_CONTACTS) {
-		const found = existing.get(demo.id, groupName, location, phoneNumber);
+	for (const [groupName, label, phoneNumber, description = ''] of SAMPLE_CONTACTS) {
+		const found = existing.get(demo.id, groupName, label, phoneNumber);
 		if (!found) {
-			createContact(db, demo.id, { groupName, location, phoneNumber, description });
+			createContact(db, demo.id, { groupName, label, phoneNumber, description });
 			added++;
 		} else if (!found.description && description) {
 			// Sample contacts from before descriptions existed get theirs.

@@ -50,10 +50,12 @@ export const en = {
 	'notice.updated': 'Contact saved.',
 
 	// Contact fields (list columns, form labels, details)
-	'field.phoneNumber': 'Phone number',
 	'field.group': 'Group',
-	'field.location': 'Location',
+	'field.label': 'Label',
+	'field.subgroup': 'Subgroup',
+	'field.phoneNumber': 'Phone number',
 	'field.description': 'Description',
+	'field.fields': 'Fields',
 	'field.added': 'Added',
 
 	// Group sections, rows and the contact dialogs
@@ -63,6 +65,7 @@ export const en = {
 	'contact.detailsFor': 'Details for {phoneNumber}: {description}',
 	'contact.showDetails': 'Show all details',
 	'contact.optionsFor': 'Options for {phoneNumber}',
+	'contact.reorder': 'Drag to reorder',
 	'contact.deleteTitle': 'Delete this contact?',
 	'contact.deleteWarning': "This can't be undone.",
 	'contact.detailsTitle': 'Contact details',
@@ -70,9 +73,14 @@ export const en = {
 	'contactForm.newTitle': 'New contact',
 	'contactForm.editTitle': 'Edit contact',
 	'contactForm.groupPlaceholder': 'e.g. Family',
-	'contactForm.locationPlaceholder': 'e.g. Zurich',
+	'contactForm.subgroupPlaceholder': 'e.g. Parents',
+	'contactForm.labelPlaceholder': 'e.g. Mum',
 	'contactForm.phonePlaceholder': 'e.g. +41 79 123 45 67',
 	'contactForm.descriptionPlaceholder': 'Optional',
+	'contactForm.addField': 'Add field',
+	'contactForm.removeField': 'Remove field',
+	'contactForm.fieldNamePlaceholder': 'e.g. Email',
+	'contactForm.fieldValuePlaceholder': 'e.g. a@b.c',
 
 	// Contact validation: shown below the field's label, so they continue it ("Group: can't be blank")
 	'validation.blank': "can't be blank",

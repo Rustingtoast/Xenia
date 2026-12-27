@@ -43,7 +43,9 @@ export const nb: Dictionary = {
 
 	'field.phoneNumber': 'Telefonnummer',
 	'field.group': 'Gruppe',
-	'field.location': 'Sted',
+	'field.label': 'Etikett',
+	'field.subgroup': 'Undergruppe',
+	'field.fields': 'Felt',
 	'field.description': 'Beskrivelse',
 	'field.added': 'Lagt til',
 
@@ -53,6 +55,7 @@ export const nb: Dictionary = {
 	'contact.detailsFor': 'Detaljer for {phoneNumber}: {description}',
 	'contact.showDetails': 'Vis alle detaljer',
 	'contact.optionsFor': 'Valg for {phoneNumber}',
+	'contact.reorder': 'Dra for å sortere',
 	'contact.deleteTitle': 'Vil du slette denne kontakten?',
 	'contact.deleteWarning': 'Dette kan ikke angres.',
 	'contact.detailsTitle': 'Kontaktdetaljer',
@@ -60,7 +63,12 @@ export const nb: Dictionary = {
 	'contactForm.newTitle': 'Ny kontakt',
 	'contactForm.editTitle': 'Rediger kontakt',
 	'contactForm.groupPlaceholder': 'f.eks. Familie',
-	'contactForm.locationPlaceholder': 'f.eks. Zürich',
+	'contactForm.labelPlaceholder': 'f.eks. Mamma',
+	'contactForm.subgroupPlaceholder': 'f.eks. Foreldre',
+	'contactForm.addField': 'Legg til felt',
+	'contactForm.removeField': 'Fjern felt',
+	'contactForm.fieldNamePlaceholder': 'f.eks. E-post',
+	'contactForm.fieldValuePlaceholder': 'f.eks. a@b.c',
 	'contactForm.phonePlaceholder': 'f.eks. +41 79 123 45 67',
 	'contactForm.descriptionPlaceholder': 'Valgfritt',
 

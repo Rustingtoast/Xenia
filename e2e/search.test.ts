@@ -1,11 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 import { LIST_STICKY_TOP, STANDARD_CONTACTS, groupListEntries, rowField, rowSelector, setContacts } from './support.ts';
 
-// Search group, location, phone number and description, with matches highlighted.
+// Search group, label, phone number and description, with matches highlighted.
 const CONTACTS = [
 	...STANDARD_CONTACTS, // Family/Zurich, Work/Bern, Ärzte/Basel, 112 Emergency/Zurich
-	{ groupName: 'Family', location: 'Bern', phoneNumber: '555 0160' },
-	{ groupName: 'Bernese Club', location: 'Thun', phoneNumber: '555 0161' }
+	{ groupName: 'Family', label: 'Bern', phoneNumber: '555 0160' },
+	{ groupName: 'Bernese Club', label: 'Thun', phoneNumber: '555 0161' }
 ];
 
 const searchBox = (page: Page) => page.getByRole('searchbox', { name: 'Search contacts' });
@@ -36,7 +36,7 @@ test('typing filters the list, highlights matches and updates counts and the Gro
 	await searchBox(page).fill('bern');
 
 	await expect(page).toHaveURL(/\?q=bern$/);
-	await expect(headings(page)).toHaveText(['Bernese Club', 'Family', 'Work']); // group match + location matches
+	await expect(headings(page)).toHaveText(['Bernese Club', 'Family', 'Work']); // group match + label matches
 	await expect(page.locator('#contact-count')).toHaveText('3 of 6 contacts');
 	await expect(page.getByRole('complementary', { name: 'Group list' }).getByRole('link')).toHaveText(
 		groupListEntries(['Bernese Club', 'Family', 'Work'])
@@ -97,7 +97,7 @@ test('no matches: a clear message and a way back', async ({ page }) => {
 });
 
 test('% and _ are searched literally', async ({ page }) => {
-	setContacts([...CONTACTS, { groupName: '100% Club', location: 'Olten', phoneNumber: '555 0162' }]);
+	setContacts([...CONTACTS, { groupName: '100% Club', label: 'Olten', phoneNumber: '555 0162' }]);
 	await page.goto('/?q=%25');
 
 	await expect(headings(page)).toHaveText(['100% Club']);
@@ -135,7 +135,7 @@ test('finds a phone number typed without its separators, and highlights it', asy
 test('finds words in the description, highlighted in the list and the details', async ({ page }) => {
 	const contacts = setContacts([
 		...CONTACTS,
-		{ groupName: 'Doctors', location: 'Zurich', phoneNumber: '555-0115', description: 'Dr. Weber, family doctor.\nOpen Mon–Fri.' }
+		{ groupName: 'Doctors', label: 'Zurich', phoneNumber: '555-0115', description: 'Dr. Weber, family doctor.\nOpen Mon–Fri.' }
 	]);
 	const doctor = contacts.at(-1)!;
 	await page.goto('/');
@@ -213,7 +213,7 @@ test('a new search shows its results from the first match, wherever the list was
 	const towns = setContacts(
 		Array.from({ length: 400 }, (_, i) => {
 			const number = String(i).padStart(3, '0');
-			return { groupName: 'Towns', location: `Town ${number}`, phoneNumber: `555 0${number}` };
+			return { groupName: 'Towns', label: `Town ${number}`, phoneNumber: `555 0${number}` };
 		})
 	);
 	await page.goto('/');

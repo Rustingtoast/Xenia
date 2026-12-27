@@ -12,10 +12,10 @@ test('editing a contact updates its fields in place and shows a saved banner', a
 
 	// The dialog is pre-filled with the current values.
 	await expect(dialog.getByLabel('Group')).toHaveValue('Family');
-	await expect(dialog.getByLabel('Location')).toHaveValue('Zurich');
+	await expect(dialog.getByLabel('Label')).toHaveValue('Zurich');
 	await expect(dialog.getByLabel('Phone number')).toHaveValue('+1 555-0101');
 
-	await dialog.getByLabel('Location').fill('Bern');
+	await dialog.getByLabel('Label').fill('Bern');
 	await dialog.getByLabel('Phone number').fill('555 0199');
 	await dialog.getByLabel('Description').fill('Mum');
 	await dialog.getByRole('button', { name: 'Save' }).click();

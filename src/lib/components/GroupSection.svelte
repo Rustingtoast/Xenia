@@ -1,7 +1,8 @@
 <script lang="ts">
-	// One group: sticky heading plus its contacts, lazy-loaded in chunks as the placeholder below scrolls
-	// into view. The placeholder reserves the height still to come, so the page doesn't jump.
-	import { SectionLoadState, sectionId, type Contact, type ContactChange, type SectionChunkResponse } from '#lib/contacts.js';
+	// One group: sticky heading plus its contacts, grouped into subgroups and lazy-loaded in chunks as the
+	// placeholder below scrolls into view. The placeholder reserves the height still to come, so the page
+	// doesn't jump. Rows are draggable within their subgroup to set a manual priority order.
+	import { SectionLoadState, groupKey, sectionId, type Contact, type ContactChange, type SectionChunkResponse } from '#lib/contacts.js';
 	import { t } from '#lib/i18n/t.js';
 	import ContactRow from './ContactRow.svelte';
 	import Highlight from './Highlight.svelte';
@@ -13,12 +14,14 @@
 		count,
 		first = false,
 		search = '',
+		groupNames = [],
 		onchanged
 	}: {
 		name: string;
 		count: number;
 		first?: boolean;
 		search?: string;
+		groupNames?: string[];
 		onchanged: (change: ContactChange) => void;
 	} = $props();
 
@@ -31,10 +34,25 @@
 	/** Bumped by reload(), so answers to requests from before a reload are ignored. */
 	let generation = $state(0);
 	let loading = false;
+	/** The contact being dragged, or null. */
+	let draggedId = $state<number | null>(null);
 	/** The mounted rows by contact id, so a contact can be scrolled to and its details opened. */
 	const rows: Record<number, ContactRow> = $state({});
 
 	const placeholderRows = $derived(loadState === SectionLoadState.NotStarted ? count : remaining);
+
+	// The loaded contacts grouped by their subgroup, in list order. Grouped by a case-insensitive key so
+	// "Kids" and "kids" are one subgroup, like the NOCASE column orders them.
+	const subgroups = $derived.by(() => {
+		const list: { key: string; subgroup: string; contacts: Contact[] }[] = [];
+		for (const contact of contacts) {
+			const key = groupKey(contact.subgroup);
+			const last = list[list.length - 1];
+			if (last && last.key === key) last.contacts.push(contact);
+			else list.push({ key, subgroup: contact.subgroup, contacts: [contact] });
+		}
+		return list;
+	});
 
 	async function loadMore() {
 		if (loading || loadState === SectionLoadState.Complete) return;
@@ -91,6 +109,64 @@
 		rows[id]?.reveal();
 	}
 
+	// Drag-and-drop reorder, within one subgroup.
+	function beginDrag(event: DragEvent, id: number) {
+		draggedId = id;
+		if (event.dataTransfer) {
+			event.dataTransfer.effectAllowed = 'move';
+			event.dataTransfer.setData('text/plain', String(id));
+		}
+	}
+
+	function allowDrop(event: DragEvent) {
+		event.preventDefault();
+	}
+
+	function dropOn(event: DragEvent, targetId: number) {
+		event.preventDefault();
+		const id = draggedId;
+		draggedId = null;
+		if (id === null || id === targetId) return;
+		const from = contacts.findIndex((contact) => contact.id === id);
+		const target = contacts.find((contact) => contact.id === targetId);
+		if (from === -1 || !target) return;
+		const dragged = contacts[from];
+		if (groupKey(dragged.subgroup) !== groupKey(target.subgroup)) return; // only reorder within the same subgroup
+
+		// Drop in the lower half of the target row: insert after it (so the last spot is reachable);
+		// upper half: before it.
+		const element = event.currentTarget as HTMLElement;
+		const rect = element.getBoundingClientRect();
+		const after = event.clientY > rect.top + rect.height / 2;
+
+		const reordered = [...contacts];
+		reordered.splice(from, 1);
+		const to = reordered.findIndex((contact) => contact.id === targetId) + (after ? 1 : 0);
+		reordered.splice(to, 0, dragged);
+		contacts = reordered;
+		void persistOrder(
+			dragged.subgroup,
+			reordered.filter((contact) => groupKey(contact.subgroup) === groupKey(dragged.subgroup)).map((contact) => contact.id)
+		);
+	}
+
+	function endDrag() {
+		draggedId = null;
+	}
+
+	async function persistOrder(subgroup: string, ids: number[]) {
+		try {
+			const response = await fetch('/contacts/reorder', {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ group: name, subgroup, ids })
+			});
+			if (!response.ok) reload();
+		} catch {
+			reload();
+		}
+	}
+
 	// Calls loadMore when the element comes within 300px of the screen.
 	function loadWhenVisible(node: HTMLElement) {
 		const observer = new IntersectionObserver((entries) => {
@@ -112,11 +188,27 @@
 	>
 		<Highlight text={name} {search} />
 	</h2>
-	<ul>
-		{#each contacts as contact (contact.id)}
-			<ContactRow bind:this={rows[contact.id]} {contact} {search} {onchanged} ondeleted={remove} />
-		{/each}
-	</ul>
+	{#each subgroups as subgroup (subgroup.key)}
+		{#if subgroup.subgroup}
+			<h3 class="px-4 py-1 text-xs font-semibold tracking-wide text-base-content/50 uppercase">{subgroup.subgroup}</h3>
+		{/if}
+		<ul>
+			{#each subgroup.contacts as contact (contact.id)}
+				<ContactRow
+					bind:this={rows[contact.id]}
+					{contact}
+					{search}
+					{groupNames}
+					{onchanged}
+					ondeleted={remove}
+					ondragstart={(event) => beginDrag(event, contact.id)}
+					ondragover={allowDrop}
+					ondrop={(event) => dropOn(event, contact.id)}
+					ondragend={endDrag}
+				/>
+			{/each}
+		</ul>
+	{/each}
 	{#if loadState !== SectionLoadState.Complete}
 		<!-- Re-created after every chunk, so a placeholder that is still on screen triggers the next load. -->
 		{#key `${generation}:${next}`}
