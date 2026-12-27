@@ -15,6 +15,11 @@ export const hi: Dictionary = {
 	'theme.toggle': 'डार्क मोड चालू/बंद करें',
 	'theme.switchToLight': 'लाइट मोड पर जाएँ',
 	'theme.switchToDark': 'डार्क मोड पर जाएँ',
+	'theme.default': 'डिफ़ॉल्ट',
+	'theme.nord': 'नॉर्ड',
+	'theme.dracula': 'ड्रैकुला',
+	'theme.cupcake': 'कपकेक',
+	'theme.sunset': 'सूर्यास्त',
 
 	'groupList.title': 'समूह सूची',
 	'groupList.open': 'समूह सूची खोलें',
@@ -83,8 +88,13 @@ export const hi: Dictionary = {
 	'export.submit': '{format} निर्यात करें',
 
 	'settings.title': 'सेटिंग्स',
-	'settings.darkMode': 'डार्क मोड',
-	'settings.darkModeHint': 'फ़िलहाल: ऊपर की पट्टी में सूरज/चाँद वाला बटन।',
+	'settings.appearance': 'रूप',
+	'settings.appearanceHint': 'लाइट, डार्क या डिवाइस के अनुसार।',
+	'settings.system': 'सिस्टम',
+	'settings.light': 'लाइट',
+	'settings.dark': 'डार्क',
+	'settings.theme': 'थीम',
+	'settings.themeHint': 'लाइट और डार्क मोड दोनों के लिए रंग योजना।',
 	'settings.language': 'भाषा',
 
 	'cookies.title': 'कुकीज़',

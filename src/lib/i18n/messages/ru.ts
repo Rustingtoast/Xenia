@@ -15,6 +15,11 @@ export const ru: Dictionary = {
 	'theme.toggle': 'Переключить тёмную тему',
 	'theme.switchToLight': 'Включить светлую тему',
 	'theme.switchToDark': 'Включить тёмную тему',
+	'theme.default': 'По умолчанию',
+	'theme.nord': 'Норд',
+	'theme.dracula': 'Дракула',
+	'theme.cupcake': 'Капкейк',
+	'theme.sunset': 'Закат',
 
 	'groupList.title': 'Список групп',
 	'groupList.open': 'Открыть список групп',
@@ -93,8 +98,13 @@ export const ru: Dictionary = {
 	'export.submit': 'Экспортировать {format}',
 
 	'settings.title': 'Настройки',
-	'settings.darkMode': 'Тёмная тема',
-	'settings.darkModeHint': 'Пока что: кнопка с солнцем/луной на верхней панели.',
+	'settings.appearance': 'Оформление',
+	'settings.appearanceHint': 'Светлая, тёмная или как на устройстве.',
+	'settings.system': 'Системная',
+	'settings.light': 'Светлая',
+	'settings.dark': 'Тёмная',
+	'settings.theme': 'Тема',
+	'settings.themeHint': 'Цветовая схема для светлой и тёмной темы.',
 	'settings.language': 'Язык',
 
 	'cookies.title': 'Файлы cookie',

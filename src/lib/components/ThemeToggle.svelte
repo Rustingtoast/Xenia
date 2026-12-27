@@ -1,60 +1,27 @@
 <script lang="ts">
-	// Light/dark toggle that follows the system theme until the user picks one.
-	// - No saved choice: no data-theme on <html>, so daisyUI follows the OS (live).
-	// - Toggling saves "light" or "dark" in localStorage and sets data-theme.
-	// - Toggling back to whatever the OS uses clears the saved choice: the page follows the OS again.
-	// The saved choice is applied before first paint by the inline script in src/app.html.
+	// Light/dark toggle that works with every colour scheme and follows the system theme until picked.
+	// - No saved choice: the default scheme leaves data-theme unset, so daisyUI follows the OS (live).
+	// - Toggling saves "light" or "dark" and applies that variant of the selected colour scheme.
+	// - Toggling back to whatever the OS uses clears the saved choice: the mode follows the OS again.
+	// The saved choices are applied before first paint by the inline script in src/app.html.
 	import { onMount } from 'svelte';
 	import { t } from '#lib/i18n/t.js';
-	import { Theme, isTheme } from '#lib/theme.js';
+	import { Theme } from '#lib/theme.js';
+	import { initializeTheme, resolvedTheme, toggleTheme } from '#lib/theme-store.svelte.js';
 
-	const STORAGE_KEY = 'theme';
-	let current = $state<Theme>(Theme.Light);
+	let current = $derived(resolvedTheme());
 	let mounted = $state(false);
 	const label = $derived(
 		!mounted ? t('theme.toggle') : current === Theme.Dark ? t('theme.switchToLight') : t('theme.switchToDark')
 	);
 
-	function systemTheme(): Theme {
-		return matchMedia('(prefers-color-scheme: dark)').matches ? Theme.Dark : Theme.Light;
-	}
-
-	function sync() {
-		const saved = document.documentElement.dataset.theme;
-		current = isTheme(saved) ? saved : systemTheme();
-	}
-
-	function save(theme: Theme | null) {
-		try {
-			if (theme) localStorage.setItem(STORAGE_KEY, theme);
-			else localStorage.removeItem(STORAGE_KEY);
-		} catch {
-			// Storage blocked (private mode, etc.): the toggle still works for this page view.
-		}
-	}
-
-	function toggle() {
-		const next = current === Theme.Dark ? Theme.Light : Theme.Dark;
-		if (next === systemTheme()) {
-			save(null);
-			delete document.documentElement.dataset.theme;
-		} else {
-			save(next);
-			document.documentElement.dataset.theme = next;
-		}
-		sync();
-	}
-
 	onMount(() => {
-		const media = matchMedia('(prefers-color-scheme: dark)');
-		sync();
+		initializeTheme();
 		mounted = true;
-		media.addEventListener('change', sync);
-		return () => media.removeEventListener('change', sync);
 	});
 </script>
 
-<button type="button" class="btn btn-ghost btn-circle" aria-label={label} title={label} onclick={toggle}>
+<button type="button" class="btn btn-ghost btn-circle" aria-label={label} title={label} onclick={toggleTheme}>
 	{#if mounted && current === Theme.Dark}
 		<!-- Sun: shown in dark mode (the theme you'd switch to) -->
 		<svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"

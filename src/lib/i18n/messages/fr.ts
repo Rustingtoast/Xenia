@@ -17,6 +17,11 @@ export const fr: Dictionary = {
 	'theme.toggle': 'Activer ou désactiver le mode sombre',
 	'theme.switchToLight': 'Passer en mode clair',
 	'theme.switchToDark': 'Passer en mode sombre',
+	'theme.default': 'Par défaut',
+	'theme.nord': 'Nord',
+	'theme.dracula': 'Dracula',
+	'theme.cupcake': 'Cupcake',
+	'theme.sunset': 'Crépuscule',
 
 	'groupList.title': 'Liste des groupes',
 	'groupList.open': 'Ouvrir la liste des groupes',
@@ -89,8 +94,13 @@ export const fr: Dictionary = {
 	'export.submit': 'Exporter {format}',
 
 	'settings.title': 'Paramètres',
-	'settings.darkMode': 'Mode sombre',
-	'settings.darkModeHint': 'Pour l’instant : le bouton soleil/lune dans la barre du haut.',
+	'settings.appearance': 'Apparence',
+	'settings.appearanceHint': 'Clair, sombre ou comme votre appareil.',
+	'settings.system': 'Système',
+	'settings.light': 'Clair',
+	'settings.dark': 'Sombre',
+	'settings.theme': 'Thème',
+	'settings.themeHint': 'Jeu de couleurs pour les modes clair et sombre.',
 	'settings.language': 'Langue',
 
 	'cookies.title': 'Cookies',

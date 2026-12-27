@@ -1,9 +1,16 @@
 <script lang="ts">
-	// App settings: General (language, dark mode placeholder), Security (password, two-factor
+	// App settings: General (language, appearance, colour scheme), Security (password, two-factor
 	// authentication) and Updates (check, download, restart).
-	import type { Translatable } from '#lib/i18n/index.js';
+	import type { MessageKey, Translatable } from '#lib/i18n/index.js';
 	import { t } from '#lib/i18n/t.js';
 	import { SettingsTab } from '#lib/settings.js';
+	import { Appearance, COLOR_SCHEMES, ColorScheme, isColorScheme } from '#lib/theme.js';
+	import {
+		colorScheme,
+		setColorScheme,
+		setThemePreference,
+		themePreference
+	} from '#lib/theme-store.svelte.js';
 	import { UpdateState, displayVersion, updateErrorKey, updatePercent } from '#lib/updates.js';
 	import {
 		checkForUpdates,
@@ -19,6 +26,21 @@
 	const status = $derived(updateStatus());
 	const progressPercent = $derived(updatePercent(status?.progress ?? null));
 	const version = $derived(status?.release ? displayVersion(status.release.version) : '');
+	const appearance = $derived(themePreference());
+	const scheme = $derived(colorScheme());
+	const APPEARANCES = [Appearance.System, Appearance.Light, Appearance.Dark] as const;
+	const APPEARANCE_KEYS: Record<Appearance, MessageKey> = {
+		[Appearance.System]: 'settings.system',
+		[Appearance.Light]: 'settings.light',
+		[Appearance.Dark]: 'settings.dark'
+	};
+	const THEME_KEYS: Record<ColorScheme, MessageKey> = {
+		[ColorScheme.Default]: 'theme.default',
+		[ColorScheme.Nord]: 'theme.nord',
+		[ColorScheme.Dracula]: 'theme.dracula',
+		[ColorScheme.Cupcake]: 'theme.cupcake',
+		[ColorScheme.Sunset]: 'theme.sunset'
+	};
 
 	let currentPassword = $state('');
 	let newPassword = $state('');
@@ -237,6 +259,30 @@
 				: 'text-base-content/75 hover:bg-base-100/60 hover:text-base-content'
 		];
 	}
+
+	function appearanceClass(active: boolean) {
+		return [
+			'flex-1 rounded-box px-2 py-1.5 text-center text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:flex-none sm:px-3 sm:text-sm',
+			active
+				? 'bg-base-100 text-base-content shadow-sm ring-1 ring-base-content/15'
+				: 'text-base-content/75 hover:bg-base-100/60 hover:text-base-content'
+		];
+	}
+
+	// Arrow keys move through the appearance choices, like a native radio group.
+	function handleAppearanceKey(event: KeyboardEvent, index: number) {
+		const count = APPEARANCES.length;
+		let next: number | null = null;
+		if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (index - 1 + count) % count;
+		else if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % count;
+		if (next === null) return;
+		event.preventDefault();
+		setThemePreference(APPEARANCES[next]);
+	}
+
+	function changeColorScheme(event: Event & { currentTarget: HTMLSelectElement }) {
+		if (isColorScheme(event.currentTarget.value)) setColorScheme(event.currentTarget.value);
+	}
 </script>
 
 <dialog bind:this={dialog} class="modal modal-bottom sm:modal-middle" aria-labelledby="settings-title">
@@ -289,12 +335,48 @@
 						<label for="settings-language" class="font-medium">{t('settings.language')}</label>
 						<LanguageSelect id="settings-language" class="w-44 shrink-0" />
 					</li>
-					<li class="flex items-center justify-between gap-4 py-3">
-						<div>
-							<p class="font-medium">{t('settings.darkMode')}</p>
-							<p class="text-sm text-base-content/60">{t('settings.darkModeHint')}</p>
+					<li class="py-3">
+						<div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+							<div class="min-w-0">
+								<p id="settings-appearance-label" class="font-medium">{t('settings.appearance')}</p>
+								<p class="text-sm text-base-content/60">{t('settings.appearanceHint')}</p>
+							</div>
+							<div
+								role="radiogroup"
+								aria-labelledby="settings-appearance-label"
+								class="flex w-full shrink-0 gap-1 rounded-box border border-base-content/10 bg-base-300/60 p-1 sm:w-auto"
+							>
+								{#each APPEARANCES as option, index (option)}
+									<button
+										type="button"
+										role="radio"
+										aria-checked={appearance === option}
+										tabindex={appearance === option ? 0 : -1}
+										class={appearanceClass(appearance === option)}
+										onclick={() => setThemePreference(option)}
+										onkeydown={(event) => handleAppearanceKey(event, index)}
+									>
+										{t(APPEARANCE_KEYS[option])}
+									</button>
+								{/each}
+							</div>
 						</div>
-						<span class="badge shrink-0 badge-ghost">{t('common.comingSoon')}</span>
+					</li>
+					<li class="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+						<div class="min-w-0">
+							<label for="settings-theme" class="font-medium">{t('settings.theme')}</label>
+							<p class="text-sm text-base-content/60">{t('settings.themeHint')}</p>
+						</div>
+						<select
+							id="settings-theme"
+							class="select w-full shrink-0 sm:w-44"
+							value={scheme}
+							onchange={changeColorScheme}
+						>
+							{#each COLOR_SCHEMES as option (option)}
+								<option value={option}>{t(THEME_KEYS[option])}</option>
+							{/each}
+						</select>
 					</li>
 				</ul>
 			</div>

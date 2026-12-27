@@ -15,6 +15,11 @@ export const fi: Dictionary = {
 	'theme.toggle': 'Tumma tila päälle/pois',
 	'theme.switchToLight': 'Vaihda vaaleaan tilaan',
 	'theme.switchToDark': 'Vaihda tummaan tilaan',
+	'theme.default': 'Oletus',
+	'theme.nord': 'Nord',
+	'theme.dracula': 'Dracula',
+	'theme.cupcake': 'Cupcake',
+	'theme.sunset': 'Auringonlasku',
 
 	'groupList.title': 'Ryhmäluettelo',
 	'groupList.open': 'Avaa ryhmäluettelo',
@@ -83,8 +88,13 @@ export const fi: Dictionary = {
 	'export.submit': 'Vie {format}',
 
 	'settings.title': 'Asetukset',
-	'settings.darkMode': 'Tumma tila',
-	'settings.darkModeHint': 'Toistaiseksi: aurinko/kuu-painike yläpalkissa.',
+	'settings.appearance': 'Ulkoasu',
+	'settings.appearanceHint': 'Vaalea, tumma tai laitteen mukaan.',
+	'settings.system': 'Järjestelmä',
+	'settings.light': 'Vaalea',
+	'settings.dark': 'Tumma',
+	'settings.theme': 'Teema',
+	'settings.themeHint': 'Väriteema sekä vaaleaan että tummaan tilaan.',
 	'settings.language': 'Kieli',
 
 	'cookies.title': 'Evästeet',

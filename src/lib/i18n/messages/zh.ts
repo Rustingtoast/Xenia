@@ -15,6 +15,11 @@ export const zh: Dictionary = {
 	'theme.toggle': '切换深色模式',
 	'theme.switchToLight': '切换到浅色模式',
 	'theme.switchToDark': '切换到深色模式',
+	'theme.default': '默认',
+	'theme.nord': '北欧',
+	'theme.dracula': '德古拉',
+	'theme.cupcake': '纸杯蛋糕',
+	'theme.sunset': '日落',
 
 	'groupList.title': '分组列表',
 	'groupList.open': '打开分组列表',
@@ -83,8 +88,13 @@ export const zh: Dictionary = {
 	'export.submit': '导出 {format}',
 
 	'settings.title': '设置',
-	'settings.darkMode': '深色模式',
-	'settings.darkModeHint': '目前：请使用顶部栏中的太阳/月亮按钮。',
+	'settings.appearance': '外观',
+	'settings.appearanceHint': '浅色、深色或跟随设备。',
+	'settings.system': '系统',
+	'settings.light': '浅色',
+	'settings.dark': '深色',
+	'settings.theme': '主题',
+	'settings.themeHint': '同时用于浅色和深色模式的配色方案。',
 	'settings.language': '语言',
 
 	'cookies.title': 'Cookie',

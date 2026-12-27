@@ -10,11 +10,26 @@
 		<link rel="icon" href="%sveltekit.assets%/icon.svg" type="image/svg+xml" />
 		<link rel="apple-touch-icon" href="%sveltekit.assets%/icon.png" />
 		<script>
-			// Apply a saved light/dark choice before the first paint (no flash).
-			// Without one, daisyUI follows the OS. See src/lib/components/ThemeToggle.svelte.
+			// Apply the saved light/dark mode and colour scheme before the first paint (no flash).
+			// Without a saved mode, the default scheme follows the OS; extra schemes resolve to their
+			// light/dark variant. See src/lib/theme.ts and src/lib/theme-store.svelte.ts.
 			try {
-				var theme = localStorage.getItem('theme');
-				if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+				var mode = localStorage.getItem('theme');
+				if (mode !== 'light' && mode !== 'dark') mode = null;
+				var scheme = localStorage.getItem('colorScheme');
+				var themes = {
+					nord: ['nord', 'nord-dark'],
+					dracula: ['dracula-light', 'dracula'],
+					cupcake: ['cupcake', 'cupcake-dark'],
+					sunset: ['sunset-light', 'sunset']
+				};
+				if (!Object.prototype.hasOwnProperty.call(themes, scheme)) scheme = 'default';
+				if (scheme === 'default') {
+					if (mode) document.documentElement.dataset.theme = mode;
+				} else {
+					var dark = mode ? mode === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+					document.documentElement.dataset.theme = themes[scheme][dark ? 1 : 0];
+				}
 			} catch (e) {}
 		</script>
 		%sveltekit.head%

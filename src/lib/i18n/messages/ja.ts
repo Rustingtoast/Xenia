@@ -15,6 +15,11 @@ export const ja: Dictionary = {
 	'theme.toggle': 'ダークモードの切り替え',
 	'theme.switchToLight': 'ライトモードに切り替え',
 	'theme.switchToDark': 'ダークモードに切り替え',
+	'theme.default': 'デフォルト',
+	'theme.nord': 'ノルド',
+	'theme.dracula': 'ドラキュラ',
+	'theme.cupcake': 'カップケーキ',
+	'theme.sunset': 'サンセット',
 
 	'groupList.title': 'グループ一覧',
 	'groupList.open': 'グループ一覧を開く',
@@ -83,8 +88,13 @@ export const ja: Dictionary = {
 	'export.submit': '{format} をエクスポート',
 
 	'settings.title': '設定',
-	'settings.darkMode': 'ダークモード',
-	'settings.darkModeHint': '現在は上部バーの太陽/月ボタンを使用してください。',
+	'settings.appearance': '外観',
+	'settings.appearanceHint': 'ライト、ダーク、またはデバイスに合わせる。',
+	'settings.system': 'システム',
+	'settings.light': 'ライト',
+	'settings.dark': 'ダーク',
+	'settings.theme': 'テーマ',
+	'settings.themeHint': 'ライトとダークの両方に使える配色です。',
 	'settings.language': '言語',
 
 	'cookies.title': 'Cookie',
