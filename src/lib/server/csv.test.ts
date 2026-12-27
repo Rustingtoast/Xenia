@@ -73,6 +73,24 @@ describe('buildContactsCsv', () => {
 		expect(csv).toBe('\uFEFFGroup,Label,Subgroup,Phone number,Description,Fields,Added\r\n');
 	});
 
+	test('exports custom fields joined by line breaks, quoting the cell', () => {
+		const bytes = buildContactsCsv(
+			[
+				{
+					...contacts[0],
+					fields: [
+						{ name: 'Email', value: 'a@b.c' },
+						{ name: 'Note', value: 'has,comma' }
+					]
+				}
+			],
+			Locale.English,
+			{ now, timeZone: 'UTC' }
+		);
+		const csv = decoder.decode(bytes);
+		expect(csv).toContain('"Email: a@b.c\nNote: has,comma"');
+	});
+
 	test('names the CSV file with the date and extension', () => {
 		expect(contactsExportFilename(ExportFormat.Csv, { now, timeZone: 'UTC' })).toBe(
 			'xenia-phonebook-2026-12-22.csv'

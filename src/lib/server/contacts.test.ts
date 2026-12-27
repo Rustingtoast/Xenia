@@ -12,6 +12,7 @@ import {
 	groupCounts,
 	listAllContacts,
 	listPosition,
+	normalize,
 	reorderContacts,
 	sectionChunk,
 	updateContact,
@@ -93,6 +94,23 @@ describe('validateContact', () => {
 			]
 		});
 		expect(values.fields).toEqual([{ name: 'Email', value: 'a@b.c' }]);
+	});
+
+	test('limits the subgroup and custom field lengths', () => {
+		expect(validateContact({ ...valid, subgroup: 'x'.repeat(101) }).errors.subgroup).toEqual([
+			{ key: 'validation.tooLong', params: { max: 100 } }
+		]);
+		expect(validateContact({ ...valid, fields: [{ name: 'x'.repeat(101), value: 'v' }] }).errors.fields).toEqual([
+			{ key: 'validation.tooLong', params: { max: 100 } }
+		]);
+		expect(validateContact({ ...valid, fields: [{ name: 'n', value: 'x'.repeat(501) }] }).errors.fields).toEqual([
+			{ key: 'validation.tooLong', params: { max: 500 } }
+		]);
+	});
+
+	test('normalize trims and collapses repeated spaces', () => {
+		expect(normalize('  New   York  ')).toBe('New York');
+		expect(normalize('  single  word ')).toBe('single word');
 	});
 });
 
@@ -307,10 +325,19 @@ test('reorderContacts rejects duplicate or foreign ids', () => {
 	expect(reorderContacts(db, TEST_USER_ID, 'Family', '', [a.id, other.id])).toBe(false); // foreign group
 });
 
+test('reorderContacts accepts an empty list as a no-op', () => {
+	expect(reorderContacts(db, TEST_USER_ID, 'Family', '', [])).toBe(true);
+});
+
 test('list positions survive the round trip through a URL, and junk is rejected', () => {
 	const position = listPosition(addContact(db, { groupName: 'Café "Zürich"' }));
 	expect(decodeListPosition(encodeListPosition(position))).toEqual(position);
-	for (const junk of ['not-a-position', '', Buffer.from('[1,2,3]').toString('base64url')]) {
+	for (const junk of [
+		'not-a-position',
+		'',
+		Buffer.from('[1,2,3]').toString('base64url'),
+		Buffer.from(JSON.stringify(['a', 1.5, 3])).toString('base64url') // non-integer position
+	]) {
 		expect(decodeListPosition(junk)).toBeNull();
 	}
 });

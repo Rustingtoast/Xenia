@@ -87,6 +87,30 @@ describe('createXlsx', () => {
 			rmSync(dirname(file), { recursive: true, force: true });
 		}
 	});
+
+	test('clamps the ZIP date field to the DOS range for pre-1980 dates', () => {
+		const file = workbookFile(
+			createXlsx(
+				{ name: 'Old', columns: [{ header: 'A' }], rows: [] },
+				new Date('1900-01-01T00:00:00Z')
+			)
+		);
+		try {
+			expect(Bun.spawnSync(['unzip', '-t', file], { stdout: 'ignore', stderr: 'ignore' }).exitCode).toBe(0);
+		} finally {
+			rmSync(dirname(file), { recursive: true, force: true });
+		}
+	});
+
+	test('names columns past Z with two letters', () => {
+		const columns = Array.from({ length: 27 }, (_, index) => ({ header: `C${index}` }));
+		const file = workbookFile(createXlsx({ name: 'Wide', columns, rows: [[]] }));
+		try {
+			expect(unzip(file, 'xl/worksheets/sheet1.xml')).toContain('<dimension ref="A1:AA2"/>');
+		} finally {
+			rmSync(dirname(file), { recursive: true, force: true });
+		}
+	});
 });
 
 describe('buildContactsWorkbook', () => {
@@ -166,5 +190,6 @@ describe('buildContactsWorkbook', () => {
 		expect(resolveTimeZone('Not/AZone')).toBeUndefined();
 		expect(resolveTimeZone('')).toBeUndefined();
 		expect(resolveTimeZone(null)).toBeUndefined();
+		expect(resolveTimeZone('x'.repeat(101))).toBeUndefined(); // too long to be a zone
 	});
 });

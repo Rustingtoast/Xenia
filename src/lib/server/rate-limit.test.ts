@@ -46,3 +46,11 @@ test('distinct keys are limited independently', () => {
 	expect(isRateLimited('a', LIMIT, WINDOW, 3)).toBe(true);
 	expect(isRateLimited('b', LIMIT, WINDOW, 3)).toBe(false);
 });
+
+test('prunes expired buckets once the map grows large', () => {
+	// Fill the map past its prune threshold with buckets that have already expired.
+	for (let i = 0; i < 5000; i++) rateLimit(`bulk-${i}`, 1, 1000, 0);
+	// The next call triggers prune(2000), which drops all 5000 expired buckets first.
+	expect(rateLimit('fresh', 1, 1000, 2000)).toBe(true);
+	expect(isRateLimited('bulk-0', 1, 1000, 2000)).toBe(false); // pruned, not still limited
+});
