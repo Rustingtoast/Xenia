@@ -17,7 +17,8 @@
 		"test:e2e": "playwright test",
 		"db:setup": "bun scripts/db.ts migrate",
 		"db:seed": "bun scripts/db.ts seed",
-		"db:reset": "bun scripts/db.ts reset"
+		"db:reset": "bun scripts/db.ts reset",
+		"db:test-data": "bun scripts/db.ts test-data"
 	},
 	"devDependencies": {
 		"@playwright/test": "1.65.0",
