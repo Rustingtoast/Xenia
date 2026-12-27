@@ -20,7 +20,6 @@ test('shows group sections, the Group list and the contact rows', async ({ page 
 	const row = page.locator(rowSelector(family));
 	await expect(row.locator(rowField('phone-number'))).toHaveText('+1 555-0101');
 	await expect(row.getByRole('link')).toHaveCount(0); // plain text: Xenia doesn't dial numbers
-	await expect(row).toContainText('Family');
 	await expect(row).toContainText('Zurich');
 });
 
@@ -131,5 +130,5 @@ test('the phone layout is a centered, phone-wide column with the number first an
 	await expect(row.locator(':scope > div .badge')).toBeHidden(); // the group is in the section heading, not repeated per entry
 
 	await page.setViewportSize({ width: 1400, height: 900 });
-	await expect(row.locator(':scope > div .badge')).toBeVisible(); // desktop keeps the Group column
+	await expect(row.locator(':scope > div .badge')).toHaveCount(0); // the group is never repeated per entry
 });

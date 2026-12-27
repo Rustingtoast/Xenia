@@ -29,10 +29,19 @@ for (const [screen, viewport] of [
 		const dialog = page.getByRole('dialog', { name: 'Contact details' });
 		await expect(dialog).toBeVisible();
 		await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused();
-		for (const field of Object.values(ContactField)) {
+		// Every field that has a value is shown; subgroup and custom fields are hidden when empty.
+		for (const field of [
+			ContactField.Group,
+			ContactField.Label,
+			ContactField.PhoneNumber,
+			ContactField.Description,
+			ContactField.Added
+		]) {
 			const label = translate(en, Locale.English, CONTACT_FIELD_LABELS[field]);
 			await expect(dialog.getByText(label, { exact: true })).toBeVisible();
 		}
+		await expect(dialog.getByText(translate(en, Locale.English, CONTACT_FIELD_LABELS[ContactField.Subgroup]), { exact: true })).toHaveCount(0);
+		await expect(dialog.getByText(translate(en, Locale.English, CONTACT_FIELD_LABELS[ContactField.Fields]), { exact: true })).toHaveCount(0);
 		await expect(dialog.locator(`[data-field="${ContactField.Label}"]`)).toHaveText('Zurich');
 		await expect(dialog.locator(`[data-field="${ContactField.Group}"]`)).toHaveText('Doctors');
 		await expect(dialog.locator(`[data-field="${ContactField.Description}"]`)).toHaveText(LONG_DESCRIPTION);
