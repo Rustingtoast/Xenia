@@ -11,7 +11,7 @@ beforeEach(() => {
 });
 
 test('a deleted contact can be restored from its undo token, with the same id and data', async () => {
-	const original = addContact(db, { groupName: 'Family', location: 'Zurich', phoneNumber: '+1 555-0101', description: 'Mum' });
+	const original = addContact(db, { groupName: 'Family', label: 'Zurich', phoneNumber: '+1 555-0101', description: 'Mum' });
 	const token = await createUndoToken(original, TEST_USER_ID, SECRET);
 	deleteContact(db, TEST_USER_ID, original.id);
 
@@ -20,7 +20,7 @@ test('a deleted contact can be restored from its undo token, with the same id an
 	expect(restored).toMatchObject({
 		id: original.id,
 		groupName: 'Family',
-		location: 'Zurich',
+		label: 'Zurich',
 		phoneNumber: '+1 555-0101',
 		description: 'Mum',
 		createdAt: original.createdAt

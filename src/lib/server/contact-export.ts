@@ -10,20 +10,24 @@ import { createPdf } from './pdf.js';
 import { createXlsx, type XlsxColumn } from './xlsx.js';
 
 const COLUMN_WIDTHS: Record<ContactField, number> = {
-	[ContactField.PhoneNumber]: 22,
 	[ContactField.Group]: 20,
-	[ContactField.Location]: 20,
+	[ContactField.Label]: 20,
+	[ContactField.Subgroup]: 20,
+	[ContactField.PhoneNumber]: 22,
 	[ContactField.Description]: 50,
+	[ContactField.Fields]: 40,
 	[ContactField.Added]: 20
 };
 
-const WRAPPED_FIELDS = new Set<ContactField>([ContactField.Description]);
+const WRAPPED_FIELDS = new Set<ContactField>([ContactField.Description, ContactField.Fields]);
 const PDF_COLUMN_WEIGHTS: Record<ContactField, number> = {
-	[ContactField.PhoneNumber]: 0.15,
-	[ContactField.Group]: 0.14,
-	[ContactField.Location]: 0.14,
-	[ContactField.Description]: 0.42,
-	[ContactField.Added]: 0.15
+	[ContactField.Group]: 0.12,
+	[ContactField.Label]: 0.13,
+	[ContactField.Subgroup]: 0.12,
+	[ContactField.PhoneNumber]: 0.13,
+	[ContactField.Description]: 0.3,
+	[ContactField.Fields]: 0.12,
+	[ContactField.Added]: 0.08
 };
 const CSV_BOM = '\uFEFF';
 

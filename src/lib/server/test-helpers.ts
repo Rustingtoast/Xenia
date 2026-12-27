@@ -20,7 +20,7 @@ export const TEST_USER_ID = 1;
 export function addContact(db: Database, overrides: Partial<ContactInput> = {}) {
 	return createContact(db, TEST_USER_ID, {
 		groupName: 'Friends',
-		location: 'Basel',
+		label: 'Basel',
 		phoneNumber: '+41 79 123 45 67',
 		...overrides
 	});

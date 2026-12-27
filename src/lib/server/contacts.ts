@@ -7,17 +7,39 @@ import {
 	compactPhoneSearch,
 	normalizeSearch,
 	type Contact,
+	type CustomField,
 	type GroupCount
 } from '../contacts.js';
 import { message, type Translatable } from '../i18n/index.js';
 
 /** What a user enters for a contact. */
-export type ContactInput = { groupName: string; location: string; phoneNumber: string; description?: string };
+export type ContactInput = {
+	groupName: string;
+	/** Optional level below the group; empty when not set. */
+	subgroup?: string;
+	label: string;
+	phoneNumber: string;
+	description?: string;
+	fields?: CustomField[];
+};
+
+/** A validated, normalized contact. */
+export type ContactValues = {
+	groupName: string;
+	subgroup: string;
+	label: string;
+	phoneNumber: string;
+	description: string;
+	fields: CustomField[];
+};
 
 /** Longest allowed description (characters). */
 export const DESCRIPTION_MAX_LENGTH = 1000;
 /** Fewest digits a phone number needs. */
 export const PHONE_MIN_DIGITS = 3;
+/** Longest allowed custom field name / value (characters). */
+export const FIELD_NAME_MAX_LENGTH = 100;
+export const FIELD_VALUE_MAX_LENGTH = 500;
 
 /** Field → error messages (shown in the reader's language by the form). Empty when valid. */
 export type ValidationErrors = Partial<Record<keyof ContactInput, Translatable[]>>;
@@ -28,18 +50,21 @@ export class ContactValidationError extends Error {
 	}
 }
 
-/** A contact's place in its group's list order: [location, phone, id]. Chunks continue after one. */
-export type ListPosition = [string, string, number];
+/** A contact's place in its group's list order: [subgroup, position, id]. Chunks continue after one. */
+export type ListPosition = [string, number, number];
+
+/** A contact row straight from the table, before its custom fields are attached. */
+type ContactRow = Omit<Contact, 'fields'>;
 
 const SELECT_CONTACT = `
-	SELECT id, group_name AS groupName, location, phone_number AS phoneNumber, description,
-	       created_at AS createdAt, updated_at AS updatedAt
+	SELECT id, group_name AS groupName, subgroup, label, phone_number AS phoneNumber, description,
+	       position, created_at AS createdAt, updated_at AS updatedAt
 	FROM contacts`;
 
-// Order within a group. group_name and location are NOCASE columns; with `group_name = ?` this is
-// exactly the contacts_group_order index (+ the row id).
-const GROUP_ORDER = 'ORDER BY location, phone_number, id';
-const AFTER_POSITION = '(location, phone_number, id) > (?, ?, ?)';
+// Order within a group. group_name and subgroup are compared with `group_name = ?` / `subgroup = ?`;
+// with `group_name = ?` this is exactly the contacts_group_order index (+ the row id).
+const GROUP_ORDER = 'ORDER BY subgroup, position, id';
+const AFTER_POSITION = '(subgroup, position, id) > (?, ?, ?)';
 
 /** A character as an SQL expression, e.g. char(10) for a line break: nothing to quote or escape. */
 const sqlChar = (char: string) => `char(${char.charCodeAt(0)})`;
@@ -56,7 +81,7 @@ const DESCRIPTION_ONE_LINE = (() => {
 	return `REPLACE(REPLACE(REPLACE(${spaced}, ' ', ${open} || ${close}), ${close} || ${open}, ''), ${open} || ${close}, ' ')`;
 })();
 // Search: the text appears in any of these fields. LIKE ignores A–Z case, like NOCASE.
-const SEARCHED_FIELDS = ['group_name', 'location', 'phone_number', DESCRIPTION_ONE_LINE];
+const SEARCHED_FIELDS = ['group_name', 'label', 'subgroup', 'phone_number', DESCRIPTION_ONE_LINE];
 // The phone number without its separators, so "5550101" finds "+1 555-0101" (see compactPhoneSearch).
 const PHONE_COMPACT = PHONE_SEPARATORS.reduce((sql, char) => `REPLACE(${sql}, ${sqlChar(char)}, '')`, 'phone_number');
 
@@ -109,22 +134,37 @@ export function normalize(value: string): string {
 	return value.trim().replace(/ {2,}/g, ' ');
 }
 
+/** Custom fields, trimmed and with unnamed (empty-name) fields dropped. */
+function normalizeFields(input: CustomField[]): CustomField[] {
+	const fields: CustomField[] = [];
+	for (const field of input) {
+		const name = normalize(field.name ?? '');
+		if (name === '') continue;
+		fields.push({ name, value: (field.value ?? '').trim() });
+	}
+	return fields;
+}
+
 /** Normalizes the input and checks it. Returns the clean values and any errors. */
-export function validateContact(input: ContactInput): { values: Required<ContactInput>; errors: ValidationErrors } {
-	const values = {
+export function validateContact(input: ContactInput): { values: ContactValues; errors: ValidationErrors } {
+	const values: ContactValues = {
 		groupName: normalize(input.groupName ?? ''),
-		location: normalize(input.location ?? ''),
+		subgroup: normalize(input.subgroup ?? ''),
+		label: normalize(input.label ?? ''),
 		phoneNumber: normalize(input.phoneNumber ?? ''),
 		// Only trimmed: line breaks and spacing inside are the user's.
-		description: (input.description ?? '').trim()
+		description: (input.description ?? '').trim(),
+		fields: normalizeFields(input.fields ?? [])
 	};
 	const errors: ValidationErrors = {};
 	const add = (field: keyof ContactInput, error: Translatable) => (errors[field] ??= []).push(error);
 
-	for (const field of ['groupName', 'location'] as const) {
+	for (const field of ['groupName', 'label'] as const) {
 		if (!values[field]) add(field, message('validation.blank'));
 		else if (values[field].length > 100) add(field, message('validation.tooLong', { max: 100 }));
 	}
+	if (values.subgroup.length > 100) add('subgroup', message('validation.tooLong', { max: 100 }));
+
 	const phone = values.phoneNumber;
 	if (!phone) add('phoneNumber', message('validation.blank'));
 	else {
@@ -137,7 +177,58 @@ export function validateContact(input: ContactInput): { values: Required<Contact
 	if (values.description.length > DESCRIPTION_MAX_LENGTH) {
 		add('description', message('validation.tooLong', { max: DESCRIPTION_MAX_LENGTH }));
 	}
+	for (const field of values.fields) {
+		if (field.name.length > FIELD_NAME_MAX_LENGTH) {
+			add('fields', message('validation.tooLong', { max: FIELD_NAME_MAX_LENGTH }));
+			break;
+		}
+		if (field.value.length > FIELD_VALUE_MAX_LENGTH) {
+			add('fields', message('validation.tooLong', { max: FIELD_VALUE_MAX_LENGTH }));
+			break;
+		}
+	}
 	return { values, errors };
+}
+
+/** Attaches each contact's custom fields (one query for the whole batch). */
+function attachFields(db: Database, contacts: ContactRow[]): Contact[] {
+	if (contacts.length === 0) return [];
+	const placeholders = contacts.map(() => '?').join(',');
+	const rows = db
+		.query<{ contactId: number; name: string; value: string }, number[]>(
+			`SELECT contact_id AS contactId, name, value FROM contact_fields WHERE contact_id IN (${placeholders}) ORDER BY contact_id, position, id`
+		)
+		.all(...contacts.map((contact) => contact.id));
+	const byContact = new Map<number, CustomField[]>();
+	for (const row of rows) {
+		const list = byContact.get(row.contactId) ?? [];
+		list.push({ name: row.name, value: row.value });
+		byContact.set(row.contactId, list);
+	}
+	return contacts.map((contact) => ({ ...contact, fields: byContact.get(contact.id) ?? [] }));
+}
+
+/** Replaces a contact's custom fields (deletes the old ones first). */
+function saveFields(db: Database, contactId: number, fields: CustomField[]): void {
+	db.run('DELETE FROM contact_fields WHERE contact_id = ?', [contactId]);
+	fields.forEach((field, index) => {
+		db.run('INSERT INTO contact_fields (contact_id, name, value, position) VALUES (?, ?, ?, ?)', [
+			contactId,
+			field.name,
+			field.value,
+			index
+		]);
+	});
+}
+
+/** The next position (end) within a group + subgroup: one after the highest position there. */
+function nextPosition(db: Database, userId: number, groupName: string, subgroup: string): number {
+	const row = db
+		.query<{ n: number | null }, [number, string, string]>(
+			'SELECT MAX(position) AS n FROM contacts WHERE user_id = ? AND group_name = ? AND subgroup = ?'
+		)
+		.get(userId, groupName, subgroup)!;
+	return (row.n ?? 0) + 1;
 }
 
 /**
@@ -154,26 +245,31 @@ export function createContact(
 	if (Object.keys(errors).length > 0) throw new ContactValidationError(errors);
 
 	const now = new Date().toISOString();
+	const position = nextPosition(db, userId, values.groupName, values.subgroup);
 	const row = db
 		.query<{ id: number }, (string | number | null)[]>(
-			`INSERT INTO contacts (id, user_id, group_name, location, phone_number, description, created_at, updated_at)
-			 VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`
+			`INSERT INTO contacts (id, user_id, group_name, subgroup, label, phone_number, description, position, created_at, updated_at)
+			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`
 		)
 		.get(
 			restore.id ?? null,
 			userId,
 			values.groupName,
-			values.location,
+			values.subgroup,
+			values.label,
 			values.phoneNumber,
 			values.description,
+			position,
 			restore.createdAt ?? now,
 			now
 		)!;
+	saveFields(db, row.id, values.fields);
 	return findContact(db, userId, row.id)!;
 }
 
 export function findContact(db: Database, userId: number, id: number): Contact | null {
-	return db.query<Contact, [number, number]>(`${SELECT_CONTACT} WHERE id = ? AND user_id = ?`).get(id, userId);
+	const row = db.query<ContactRow, [number, number]>(`${SELECT_CONTACT} WHERE id = ? AND user_id = ?`).get(id, userId);
+	return row ? attachFields(db, [row])[0] : null;
 }
 
 /**
@@ -184,23 +280,37 @@ export function updateContact(db: Database, userId: number, id: number, input: C
 	const { values, errors } = validateContact(input);
 	if (Object.keys(errors).length > 0) throw new ContactValidationError(errors);
 
+	const existing = db
+		.query<{ group_name: string; subgroup: string }, [number, number]>(
+			'SELECT group_name, subgroup FROM contacts WHERE id = ? AND user_id = ?'
+		)
+		.get(id, userId);
+	if (!existing) return null;
+
+	// Moving to another group/subgroup puts the contact at the end of its new place.
+	const moved = existing.group_name !== values.groupName || existing.subgroup !== values.subgroup;
 	const now = new Date().toISOString();
+	const position = moved
+		? nextPosition(db, userId, values.groupName, values.subgroup)
+		: db.query<{ position: number }, [number, number]>('SELECT position FROM contacts WHERE id = ? AND user_id = ?').get(id, userId)!.position;
+
 	const updated = db
 		.query<{ id: number }, (string | number)[]>(
-			`UPDATE contacts SET group_name = ?, location = ?, phone_number = ?, description = ?, updated_at = ?
+			`UPDATE contacts SET group_name = ?, subgroup = ?, label = ?, phone_number = ?, description = ?, position = ?, updated_at = ?
 			 WHERE id = ? AND user_id = ? RETURNING id`
 		)
-		.get(values.groupName, values.location, values.phoneNumber, values.description, now, id, userId);
-	return updated ? findContact(db, userId, updated.id) : null;
+		.get(values.groupName, values.subgroup, values.label, values.phoneNumber, values.description, position, now, id, userId);
+	if (!updated) return null;
+	saveFields(db, updated.id, values.fields);
+	return findContact(db, userId, updated.id);
 }
 
-/** Deletes a contact. Returns it, or null if it didn't exist. */
+/** Deletes a contact (and its custom fields). Returns it, or null if it didn't exist. */
 export function deleteContact(db: Database, userId: number, id: number): Contact | null {
-	return db.query<Contact, [number, number]>(
-		`DELETE FROM contacts WHERE id = ? AND user_id = ?
-		 RETURNING id, group_name AS groupName, location, phone_number AS phoneNumber, description,
-		           created_at AS createdAt, updated_at AS updatedAt`
-	).get(id, userId);
+	const contact = findContact(db, userId, id);
+	if (!contact) return null;
+	db.run('DELETE FROM contacts WHERE id = ? AND user_id = ?', [id, userId]);
+	return contact;
 }
 
 /**
@@ -225,18 +335,19 @@ export function countContacts(db: Database, userId: number): number {
 	return db.query<{ n: number }, [number]>('SELECT COUNT(*) AS n FROM contacts WHERE user_id = ?').get(userId)!.n;
 }
 
-/** Every contact of one user, in the phone book's order (groups, then location and phone within a group). */
+/** Every contact of one user, in the phone book's order (groups, then subgroup and position within a group). */
 export function listAllContacts(db: Database, userId: number): Contact[] {
-	return db
-		.query<Contact, [number]>(
-			`${SELECT_CONTACT} WHERE user_id = ? ORDER BY group_name, location, phone_number, id`
-		)
-		.all(userId);
+	return attachFields(
+		db,
+		db
+			.query<ContactRow, [number]>(`${SELECT_CONTACT} WHERE user_id = ? ORDER BY group_name, subgroup, position, id`)
+			.all(userId)
+	);
 }
 
 /** A contact's place in its group's list order, for continuing a section after it. */
 export function listPosition(contact: Contact): ListPosition {
-	return [contact.location, contact.phoneNumber, contact.id];
+	return [contact.subgroup, contact.position, contact.id];
 }
 
 /**
@@ -255,9 +366,9 @@ export function sectionChunk(
 ): { contacts: Contact[]; more: boolean; remaining: number } {
 	const { where, params } = listFilter({ userId, groupName, after, search });
 	const rows = db
-		.query<Contact, (string | number)[]>(`${SELECT_CONTACT} ${where} ${GROUP_ORDER} LIMIT ?`)
+		.query<ContactRow, (string | number)[]>(`${SELECT_CONTACT} ${where} ${GROUP_ORDER} LIMIT ?`)
 		.all(...params, limit + 1);
-	const contacts = rows.slice(0, limit);
+	const contacts = attachFields(db, rows.slice(0, limit));
 	const more = rows.length > limit;
 	const remaining = more ? countInGroup(db, userId, groupName, listPosition(contacts.at(-1)!), search) : 0;
 	return { contacts, more, remaining };
@@ -267,6 +378,23 @@ export function sectionChunk(
 export function countInGroup(db: Database, userId: number, groupName: string, after?: ListPosition, search = ''): number {
 	const { where, params } = listFilter({ userId, groupName, after, search });
 	return db.query<{ n: number }, (string | number)[]>(`SELECT COUNT(*) AS n FROM contacts ${where}`).get(...params)!.n;
+}
+
+/**
+ * Rewrites positions 1..N in the given order, for one group + subgroup of a user (the drag-and-drop
+ * reorder). Only the listed contacts move; the rest keep their positions.
+ */
+export function reorderContacts(db: Database, userId: number, groupName: string, subgroup: string, orderedIds: number[]): void {
+	const now = new Date().toISOString();
+	const apply = db.transaction(() => {
+		orderedIds.forEach((id, index) => {
+			db.run(
+				'UPDATE contacts SET position = ?, updated_at = ? WHERE id = ? AND user_id = ? AND group_name = ? AND subgroup = ?',
+				[index + 1, now, id, userId, groupName, subgroup]
+			);
+		});
+	});
+	apply();
 }
 
 /** URL-safe string for a list position (used as the `after` query parameter). */
@@ -282,7 +410,7 @@ export function decodeListPosition(value: string): ListPosition | null {
 			Array.isArray(position) &&
 			position.length === 3 &&
 			typeof position[0] === 'string' &&
-			typeof position[1] === 'string' &&
+			Number.isInteger(position[1]) &&
 			Number.isInteger(position[2])
 		) {
 			return position as ListPosition;

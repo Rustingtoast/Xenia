@@ -102,9 +102,12 @@ describe('buildContactsPdf', () => {
 	const contact = {
 		id: 1,
 		groupName: 'Family',
-		location: 'Zurich',
+		subgroup: '',
+		label: 'Zurich',
 		phoneNumber: '+41 79 123 45 67',
 		description: 'Mum\nCall evenings',
+		fields: [],
+		position: 1,
 		createdAt: '2026-12-22T23:30:00.000Z',
 		updatedAt: '2026-12-22T23:30:00.000Z'
 	};
@@ -112,7 +115,7 @@ describe('buildContactsPdf', () => {
 	test('uses all contact fields, localized headers and the browser timezone', () => {
 		const pdf = buildContactsPdf([contact], Locale.English, { now, timeZone: 'Pacific/Kiritimati' });
 		const content = contentStreams(pdf).join('\n');
-		for (const header of ['Phone number', 'Group', 'Location', 'Description', 'Added']) {
+		for (const header of ['Group', 'Label', 'Subgroup', 'Phone number', 'Description', 'Fields', 'Added']) {
 			expect(content).toContain(`(${header}) Tj`);
 		}
 		expect(content).toContain('(+41 79 123 45 67) Tj');

@@ -93,9 +93,12 @@ describe('buildContactsWorkbook', () => {
 	const contact = {
 		id: 1,
 		groupName: 'Family',
-		location: 'Zurich',
+		subgroup: '',
+		label: 'Zurich',
 		phoneNumber: '+41 79 123 45 67',
 		description: 'Mum\nCall evenings',
+		fields: [],
+		position: 1,
 		createdAt: '2026-12-22T23:30:00.000Z',
 		updatedAt: '2026-12-22T23:30:00.000Z'
 	};
@@ -105,10 +108,12 @@ describe('buildContactsWorkbook', () => {
 		const file = workbookFile(buildContactsWorkbook([contact], Locale.English, { now, timeZone: 'UTC' }));
 		try {
 			const sheet = unzip(file, 'xl/worksheets/sheet1.xml');
-			expect(sheet).toContain('Phone number');
 			expect(sheet).toContain('Group');
-			expect(sheet).toContain('Location');
+			expect(sheet).toContain('Label');
+			expect(sheet).toContain('Subgroup');
+			expect(sheet).toContain('Phone number');
 			expect(sheet).toContain('Description');
+			expect(sheet).toContain('Fields');
 			expect(sheet).toContain('Added');
 			expect(sheet).toContain('+41 79 123 45 67');
 			expect(sheet).toContain('Family');

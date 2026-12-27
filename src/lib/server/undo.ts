@@ -7,7 +7,7 @@ export const UNDO_WINDOW_MS = 5 * 60 * 1000;
 
 type UndoPayload = {
 	userId: number;
-	contact: Pick<Contact, 'id' | 'groupName' | 'location' | 'phoneNumber' | 'description' | 'createdAt'>;
+	contact: Pick<Contact, 'id' | 'groupName' | 'subgroup' | 'label' | 'phoneNumber' | 'description' | 'fields' | 'createdAt'>;
 	expiresAt: number;
 };
 
@@ -30,9 +30,11 @@ export async function createUndoToken(contact: Contact, userId: number, secret: 
 		contact: {
 			id: contact.id,
 			groupName: contact.groupName,
-			location: contact.location,
+			subgroup: contact.subgroup,
+			label: contact.label,
 			phoneNumber: contact.phoneNumber,
 			description: contact.description,
+			fields: contact.fields,
 			createdAt: contact.createdAt
 		},
 		expiresAt: now + UNDO_WINDOW_MS

@@ -1,13 +1,23 @@
 // Contact rules and helpers shared by the server and the browser.
 
+/** A free-form extra field of a contact ("Email" → "a@b.c"). */
+export type CustomField = { name: string; value: string };
+
 /** A phone book entry, as the server sends it to the page. */
 export type Contact = {
 	id: number;
 	groupName: string;
-	location: string;
+	/** An optional level below the group ("" when not set). */
+	subgroup: string;
+	/** The entry's name (was "location"). */
+	label: string;
 	phoneNumber: string;
 	/** Optional free text, may contain line breaks. Empty when not set. */
 	description: string;
+	/** Free-form extra fields, in their entered order. */
+	fields: CustomField[];
+	/** Manual order within its group + subgroup (1 = first). */
+	position: number;
 	createdAt: string;
 	updatedAt: string;
 };
