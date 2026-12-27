@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { TEST_USER_PASSWORD } from './auth-constants.ts';
 import { setContacts } from './support.ts';
 
-test('Security tab changes the password, signs out other devices and shows the 2FA placeholder', async ({ page }) => {
+test('Security tab changes the password, signs out other devices and shows the 2FA section', async ({ page }) => {
 	setContacts();
 	await page.goto('/');
 	await page.getByRole('complementary', { name: 'Group list' }).getByRole('button', { name: 'Settings' }).click();
@@ -10,8 +10,8 @@ test('Security tab changes the password, signs out other devices and shows the 2
 
 	await dialog.getByRole('tab', { name: 'Security' }).click();
 	await expect(dialog.getByRole('heading', { name: 'Password' })).toBeVisible();
-	await expect(dialog.getByText('Two-factor authentication')).toBeVisible();
-	await expect(dialog).toContainText('Coming soon');
+	await expect(dialog.getByRole('heading', { name: 'Two-factor authentication' })).toBeVisible();
+	await expect(dialog.getByRole('button', { name: 'Enable' })).toBeVisible();
 
 	const current = dialog.getByLabel('Current password');
 	const next = dialog.getByLabel('New password', { exact: true });
