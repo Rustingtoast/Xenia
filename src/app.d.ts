@@ -5,10 +5,6 @@
 import type { AuthUser } from '#lib/server/auth.js';
 import type { Locale } from '#lib/i18n/index.js';
 
-// The `qrcode` package ships no types of its own (and @types/qrcode is a separate package); declare it so
-// `svelte-check` accepts `import QRCode from 'qrcode'` in the server two-factor route.
-declare module 'qrcode';
-
 declare global {
 	namespace App {
 		// interface Error {}
