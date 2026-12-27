@@ -86,7 +86,7 @@ export const zh: Dictionary = {
 	'validation.phoneDigits': '至少需要包含 {min} 位数字',
 
 	'export.title': '导出',
-	'export.intro': '将所有联系人保存为文件。',
+	'export.intro': '将联系人保存为文件。',
 	'export.format': '格式',
 	'export.submit': '导出 {format}',
 

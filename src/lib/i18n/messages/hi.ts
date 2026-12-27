@@ -86,7 +86,7 @@ export const hi: Dictionary = {
 	'validation.phoneDigits': 'में कम से कम {min} अंक होने चाहिए',
 
 	'export.title': 'निर्यात करें',
-	'export.intro': 'सभी संपर्कों को एक फ़ाइल के रूप में सहेजें।',
+	'export.intro': 'संपर्कों को एक फ़ाइल के रूप में सहेजें।',
 	'export.format': 'फ़ॉर्मैट',
 	'export.submit': '{format} निर्यात करें',
 

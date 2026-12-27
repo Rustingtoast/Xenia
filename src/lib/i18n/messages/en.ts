@@ -98,7 +98,7 @@ export const en = {
 
 	// Export dialog
 	'export.title': 'Export',
-	'export.intro': 'Save all contacts as a file.',
+	'export.intro': 'Save contacts as a file.',
 	'export.format': 'Format',
 	'export.submit': 'Export {format}',
 

@@ -54,10 +54,11 @@ function sheetXml(sheet: XlsxSheet): string {
 	const lastCell = `${columnName(columnCount - 1)}${rowCount}`;
 
 	const cols = sheet.columns
-		.map(
-			(column, index) =>
-				`<col min="${index + 1}" max="${index + 1}" width="${column.width ?? 20}" customWidth="1"/>`
-		)
+		.map((column, index) => {
+			// Excel stores column widths in characters and accepts 1–255.
+			const width = Math.min(255, Math.max(1, column.width ?? 20));
+			return `<col min="${index + 1}" max="${index + 1}" width="${width}" customWidth="1"/>`;
+		})
 		.join('');
 
 	function cellXml(ref: string, value: string, style: number): string {
@@ -65,7 +66,7 @@ function sheetXml(sheet: XlsxSheet): string {
 		return `<c r="${ref}" t="inlineStr"${style ? ` s="${style}"` : ''}><is><t xml:space="preserve">${escapeXml(value)}</t></is></c>`;
 	}
 
-	const headerRow = `<row r="1">${sheet.columns
+	const headerRow = `<row r="1" ht="20" customHeight="1">${sheet.columns
 		.map((column, index) => cellXml(`${columnName(index)}1`, column.header, 1))
 		.join('')}</row>`;
 	const dataRows = sheet.rows
@@ -73,7 +74,8 @@ function sheetXml(sheet: XlsxSheet): string {
 			const number = rowIndex + 2;
 			const cells = sheet.columns
 				.map((column, columnIndex) =>
-					cellXml(`${columnName(columnIndex)}${number}`, row[columnIndex] ?? '', column.wrap ? 2 : 0)
+					// Style 2 wraps long text; style 3 aligns single-line values to the top of taller rows.
+					cellXml(`${columnName(columnIndex)}${number}`, row[columnIndex] ?? '', column.wrap ? 2 : 3)
 				)
 				.join('');
 			return `<row r="${number}">${cells}</row>`;
@@ -84,7 +86,7 @@ function sheetXml(sheet: XlsxSheet): string {
 		XML_HEADER +
 		`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
 		`<dimension ref="A1:${lastCell}"/>` +
-		`<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>` +
+		`<sheetViews><sheetView tabSelected="1" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>` +
 		`<sheetFormatPr defaultRowHeight="15"/>` +
 		(cols ? `<cols>${cols}</cols>` : '') +
 		`<sheetData>${headerRow}${dataRows}</sheetData>` +
@@ -100,13 +102,21 @@ function stylesXml(): string {
 		`<font><sz val="11"/><name val="Calibri"/></font>` +
 		`<font><b/><sz val="11"/><name val="Calibri"/></font>` +
 		`</fonts>` +
-		`<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>` +
-		`<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>` +
+		`<fills count="3">` +
+		`<fill><patternFill patternType="none"/></fill>` +
+		`<fill><patternFill patternType="gray125"/></fill>` +
+		`<fill><patternFill patternType="solid"><fgColor rgb="FFF2F2F2"/><bgColor indexed="64"/></patternFill></fill>` +
+		`</fills>` +
+		`<borders count="2">` +
+		`<border><left/><right/><top/><bottom/><diagonal/></border>` +
+		`<border><left/><right/><top/><bottom style="thin"><color rgb="FFD0D0D0"/></bottom><diagonal/></border>` +
+		`</borders>` +
 		`<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>` +
-		`<cellXfs count="3">` +
+		`<cellXfs count="4">` +
 		`<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>` +
-		`<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>` +
+		`<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>` +
 		`<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>` +
+		`<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top"/></xf>` +
 		`</cellXfs>` +
 		`<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>` +
 		`<dxfs count="0"/>` +

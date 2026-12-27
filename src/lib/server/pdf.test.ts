@@ -146,6 +146,16 @@ describe('buildContactsPdf', () => {
 		expect(content).toContain('(Xenia \\227 Phonebook) Tj');
 	});
 
+	test('exports only the contacts passed in (a filtered subset)', () => {
+		const other = { ...contact, id: 2, groupName: 'Work', label: 'Bern', phoneNumber: '555 0130' };
+		const pdf = buildContactsPdf([other], Locale.English, { now, timeZone: 'UTC' });
+		const content = contentStreams(pdf).join('\n');
+		expect(content).toContain('(Work) Tj');
+		expect(content).toContain('(Bern) Tj');
+		expect(content).not.toContain('(Family) Tj');
+		expect(content).not.toContain('(Zurich) Tj');
+	});
+
 	test('translates headers in the selected language and names the PDF file', () => {
 		const pdf = buildContactsPdf([contact], Locale.German, { now, timeZone: 'UTC' });
 		const content = contentStreams(pdf).join('\n');

@@ -86,7 +86,7 @@ export const nb: Dictionary = {
 	'validation.phoneDigits': 'må inneholde minst {min} sifre',
 
 	'export.title': 'Eksporter',
-	'export.intro': 'Lagre alle kontakter som en fil.',
+	'export.intro': 'Lagre kontakter som en fil.',
 	'export.format': 'Format',
 	'export.submit': 'Eksporter {format}',
 

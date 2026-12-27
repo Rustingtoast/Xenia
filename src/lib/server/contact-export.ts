@@ -13,17 +13,18 @@ import { createXlsx, type XlsxColumn } from './xlsx.js';
 /** The contact fields exported as columns, in order (everything except the "Added" date). */
 const EXPORT_FIELDS = Object.values(ContactField).filter((field) => field !== ContactField.Added);
 
-const COLUMN_WIDTHS: Record<ContactField, number> = {
-	[ContactField.Group]: 20,
-	[ContactField.Label]: 20,
-	[ContactField.Subgroup]: 20,
-	[ContactField.PhoneNumber]: 22,
-	[ContactField.Description]: 50,
-	[ContactField.Fields]: 40,
-	[ContactField.Added]: 20
+// Excel column widths in characters: each column fits its longest header/value within [min, max].
+// Wrapped columns stay at their maximum so long text has room without making the sheet very wide.
+const COLUMN_WIDTHS: Record<ContactField, { min: number; max: number; wrap?: boolean }> = {
+	[ContactField.Group]: { min: 16, max: 30 },
+	[ContactField.Label]: { min: 16, max: 30 },
+	[ContactField.Subgroup]: { min: 14, max: 24 },
+	[ContactField.PhoneNumber]: { min: 20, max: 24 },
+	[ContactField.Description]: { min: 32, max: 50, wrap: true },
+	[ContactField.Fields]: { min: 24, max: 40, wrap: true },
+	[ContactField.Added]: { min: 16, max: 20 }
 };
 
-const WRAPPED_FIELDS = new Set<ContactField>([ContactField.Description, ContactField.Fields]);
 const PDF_COLUMN_WEIGHTS: Record<ContactField, number> = {
 	[ContactField.Group]: 0.12,
 	[ContactField.Label]: 0.13,
@@ -79,6 +80,20 @@ function buildContactTable(contacts: Contact[], locale: Locale, options: Contact
 	return { fields, headers, rows };
 }
 
+/** Longest line in a cell (wrapped values may contain line breaks); tabs count as one character. */
+function longestLine(value: string): number {
+	return value.split('\n').reduce((longest, line) => Math.max(longest, line.length), 0);
+}
+
+/** A column width that fits the header and the longest value, clamped to the field's min and max. */
+function excelColumnWidth(field: ContactField, header: string, rows: string[][], index: number): number {
+	const { min, max, wrap } = COLUMN_WIDTHS[field];
+	if (wrap) return max;
+	let longest = header.length;
+	for (const row of rows) longest = Math.max(longest, longestLine(row[index] ?? ''));
+	return Math.min(max, Math.max(min, longest + 2));
+}
+
 export function buildContactsWorkbook(
 	contacts: Contact[],
 	locale: Locale,
@@ -88,8 +103,8 @@ export function buildContactsWorkbook(
 	const { fields, headers, rows } = buildContactTable(contacts, locale, options);
 	const columns: XlsxColumn[] = fields.map((field, index) => ({
 		header: headers[index],
-		width: COLUMN_WIDTHS[field],
-		wrap: WRAPPED_FIELDS.has(field)
+		width: excelColumnWidth(field, headers[index], rows, index),
+		wrap: COLUMN_WIDTHS[field].wrap ?? false
 	}));
 	return createXlsx({ name: 'Phonebook', columns, rows }, now);
 }

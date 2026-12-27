@@ -72,6 +72,14 @@ describe('buildContactsCsv', () => {
 		expect(csv).toBe('\uFEFFGroup,Label,Subgroup,Phone number,Description,Fields\r\n');
 	});
 
+	test('exports only the contacts passed in (a filtered subset)', () => {
+		const csv = decoder.decode(buildContactsCsv([contacts[1]], Locale.English, { now, timeZone: 'UTC' }));
+		expect(csv.split('\r\n').filter(Boolean)).toHaveLength(2); // header + 1 contact
+		expect(csv).toContain('Ärzte,Bern,,555 0130,,\r\n');
+		expect(csv).not.toContain('Family');
+		expect(csv).not.toContain('Zurich');
+	});
+
 	test('exports custom fields joined by line breaks, quoting the cell', () => {
 		const bytes = buildContactsCsv(
 			[
