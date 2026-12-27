@@ -144,6 +144,7 @@ export const nb: Dictionary = {
 	'security.twoFactorEnrollHint':
 		'Legg til denne kontoen i autentiseringsappen din med hemmeligheten nedenfor, og skriv deretter inn den 6-sifrede koden appen viser.',
 	'security.twoFactorSecret': 'Hemmelighet',
+	'security.twoFactorQrAlt': 'QR-kode for tofaktorautentisering',
 	'security.twoFactorCode': 'Kode',
 	'security.twoFactorVerify': 'Bekreft og aktiver',
 	'security.twoFactorCodeIncorrect': 'Den koden er feil.',

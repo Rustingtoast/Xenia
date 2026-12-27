@@ -144,6 +144,7 @@ export const de: Dictionary = {
 	'security.twoFactorEnrollHint':
 		'Füge dieses Konto mit dem untenstehenden Geheimnis zu deiner Authenticator-App hinzu und gib dann den 6-stelligen Code ein, den die App anzeigt.',
 	'security.twoFactorSecret': 'Geheimnis',
+	'security.twoFactorQrAlt': 'QR-Code für die Zwei-Faktor-Authentifizierung',
 	'security.twoFactorCode': 'Code',
 	'security.twoFactorVerify': 'Bestätigen und aktivieren',
 	'security.twoFactorCodeIncorrect': 'Dieser Code ist falsch.',

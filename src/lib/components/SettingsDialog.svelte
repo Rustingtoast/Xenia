@@ -33,6 +33,7 @@
 	let twoFactorStep = $state<'idle' | 'enroll' | 'recovery' | 'disabling'>('idle');
 	let totpSecret = $state('');
 	let totpUri = $state('');
+	let totpQrCode = $state('');
 	let totpCode = $state('');
 	let recoveryCodes = $state<string[]>([]);
 	let disablePassword = $state('');
@@ -44,6 +45,7 @@
 		twoFactorStep = 'idle';
 		totpSecret = '';
 		totpUri = '';
+		totpQrCode = '';
 		totpCode = '';
 		recoveryCodes = [];
 		disablePassword = '';
@@ -94,6 +96,7 @@
 			const data = (await response.json().catch(() => ({}))) as {
 				secret?: string;
 				otpauthUri?: string;
+				qrCodeDataUrl?: string;
 				error?: Translatable;
 			};
 			if (!response.ok || !data.secret) {
@@ -102,6 +105,7 @@
 			}
 			totpSecret = data.secret;
 			totpUri = data.otpauthUri ?? '';
+			totpQrCode = data.qrCodeDataUrl ?? '';
 			twoFactorStep = 'enroll';
 		} catch {
 			twoFactorError = { key: 'error.generic' };
@@ -367,12 +371,23 @@
 
 					{#if twoFactorStep === 'enroll'}
 						<p class="mt-3 text-sm">{t('security.twoFactorEnrollHint')}</p>
-						<div class="mt-3 flex flex-col gap-1">
-							<label for="settings-totp-secret" class="text-sm font-medium">{t('security.twoFactorSecret')}</label>
-							<code id="settings-totp-secret" class="select-all break-all rounded-box bg-base-200 px-3 py-2 text-sm">{totpSecret}</code>
-							{#if totpUri}
-								<a href={totpUri} class="link link-primary break-all text-sm">{totpUri}</a>
+						<div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-start">
+							{#if totpQrCode}
+								<img
+									src={totpQrCode}
+									alt={t('security.twoFactorQrAlt')}
+									width="160"
+									height="160"
+									class="h-40 w-40 shrink-0 self-center rounded-box bg-base-100 p-1 ring-1 ring-base-content/15 sm:self-start"
+								/>
 							{/if}
+							<div class="flex min-w-0 flex-1 flex-col gap-1">
+								<label for="settings-totp-secret" class="text-sm font-medium">{t('security.twoFactorSecret')}</label>
+								<code id="settings-totp-secret" class="select-all break-all rounded-box bg-base-200 px-3 py-2 text-sm">{totpSecret}</code>
+								{#if totpUri}
+									<a href={totpUri} class="link link-primary break-all text-sm">{totpUri}</a>
+								{/if}
+							</div>
 						</div>
 						<div class="mt-3 flex flex-col gap-1">
 							<label for="settings-totp-code" class="text-sm font-medium">{t('security.twoFactorCode')}</label>

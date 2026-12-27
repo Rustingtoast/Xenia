@@ -144,6 +144,7 @@ export const nl: Dictionary = {
 	'security.twoFactorEnrollHint':
 		'Voeg dit account toe aan je authenticator-app met het geheim hieronder en voer daarna de 6-cijferige code in die de app toont.',
 	'security.twoFactorSecret': 'Geheim',
+	'security.twoFactorQrAlt': 'QR-code voor tweefactorauthenticatie',
 	'security.twoFactorCode': 'Code',
 	'security.twoFactorVerify': 'Verifiëren en inschakelen',
 	'security.twoFactorCodeIncorrect': 'Die code is onjuist.',

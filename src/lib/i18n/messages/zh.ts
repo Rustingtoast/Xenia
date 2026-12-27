@@ -144,6 +144,7 @@ export const zh: Dictionary = {
 	'security.twoFactorEnrollHint':
 		'使用下方的密钥将此账户添加到您的身份验证器应用中，然后输入应用显示的 6 位验证码。',
 	'security.twoFactorSecret': '密钥',
+	'security.twoFactorQrAlt': '双因素身份验证二维码',
 	'security.twoFactorCode': '验证码',
 	'security.twoFactorVerify': '验证并开启',
 	'security.twoFactorCodeIncorrect': '验证码不正确。',

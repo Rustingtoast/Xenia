@@ -154,6 +154,7 @@ export const ru: Dictionary = {
 	'security.twoFactorEnrollHint':
 		'Добавьте этот аккаунт в приложение-аутентификатор с помощью секрета ниже, затем введите 6-значный код, который покажет приложение.',
 	'security.twoFactorSecret': 'Секрет',
+	'security.twoFactorQrAlt': 'QR-код для двухфакторной аутентификации',
 	'security.twoFactorCode': 'Код',
 	'security.twoFactorVerify': 'Проверить и включить',
 	'security.twoFactorCodeIncorrect': 'Этот код неверен.',
