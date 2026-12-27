@@ -18,7 +18,22 @@
 	const progressPercent = $derived(updatePercent(status?.progress ?? null));
 	const version = $derived(status?.release ? displayVersion(status.release.version) : '');
 
+	// The release notes start as a collapsed preview; the toggle below expands them to the full changelog.
+	let notesExpanded = $state(false);
+	let notesBox = $state<HTMLDivElement>();
+	let canExpand = $state(false);
+
+	// Show the toggle only when the preview hides some notes, so a short changelog has no pointless button.
+	$effect(() => {
+		void status?.release?.notes;
+		void notesExpanded;
+		const box = notesBox;
+		if (!box) return;
+		canExpand = box.scrollHeight > box.clientHeight + 1;
+	});
+
 	export function open() {
+		notesExpanded = false;
 		if (!dialog.open) dialog.showModal();
 	}
 </script>
@@ -30,11 +45,36 @@
 				<h3 id="update-title" class="text-lg font-bold">{t('update.availableTitle')}</h3>
 				<p class="mt-2">{t('update.availableBody', { version })}</p>
 				{#if status.release.notes}
-					<div class="mt-4 max-h-56 overflow-y-auto rounded-box border border-base-content/10 bg-base-300 p-3 text-base-content/80 shadow-inner">
+					<div class="mt-4 rounded-box border border-base-content/10 bg-base-300 p-3 text-base-content/80 shadow-inner">
 						<p class="mb-2 text-xs font-semibold tracking-wide text-base-content/60 uppercase">
 							{t('update.whatsNew')}
 						</p>
-						<ReleaseNotes notes={status.release.notes} />
+						<div
+							bind:this={notesBox}
+							class:relative={!notesExpanded}
+							class:max-h-32={!notesExpanded}
+							class:overflow-hidden={!notesExpanded}
+							class:max-h-56={notesExpanded}
+							class:overflow-y-auto={notesExpanded}
+						>
+							<ReleaseNotes notes={status.release.notes} />
+							{#if !notesExpanded}
+								<div
+									class="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-linear-to-t from-base-300 to-transparent"
+									aria-hidden="true"
+								></div>
+							{/if}
+						</div>
+						{#if canExpand || notesExpanded}
+							<button
+								type="button"
+								class="btn btn-ghost btn-xs mt-1.5"
+								aria-expanded={notesExpanded}
+								onclick={() => (notesExpanded = !notesExpanded)}
+							>
+								{notesExpanded ? t('update.showLess') : t('update.showMore')}
+							</button>
+						{/if}
 					</div>
 				{/if}
 				<div class="modal-action">

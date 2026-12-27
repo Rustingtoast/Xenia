@@ -168,6 +168,8 @@ export const ru: Dictionary = {
 	'update.checking': 'Проверка обновлений…',
 	'update.upToDate': 'У Xenia последняя версия.',
 	'update.whatsNew': 'Что нового',
+	'update.showMore': 'Показать больше',
+	'update.showLess': 'Показать меньше',
 	'update.availableTitle': 'Доступно обновление',
 	'update.availableBody': 'Доступна версия {version}. Скачать её сейчас?',
 	'update.download': 'Скачать',

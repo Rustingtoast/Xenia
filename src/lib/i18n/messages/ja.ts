@@ -158,6 +158,8 @@ export const ja: Dictionary = {
 	'update.checking': 'アップデートを確認中…',
 	'update.upToDate': 'Xenia は最新です。',
 	'update.whatsNew': '新機能',
+	'update.showMore': 'もっと見る',
+	'update.showLess': '閉じる',
 	'update.availableTitle': 'アップデートがあります',
 	'update.availableBody': 'バージョン {version} が利用可能です。今すぐダウンロードしますか？',
 	'update.download': 'ダウンロード',
