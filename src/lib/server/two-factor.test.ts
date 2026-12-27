@@ -32,7 +32,7 @@ describe('base32', () => {
 	});
 
 	test('decode is case-insensitive and ignores separators', () => {
-		const decoded = base32Decode('gezd gnbv gy3t oqjq gezd gnbv gy3t oqjq')!;
+		const decoded = base32Decode('gezd gnbv gy3t qojq gezd gnbv gy3t qojq')!;
 		expect(new TextDecoder().decode(decoded)).toBe('12345678901234567890');
 	});
 });
