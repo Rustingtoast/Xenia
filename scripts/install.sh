@@ -256,6 +256,24 @@ local_name() {
 	esac
 }
 
+# Lowercases an origin's hostname ("http://Hunter.local:3000" -> "http://hunter.local:3000"). URL hostnames
+# are case-insensitive, and SvelteKit (like the browser's Origin header) uses the lowercase form; mDNS often
+# reports the name with capitals, which otherwise fails the build and the CSRF check.
+normalize_origin() {
+	local scheme="" rest="" host=""
+	case "$1" in
+		http://*) scheme="http://"; rest="${1#http://}" ;;
+		https://*) scheme="https://"; rest="${1#https://}" ;;
+		*) printf '%s' "$1"; return ;;
+	esac
+	host="${rest%%[:/]*}" # up to the first ':' (port) or '/' (path)
+	case "$host" in
+		*[[:upper:]]*) ;;         # a capital in the hostname: lowercase it below
+		*) printf '%s' "$1"; return ;; # already lowercase (or an IPv6 literal, no capitals)
+	esac
+	printf '%s%s%s' "$scheme" "$(printf '%s' "$host" | tr '[:upper:]' '[:lower:]')" "${rest#"$host"}"
+}
+
 random_secret() {
 	if command -v openssl >/dev/null 2>&1; then
 		openssl rand -hex 32
@@ -325,6 +343,7 @@ write_settings() {
 		fi
 		origin="http://$address:$port"
 	fi
+	origin="$(normalize_origin "$origin")"
 	secret="$(random_secret)" || secret=""
 	[ "${#secret}" -ge 32 ] || fail "Couldn't generate a random secret (with openssl or /dev/urandom)."
 	(
@@ -533,6 +552,15 @@ setup_server() {
 	# start.sh runs Bun through this mise: a service's short PATH may not find it.
 	set_setting MISE "$MISE"
 	read_settings
+	# Normalize the origin's hostname to lowercase (see normalize_origin): mDNS often reports the name with
+	# capitals, and SvelteKit rejects the uppercase form. This also repairs a server.env written by an earlier
+	# version of this script with a capital, so a re-run of the install works without deleting the file.
+	local normalized_origin
+	normalized_origin="$(normalize_origin "$XENIA_ORIGIN")"
+	if [ "$normalized_origin" != "$XENIA_ORIGIN" ]; then
+		set_setting XENIA_ORIGIN "$normalized_origin"
+		XENIA_ORIGIN="$normalized_origin"
+	fi
 	local name
 	for name in XENIA_ORIGIN PORT DATABASE_PATH XENIA_SECRET; do
 		[ -n "${!name:-}" ] || fail "$name is missing in $APP_DIR/$SERVER_ENV. Add it, or delete the file to start over."
