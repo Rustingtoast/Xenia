@@ -181,6 +181,10 @@ The sample contacts belong to a demo account: sign in with **`demo@xenia.local`*
 
 The tasks are thin wrappers around the `package.json` scripts, which also work directly (`bun run dev`, ...).
 
+To see which lines and functions the unit tests cover, run `bun run test:coverage` (or `bun test --coverage src`).
+It prints a per-file coverage table; the same command runs in CI. Files that are never imported by a test
+(such as Svelte components and the `$app/env` server modules) do not appear in the report.
+
 #### Adding test data
 
 `db:test-data` creates the demo account (default **`demo@xenia.local`** / **`demo-password`**) and loads the

@@ -15,7 +15,8 @@ jobs:
       - uses: jdx/mise-action@v5
       - run: bun install --frozen-lockfile
       - run: bun run check
-      - run: bun run test
+      - name: Unit tests with coverage summary
+        run: bun run test:coverage
       # Fails on moderate or worse; low findings are listed but don't block. (2026-11-08: one low,
       # deepmerge via @sveltejs/vite-plugin-svelte, build-time only, no fixed version exists.)
       - name: Scan dependencies for known vulnerabilities
