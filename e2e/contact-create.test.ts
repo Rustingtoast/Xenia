@@ -8,11 +8,11 @@ test('creating a contact adds it to a new group and updates the count', async ({
 
 	await page.getByRole('button', { name: '+ New' }).click();
 	const dialog = page.getByRole('dialog', { name: 'New contact' });
-	await dialog.getByLabel('Group').fill('Doctors');
+	await dialog.getByLabel('Group', { exact: true }).fill('Doctors');
 	await dialog.getByLabel('Label').fill('Zurich');
 	await dialog.getByLabel('Phone number').fill('555 0115');
 	await dialog.getByLabel('Description').fill('Dr. Weber');
-	await dialog.getByRole('button', { name: 'Add' }).click();
+	await dialog.getByRole('button', { name: 'Add', exact: true }).click();
 
 	await expect(page.getByRole('status')).toContainText('Contact added.');
 	await expect(page.locator('#contact-count')).toHaveText('5 contacts');
@@ -28,10 +28,10 @@ test('creating a contact in an existing group appends it to that section', async
 
 	await page.getByRole('button', { name: '+ New' }).click();
 	const dialog = page.getByRole('dialog', { name: 'New contact' });
-	await dialog.getByLabel('Group').fill('Family');
+	await dialog.getByLabel('Group', { exact: true }).fill('Family');
 	await dialog.getByLabel('Label').fill('Aarau');
 	await dialog.getByLabel('Phone number').fill('555 0200');
-	await dialog.getByRole('button', { name: 'Add' }).click();
+	await dialog.getByRole('button', { name: 'Add', exact: true }).click();
 
 	await expect(page.getByRole('status')).toContainText('Contact added.');
 	await expect(page.locator('#contact-count')).toHaveText('5 contacts');
@@ -46,15 +46,15 @@ test('the form shows validation errors and keeps the dialog open', async ({ page
 
 	await page.getByRole('button', { name: '+ New' }).click();
 	const dialog = page.getByRole('dialog', { name: 'New contact' });
-	await dialog.getByRole('button', { name: 'Add' }).click();
+	await dialog.getByRole('button', { name: 'Add', exact: true }).click();
 
 	await expect(dialog).toBeVisible();
 	await expect(dialog.getByText("can't be blank")).toHaveCount(3); // group, label, phone number
 
-	await dialog.getByLabel('Group').fill('Friends');
+	await dialog.getByLabel('Group', { exact: true }).fill('Friends');
 	await dialog.getByLabel('Label').fill('Bern');
 	await dialog.getByLabel('Phone number').fill('call me');
-	await dialog.getByRole('button', { name: 'Add' }).click();
+	await dialog.getByRole('button', { name: 'Add', exact: true }).click();
 	await expect(dialog.getByText('may only contain digits, spaces, + ( ) . / -')).toBeVisible();
 
 	await expect(page.locator('#contact-count')).toHaveText('4 contacts');
@@ -66,11 +66,11 @@ test('the "View" button scrolls to the new contact and opens its details', async
 
 	await page.getByRole('button', { name: '+ New' }).click();
 	const dialog = page.getByRole('dialog', { name: 'New contact' });
-	await dialog.getByLabel('Group').fill('Doctors');
+	await dialog.getByLabel('Group', { exact: true }).fill('Doctors');
 	await dialog.getByLabel('Label').fill('Zurich');
 	await dialog.getByLabel('Phone number').fill('555 0115');
 	await dialog.getByLabel('Description').fill('Dr. Weber');
-	await dialog.getByRole('button', { name: 'Add' }).click();
+	await dialog.getByRole('button', { name: 'Add', exact: true }).click();
 
 	const banner = page.getByRole('status');
 	await expect(banner).toContainText('Contact added.');
@@ -95,10 +95,10 @@ test('the "View" button finds a new contact beyond the first lazy-loaded chunk',
 
 	await page.getByRole('button', { name: '+ New' }).click();
 	const dialog = page.getByRole('dialog', { name: 'New contact' });
-	await dialog.getByLabel('Group').fill('Family');
+	await dialog.getByLabel('Group', { exact: true }).fill('Family');
 	await dialog.getByLabel('Label').fill('Zzz');
 	await dialog.getByLabel('Phone number').fill('555 9999');
-	await dialog.getByRole('button', { name: 'Add' }).click();
+	await dialog.getByRole('button', { name: 'Add', exact: true }).click();
 
 	await page.getByRole('status').getByRole('button', { name: 'View' }).click();
 

@@ -11,7 +11,7 @@ test('editing a contact updates its fields in place and shows a saved banner', a
 	const dialog = page.getByRole('dialog', { name: 'Edit contact' });
 
 	// The dialog is pre-filled with the current values.
-	await expect(dialog.getByLabel('Group')).toHaveValue('Family');
+	await expect(dialog.getByLabel('Group', { exact: true })).toHaveValue('Family');
 	await expect(dialog.getByLabel('Label')).toHaveValue('Zurich');
 	await expect(dialog.getByLabel('Phone number')).toHaveValue('+1 555-0101');
 
@@ -35,7 +35,7 @@ test('changing the group moves the contact to that section', async ({ page }) =>
 	await row.getByRole('button', { name: /^Options for/ }).click();
 	await row.getByRole('button', { name: 'Edit' }).click();
 	const dialog = page.getByRole('dialog', { name: 'Edit contact' });
-	await dialog.getByLabel('Group').fill('Work');
+	await dialog.getByLabel('Group', { exact: true }).fill('Work');
 	await dialog.getByRole('button', { name: 'Save' }).click();
 
 	await expect(page.getByRole('status')).toContainText('Contact saved.');
@@ -52,7 +52,7 @@ test('editing into a brand-new group creates that section', async ({ page }) => 
 	await page.locator(rowSelector(family)).getByRole('button', { name: /^Options for/ }).click();
 	await page.locator(rowSelector(family)).getByRole('button', { name: 'Edit' }).click();
 	const dialog = page.getByRole('dialog', { name: 'Edit contact' });
-	await dialog.getByLabel('Group').fill('Friends');
+	await dialog.getByLabel('Group', { exact: true }).fill('Friends');
 	await dialog.getByRole('button', { name: 'Save' }).click();
 
 	await expect(page.getByRole('status')).toContainText('Contact saved.');
@@ -89,6 +89,6 @@ test('the details dialog has an edit button that opens the edit form', async ({ 
 
 	const editDialog = page.getByRole('dialog', { name: 'Edit contact' });
 	await expect(editDialog).toBeVisible();
-	await expect(editDialog.getByLabel('Group')).toHaveValue('Family');
+	await expect(editDialog.getByLabel('Group', { exact: true })).toHaveValue('Family');
 	await expect(editDialog.getByLabel('Phone number')).toHaveValue('+1 555-0101');
 });

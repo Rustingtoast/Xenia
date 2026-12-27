@@ -44,7 +44,7 @@ test('validation errors come in the page language', async ({ page }) => {
 
 	await page.getByRole('button', { name: '+ Nuevo' }).click();
 	const dialog = page.getByRole('dialog', { name: 'Nuevo contacto' });
-	await dialog.getByRole('button', { name: 'Añadir' }).click();
+	await dialog.getByRole('button', { name: 'Añadir', exact: true }).click();
 	await expect(dialog.getByText('no puede estar vacío')).toHaveCount(3); // group, label, phone number
 });
 
