@@ -123,8 +123,7 @@ describe('buildContactsPdf', () => {
 		expect(content).toContain('(Zurich) Tj');
 		expect(content).toContain('(Mum) Tj');
 		expect(content).toContain('(Call evenings) Tj');
-		expect(content).toContain('(December 23,'); // the long date may wrap onto two lines in the narrow Added column
-		expect(content).toContain('(2026) Tj');
+		expect(content).toContain('(December 23, 2026) Tj');
 		expect(content).toContain('(Xenia \\227 Phonebook) Tj');
 	});
 
