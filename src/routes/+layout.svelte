@@ -90,7 +90,7 @@
 </script>
 
 <!-- Sticky, so the docked Group list (which starts below it) always lines up with it. -->
-<header class="navbar sticky top-0 z-20 min-h-16 gap-1 bg-base-100 shadow-sm">
+<header class="navbar sticky top-0 z-30 min-h-16 gap-1 bg-base-100 shadow-sm">
 	{#if groups}
 		<button
 			type="button"
