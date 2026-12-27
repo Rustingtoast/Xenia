@@ -37,6 +37,7 @@ export function base32Encode(bytes: Uint8Array): string {
 			output += BASE32_ALPHABET[(value >>> (bits - 5)) & 0x1f];
 			bits -= 5;
 		}
+		value &= (1 << bits) - 1; // keep only the buffered bits, so `value` never overflows 32 bits
 	}
 	if (bits > 0) output += BASE32_ALPHABET[(value << (5 - bits)) & 0x1f];
 	return output;
@@ -56,6 +57,7 @@ export function base32Decode(input: string): Uint8Array<ArrayBuffer> | null {
 			output.push((value >>> (bits - 8)) & 0xff);
 			bits -= 8;
 		}
+		value &= (1 << bits) - 1; // keep only the buffered bits, so `value` never overflows 32 bits
 	}
 	return new Uint8Array(output);
 }
