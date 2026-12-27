@@ -14,6 +14,8 @@
 		contact,
 		search = '',
 		groupNames = [],
+		dragged = false,
+		dropPreview = null,
 		ondeleted,
 		onchanged,
 		ondragstart,
@@ -24,6 +26,10 @@
 		contact: Contact;
 		search?: string;
 		groupNames?: string[];
+		/** This row is the one being dragged (dimmed while dragging). */
+		dragged?: boolean;
+		/** Where the drop would land relative to this row, or null when it is not the drop target. */
+		dropPreview?: 'before' | 'after' | null;
 		ondeleted: (id: number) => void;
 		onchanged: (change: ContactChange) => void;
 		ondragstart: (event: DragEvent) => void;
@@ -82,11 +88,24 @@
 <li
 	id="contact_{contact.id}"
 	bind:this={el}
-	class="flex cursor-pointer items-center gap-2 border-t border-base-content/5 px-2 py-3 transition-colors hover:bg-base-200/50 md:grid md:grid-cols-[2rem_1.5fr_minmax(11rem,1fr)_1.5fr_2rem] md:gap-4 md:px-4"
+	class={[
+		'relative flex cursor-pointer items-center gap-2 border-t border-base-content/5 px-2 py-3 transition-colors hover:bg-base-200/50 md:grid md:grid-cols-[2rem_1.5fr_minmax(11rem,1fr)_1.5fr_2rem] md:gap-4 md:px-4',
+		dragged && 'opacity-50'
+	]}
 	onclick={openDetailsFromRow}
 	ondragover={ondragover}
 	ondrop={ondrop}
 >
+	{#if dropPreview}
+		<!-- Drop preview: a line above (insert before) or below (insert after) this row. -->
+		<span
+			class={[
+				'pointer-events-none absolute inset-x-0 h-0.5 rounded-full bg-primary',
+				dropPreview === 'before' ? 'top-0' : 'bottom-0'
+			]}
+			aria-hidden="true"
+		></span>
+	{/if}
 	<!-- Drag handle: reorders rows within their subgroup. -->
 	<button
 		type="button"

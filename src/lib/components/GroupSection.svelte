@@ -36,6 +36,8 @@
 	let loading = false;
 	/** The contact being dragged, or null. */
 	let draggedId = $state<number | null>(null);
+	/** Where the dragged contact will land while dragging: the hovered row and whether it inserts after it. */
+	let dropTarget = $state<{ id: number; after: boolean } | null>(null);
 	/** The mounted rows by contact id, so a contact can be scrolled to and its details opened. */
 	const rows: Record<number, ContactRow> = $state({});
 
@@ -118,14 +120,45 @@
 		}
 	}
 
-	function allowDrop(event: DragEvent) {
+	function allowDrop(event: DragEvent, targetId: number) {
 		event.preventDefault();
+		const id = draggedId;
+		if (id === null || id === targetId) {
+			dropTarget = null;
+			return;
+		}
+		const dragged = contacts.find((contact) => contact.id === id);
+		const target = contacts.find((contact) => contact.id === targetId);
+		if (!dragged || !target || groupKey(dragged.subgroup) !== groupKey(target.subgroup)) {
+			dropTarget = null;
+			return;
+		}
+		// Show where the drop will land: upper half of the row inserts before it, lower half after it (the
+		// same rule dropOn applies). Only within the dragged contact's subgroup, so the preview never
+		// suggests a move that would be a no-op.
+		const element = event.currentTarget as HTMLElement;
+		const rect = element.getBoundingClientRect();
+		dropTarget = { id: targetId, after: event.clientY > rect.top + rect.height / 2 };
+	}
+
+	/** The pointer left the list (over a heading or the placeholder), so the drop preview is no longer valid. */
+	function leaveList(event: DragEvent) {
+		const next = event.relatedTarget as Node | null;
+		if (next && (event.currentTarget as Node).contains(next)) return;
+		dropTarget = null;
+	}
+
+	/** The drop preview for a row: 'before' or 'after' when it is the current target, otherwise null. */
+	function dropPreviewFor(id: number): 'before' | 'after' | null {
+		if (!dropTarget || dropTarget.id !== id) return null;
+		return dropTarget.after ? 'after' : 'before';
 	}
 
 	function dropOn(event: DragEvent, targetId: number) {
 		event.preventDefault();
 		const id = draggedId;
 		draggedId = null;
+		dropTarget = null;
 		if (id === null || id === targetId) return;
 		const from = contacts.findIndex((contact) => contact.id === id);
 		const target = contacts.find((contact) => contact.id === targetId);
@@ -152,6 +185,7 @@
 
 	function endDrag() {
 		draggedId = null;
+		dropTarget = null;
 	}
 
 	async function persistOrder(subgroup: string, ids: number[]) {
@@ -192,7 +226,7 @@
 		{#if subgroup.subgroup}
 			<h3 class="px-4 py-1 text-xs font-semibold tracking-wide text-base-content/50 uppercase">{subgroup.subgroup}</h3>
 		{/if}
-		<ul>
+		<ul ondragleave={leaveList}>
 			{#each subgroup.contacts as contact (contact.id)}
 				<ContactRow
 					bind:this={rows[contact.id]}
@@ -201,8 +235,10 @@
 					{groupNames}
 					{onchanged}
 					ondeleted={remove}
+					dragged={draggedId === contact.id}
+					dropPreview={dropPreviewFor(contact.id)}
 					ondragstart={(event) => beginDrag(event, contact.id)}
-					ondragover={allowDrop}
+					ondragover={(event) => allowDrop(event, contact.id)}
 					ondrop={(event) => dropOn(event, contact.id)}
 					ondragend={endDrag}
 				/>
