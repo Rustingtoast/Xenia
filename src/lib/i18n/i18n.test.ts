@@ -81,6 +81,11 @@ describe('translate', () => {
 		const error = message('register.passwordTooShort', { min: 8 });
 		expect(translate(MESSAGES.fr, Locale.French, error.key, error.params)).toBe('Utilisez au moins 8 caractères.');
 	});
+
+	test('translates a server message without parameters', () => {
+		const error = message('login.incorrect');
+		expect(translate(MESSAGES.en, Locale.English, error.key, error.params)).toBe('Incorrect email or password.');
+	});
 });
 
 describe('every language', () => {
