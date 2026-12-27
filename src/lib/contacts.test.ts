@@ -48,6 +48,7 @@ test('normalizeSearch gives the same search when applied twice, also at the leng
 
 test('normalizeSearchFields parses the filter value; empty, unknown or all mean every field', () => {
 	expect(normalizeSearchFields(null)).toEqual([...SEARCH_FIELDS]);
+	expect(normalizeSearchFields([])).toEqual([...SEARCH_FIELDS]);
 	expect(normalizeSearchFields('')).toEqual([...SEARCH_FIELDS]);
 	expect(normalizeSearchFields('all')).toEqual([...SEARCH_FIELDS]);
 	expect(normalizeSearchFields('bogus')).toEqual([...SEARCH_FIELDS]);
