@@ -86,7 +86,7 @@ export const de: Dictionary = {
 	'validation.phoneDigits': 'muss mindestens {min} Ziffern enthalten',
 
 	'export.title': 'Exportieren',
-	'export.intro': 'Alle Kontakte als Datei speichern.',
+	'export.intro': 'Kontakte als Datei speichern.',
 	'export.format': 'Format',
 	'export.submit': '{format} exportieren',
 

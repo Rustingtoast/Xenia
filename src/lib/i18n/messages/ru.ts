@@ -96,7 +96,7 @@ export const ru: Dictionary = {
 	'validation.phoneDigits': 'должен содержать не менее {min} цифр',
 
 	'export.title': 'Экспорт',
-	'export.intro': 'Сохранить все контакты в файл.',
+	'export.intro': 'Сохранить контакты в файл.',
 	'export.format': 'Формат',
 	'export.submit': 'Экспортировать {format}',
 

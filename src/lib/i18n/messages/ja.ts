@@ -86,7 +86,7 @@ export const ja: Dictionary = {
 	'validation.phoneDigits': '数字を {min} 桁以上含めてください',
 
 	'export.title': 'エクスポート',
-	'export.intro': 'すべての連絡先をファイルに保存します。',
+	'export.intro': '連絡先をファイルに保存します。',
 	'export.format': '形式',
 	'export.submit': '{format} をエクスポート',
 

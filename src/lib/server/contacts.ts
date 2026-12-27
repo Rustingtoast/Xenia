@@ -371,14 +371,29 @@ export function countContacts(db: Database, userId: number): number {
 	return db.query<{ n: number }, [number]>('SELECT COUNT(*) AS n FROM contacts WHERE user_id = ?').get(userId)!.n;
 }
 
+/**
+ * Every contact of one user matching `search` in `searchFields` (all contacts without a search), in the
+ * phone book's order (groups, then subgroup and position within a group). Uses the same condition as the
+ * list queries, so an export filtered by a search contains exactly the contacts the page shows.
+ */
+export function listContacts(
+	db: Database,
+	userId: number,
+	search = '',
+	searchFields: readonly SearchField[] = ALL_SEARCH_FIELDS
+): Contact[] {
+	const matching = searchCondition(search, searchFields);
+	const rows = db
+		.query<ContactRow, (string | number)[]>(
+			`${SELECT_CONTACT} WHERE user_id = ?${matching ? ` AND ${matching.sql}` : ''} ORDER BY group_name, subgroup, position, id`
+		)
+		.all(userId, ...(matching?.params ?? []));
+	return attachFields(db, rows);
+}
+
 /** Every contact of one user, in the phone book's order (groups, then subgroup and position within a group). */
 export function listAllContacts(db: Database, userId: number): Contact[] {
-	return attachFields(
-		db,
-		db
-			.query<ContactRow, [number]>(`${SELECT_CONTACT} WHERE user_id = ? ORDER BY group_name, subgroup, position, id`)
-			.all(userId)
-	);
+	return listContacts(db, userId);
 }
 
 /** A contact's place in its group's list order, for continuing a section after it. */

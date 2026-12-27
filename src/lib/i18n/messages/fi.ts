@@ -86,7 +86,7 @@ export const fi: Dictionary = {
 	'validation.phoneDigits': 'täytyy sisältää vähintään {min} numeroa',
 
 	'export.title': 'Vie',
-	'export.intro': 'Tallenna kaikki yhteystiedot tiedostoon.',
+	'export.intro': 'Tallenna yhteystiedot tiedostoon.',
 	'export.format': 'Muoto',
 	'export.submit': 'Vie {format}',
 

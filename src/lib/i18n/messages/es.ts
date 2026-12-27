@@ -90,7 +90,7 @@ export const es: Dictionary = {
 	'validation.phoneDigits': 'debe contener al menos {min} dígitos',
 
 	'export.title': 'Exportar',
-	'export.intro': 'Guardar todos los contactos en un archivo.',
+	'export.intro': 'Guardar contactos en un archivo.',
 	'export.format': 'Formato',
 	'export.submit': 'Exportar {format}',
 

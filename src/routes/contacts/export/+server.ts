@@ -1,4 +1,5 @@
 import { error } from '@sveltejs/kit';
+import { normalizeSearch, normalizeSearchFields } from '#lib/contacts.js';
 import { ExportFormat, isExportFormat } from '#lib/export.js';
 import {
 	buildContactsCsv,
@@ -7,7 +8,7 @@ import {
 	contactsExportFilename,
 	resolveTimeZone
 } from '#lib/server/contact-export.js';
-import { listAllContacts } from '#lib/server/contacts.js';
+import { listContacts } from '#lib/server/contacts.js';
 import { getDb } from '#lib/server/db.js';
 import type { RequestHandler } from './$types';
 
@@ -17,8 +18,9 @@ const MIME_TYPES: Record<ExportFormat, string> = {
 	[ExportFormat.Pdf]: 'application/pdf'
 };
 
-// POST /contacts/export?format=xlsx|csv|pdf&tz=…: the signed-in user's whole phone book as a file. Never
-// another user's. POST (not GET) so another site can't force a download through a link or top-level navigation.
+// POST /contacts/export?format=xlsx|csv|pdf&tz=…&q=…&f=…: the signed-in user's contacts as a file, or
+// those matching the search query `q` in the fields `f` (same as the list page). Never another user's.
+// POST (not GET) so another site can't force a download through a link or top-level navigation.
 export const POST: RequestHandler = ({ url, locals }) => {
 	if (!locals.user) error(401, 'Not signed in');
 	const formatParam = url.searchParams.get('format') ?? ExportFormat.Excel;
@@ -26,7 +28,9 @@ export const POST: RequestHandler = ({ url, locals }) => {
 	const format = formatParam;
 	const now = new Date();
 	const timeZone = resolveTimeZone(url.searchParams.get('tz'));
-	const contacts = listAllContacts(getDb(), locals.user.id);
+	const search = normalizeSearch(url.searchParams.get('q') ?? '');
+	const searchFields = normalizeSearchFields(url.searchParams.get('f'));
+	const contacts = listContacts(getDb(), locals.user.id, search, searchFields);
 	const options = { now, timeZone };
 	const file =
 		format === ExportFormat.Csv

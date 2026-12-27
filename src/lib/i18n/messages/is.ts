@@ -86,7 +86,7 @@ export const is: Dictionary = {
 	'validation.phoneDigits': 'verður að innihalda a.m.k. {min} tölustafi',
 
 	'export.title': 'Flytja út',
-	'export.intro': 'Vista alla tengiliði sem skrá.',
+	'export.intro': 'Vista tengiliði sem skrá.',
 	'export.format': 'Snið',
 	'export.submit': 'Flytja út {format}',
 

@@ -98,5 +98,5 @@
 	</div>
 </aside>
 
-<ExportDialog bind:this={exportDialog} />
+<ExportDialog bind:this={exportDialog} {search} {searchFields} />
 <SettingsDialog bind:this={settingsDialog} />

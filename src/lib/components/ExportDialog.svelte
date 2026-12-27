@@ -1,17 +1,60 @@
 <script lang="ts">
-	// Export the phone book. Excel downloads the signed-in user's contacts as .xlsx, .csv or .pdf.
+	// Export the phone book (or a filtered subset) as Excel, CSV or PDF.
 	// A web page can't choose a folder freely: the file goes to Downloads.
+	import {
+		ALL_SEARCH_FIELDS,
+		SEARCH_FIELDS,
+		SEARCH_MAX_LENGTH,
+		formatSearchFields,
+		normalizeSearch,
+		normalizeSearchFields,
+		type SearchField
+	} from '#lib/contacts.js';
 	import { EXPORT_FORMAT_LABELS, ExportFormat } from '#lib/export.js';
+	import type { MessageKey } from '#lib/i18n/index.js';
 	import { t } from '#lib/i18n/t.js';
+
+	let {
+		search = '',
+		searchFields = ALL_SEARCH_FIELDS
+	}: {
+		/** The list page's current search and field filter, used when the dialog opens. */
+		search?: string;
+		searchFields?: readonly SearchField[];
+	} = $props();
 
 	let dialog: HTMLDialogElement;
 	let format = $state<ExportFormat>(ExportFormat.Excel);
+	let searchText = $state('');
+	let selectedFields = $state<SearchField[]>([...ALL_SEARCH_FIELDS]);
 	let exporting = $state(false);
 	let failed = $state(false);
 
+	const SEARCH_FIELD_LABELS: Record<SearchField, MessageKey> = {
+		group: 'field.group',
+		label: 'field.label',
+		phone: 'field.phoneNumber',
+		subgroup: 'field.subgroup',
+		description: 'field.description'
+	};
+
 	export function open() {
 		failed = false;
+		// Start from the list's current search/filter; the user can still change or clear it here.
+		searchText = search;
+		selectedFields = [...searchFields];
 		dialog.showModal();
+	}
+
+	function toggleField(field: SearchField, checked: boolean) {
+		const next = new Set(selectedFields);
+		if (checked) next.add(field);
+		else next.delete(field);
+		selectedFields = normalizeSearchFields([...next]);
+	}
+
+	function selectAllFields() {
+		selectedFields = [...ALL_SEARCH_FIELDS];
 	}
 
 	function filenameFromDisposition(header: string | null): string {
@@ -28,6 +71,11 @@
 			const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 			const query = new URLSearchParams({ format });
 			if (timeZone) query.set('tz', timeZone);
+			// Same filter parameters as the list page: ?q=… and ?f=… (omitted for all fields).
+			const text = normalizeSearch(searchText);
+			if (text) query.set('q', text);
+			const fields = formatSearchFields(selectedFields);
+			if (fields) query.set('f', fields);
 			const response = await fetch(`/contacts/export?${query}`, {
 				method: 'POST',
 				headers: { 'content-type': 'application/json' },
@@ -70,6 +118,44 @@
 					<span>{EXPORT_FORMAT_LABELS[option]}</span>
 				</label>
 			{/each}
+		</fieldset>
+
+		<!-- Same filter as the list page: a search text and the fields it matches; all contacts when empty. -->
+		<fieldset class="fieldset mt-4">
+			<legend class="fieldset-legend">{t('phonebook.searchFilter')}</legend>
+			<label class="input w-full border-base-content/20 bg-base-100">
+				<svg class="h-5 w-5 opacity-60" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+					stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+					<circle cx="11" cy="11" r="7"></circle>
+					<path d="m20 20-3.5-3.5"></path>
+				</svg>
+				<input
+					bind:value={searchText}
+					type="search"
+					placeholder={t('phonebook.search')}
+					aria-label={t('phonebook.search')}
+					maxlength={SEARCH_MAX_LENGTH}
+					autocomplete="off"
+					onkeydown={(event) => {
+						if (event.key === 'Enter') void exportFile();
+					}}
+				/>
+			</label>
+			<div class="mt-2 flex flex-col">
+				{#each SEARCH_FIELDS as field (field)}
+					<label class="flex cursor-pointer items-center gap-2 rounded-field px-2 py-1.5 text-sm hover:bg-base-200">
+						<input
+							type="checkbox"
+							class="checkbox checkbox-sm checkbox-primary"
+							checked={selectedFields.includes(field)}
+							disabled={selectedFields.length === 1 && selectedFields.includes(field)}
+							onchange={(event) => toggleField(field, event.currentTarget.checked)}
+						/>
+						<span>{t(SEARCH_FIELD_LABELS[field])}</span>
+					</label>
+				{/each}
+			</div>
+			<button type="button" class="btn mt-1 w-full btn-ghost btn-sm" onclick={selectAllFields}>{t('phonebook.searchAll')}</button>
 		</fieldset>
 
 		{#if failed}

@@ -12,6 +12,7 @@ import {
 	findContact,
 	groupCounts,
 	listAllContacts,
+	listContacts,
 	listPosition,
 	normalize,
 	reorderContacts,
@@ -246,6 +247,60 @@ test('listAllContacts returns only one user\'s contacts, in phone book order', (
 		'555 0102'
 	]);
 	expect(listAllContacts(db, otherId).map((contact) => contact.phoneNumber)).toEqual(['999 0101']);
+});
+
+describe('listContacts', () => {
+	beforeEach(() => {
+		addContact(db, { groupName: 'Family', label: 'Zurich', phoneNumber: '+1 555-0101' });
+		addContact(db, { groupName: 'Family', label: 'Bern', phoneNumber: '555 0102' });
+		addContact(db, { groupName: 'Friends', label: 'Zurich West', phoneNumber: '555 0103' });
+		addContact(db, { groupName: 'Work', label: 'Basel', phoneNumber: '555 0104', description: 'Bern office' });
+		addContact(db, { groupName: 'Bernese Club', label: 'Thun', phoneNumber: '555 0105' });
+	});
+
+	test('returns all contacts in phone book order without a search', () => {
+		expect(listContacts(db, TEST_USER_ID).map((contact) => contact.phoneNumber)).toEqual([
+			'555 0105',
+			'+1 555-0101',
+			'555 0102',
+			'555 0103',
+			'555 0104'
+		]);
+		expect(listContacts(db, TEST_USER_ID, '')).toEqual(listAllContacts(db, TEST_USER_ID));
+	});
+
+	test('filters by the search query using the same rules as the list', () => {
+		expect(listContacts(db, TEST_USER_ID, 'bern').map((contact) => contact.label)).toEqual(['Thun', 'Bern', 'Basel']);
+		expect(listContacts(db, TEST_USER_ID, 'ZURICH').map((contact) => contact.label)).toEqual(['Zurich', 'Zurich West']);
+		expect(listContacts(db, TEST_USER_ID, '5550101').map((contact) => contact.label)).toEqual(['Zurich']);
+		expect(listContacts(db, TEST_USER_ID, '')).toHaveLength(5);
+		expect(listContacts(db, TEST_USER_ID, 'nowhere')).toEqual([]);
+	});
+
+	test('respects the selected search fields', () => {
+		expect(listContacts(db, TEST_USER_ID, 'bern', ['group']).map((contact) => contact.label)).toEqual(['Thun']);
+		expect(listContacts(db, TEST_USER_ID, 'bern', ['label']).map((contact) => contact.label)).toEqual(['Bern']);
+		expect(listContacts(db, TEST_USER_ID, 'bern', ['description']).map((contact) => contact.label)).toEqual(['Basel']);
+		expect(listContacts(db, TEST_USER_ID, 'bern', ['group', 'label']).map((contact) => contact.label)).toEqual([
+			'Thun',
+			'Bern'
+		]);
+		expect(listContacts(db, TEST_USER_ID, '5550101', ['phone']).map((contact) => contact.label)).toEqual(['Zurich']);
+		expect(listContacts(db, TEST_USER_ID, '5550101', ['group', 'label'])).toEqual([]);
+	});
+
+	test('never returns another user\'s contacts', () => {
+		db.run('INSERT INTO users (email, password_hash, created_at) VALUES (?, ?, ?)', [
+			'other@xenia.local',
+			'x',
+			new Date().toISOString()
+		]);
+		const otherId = db.query<{ id: number }, [string]>('SELECT id FROM users WHERE email = ?').get('other@xenia.local')!.id;
+		createContact(db, otherId, { groupName: 'Work', label: 'Bern', phoneNumber: '999 0101' });
+
+		expect(listContacts(db, TEST_USER_ID, 'bern').every((contact) => contact.phoneNumber !== '999 0101')).toBe(true);
+		expect(listContacts(db, otherId, 'bern').map((contact) => contact.phoneNumber)).toEqual(['999 0101']);
+	});
 });
 
 describe('sectionChunk', () => {
